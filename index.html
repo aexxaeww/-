@@ -4485,7 +4485,7 @@
       sbAv.textContent = (state.user.fullName || 'U').trim().charAt(0);
     }
     document.getElementById('mobileRoleBadge').textContent = state.user.fullName + ' • ' + (isParent ? 'ผู้ปกครอง' : 'ครูประจำชั้น');
-    document.getElementById('demoModeRibbon').classList.toggle('hidden', isGasEnv());
+    document.getElementById('demoModeRibbon').classList.toggle('hidden', isGasEnv() || !!getExternalApiUrl());
 
     applyPublicConfig();
 
