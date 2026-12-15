@@ -4,11 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f4c5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ครูประจำชั้น">
   <title>ระบบครูประจำชั้น | Homeroom Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
     rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <style>
     :root {
       --bg: #f4f6f8;
@@ -1875,6 +1882,216 @@
       .form-grid-3 {
         grid-template-columns: 1fr;
       }
+
+      .data-table th,
+      .data-table td {
+        padding: 10px 10px;
+        font-size: 13px;
+      }
+    }
+
+    /* ==========================================================================
+     P0 / P1 / P2 Enhancements: Badges, Phone Links, Large Font, Flash, Schedule, Print A4
+     ========================================================================== */
+
+    html.font-large {
+      font-size: 18px;
+    }
+
+    html.font-large body {
+      font-size: 17px;
+    }
+
+    html.font-large .data-table {
+      font-size: 15.5px;
+    }
+
+    html.font-large .nav-btn {
+      font-size: 16px;
+    }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .mobile-nav-btn {
+      position: relative;
+    }
+
+    .mobile-nav-badge {
+      position: absolute;
+      top: 3px;
+      right: calc(50% - 20px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease;
+    }
+
+    .phone-link:hover {
+      background: #cde9ef;
+    }
+
+    .face-flash-overlay {
+      position: absolute;
+      inset: 14px;
+      border-radius: 14px;
+      background: rgba(21, 128, 61, 0.93);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      padding: 18px;
+      z-index: 5;
+      animation: fadeInScale 0.18s ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .schedule-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .schedule-card.is-today {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #f0fafc 0%, #ffffff 100%);
+      box-shadow: var(--shadow-md);
+    }
+
+    .visit-photo-thumb {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .print-sheet-container {
+      display: none;
+    }
+
+    @media print {
+      body>*:not(#printSheetContainer) {
+        display: none !important;
+      }
+
+      #printSheetContainer {
+        display: block !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-family: 'IBM Plex Sans Thai', sans-serif !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-header {
+        text-align: center;
+        margin-bottom: 14px;
+      }
+
+      .print-header h2 {
+        margin: 0 0 4px;
+        font-size: 16pt;
+      }
+
+      .print-header p {
+        margin: 0;
+        font-size: 11pt;
+      }
+
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5pt;
+      }
+
+      .print-table th,
+      .print-table td {
+        border: 1px solid #334155;
+        padding: 4px 5px;
+        text-align: left;
+      }
+
+      .print-table th {
+        background: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+      }
+
+      .print-table td.tc,
+      .print-table th.tc {
+        text-align: center;
+      }
+
+      .print-sign-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 36px;
+        margin-top: 28px;
+        page-break-inside: avoid;
+        text-align: center;
+        font-size: 10.5pt;
+      }
     }
   </style>
 
@@ -2140,6 +2357,8 @@
           </div>
         </div>
         <div class="sidebar-actions">
+          <button type="button" id="fontToggleSidebarBtn" class="btn btn-soft btn-sm"
+            title="ปรับขนาดตัวอักษรสำหรับอ่านง่าย" onclick="toggleFontSize()">ก+</button>
           <button type="button" class="btn btn-secondary btn-sm" style="flex:1;"
             onclick="openAccountModal()">บัญชีของฉัน</button>
           <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleLogout()">ออก</button>
@@ -2172,7 +2391,9 @@
             <div id="mobileRoleBadge" class="brand-meta">-</div>
           </div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" id="fontToggleMobileBtn" class="btn btn-soft btn-sm" title="ปรับขนาดตัวอักษร"
+            onclick="toggleFontSize()">ก+</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="openAccountModal()">บัญชี</button>
           <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleLogout()">ออก</button>
         </div>
@@ -3100,6 +3321,189 @@
     </div>
   </dialog>
 
+  <!-- Home Visit Modal (Teacher: GPS + Google Drive Photo) -->
+  <dialog id="homeVisitModal" class="app-dialog">
+    <div class="dialog-header">
+      <h3 id="homeVisitModalTitle">บันทึกการเยี่ยมบ้านนักเรียน</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('homeVisitModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="homeVisitForm" onsubmit="handleSaveHomeVisit(event)"
+      style="display:flex; flex-direction:column; min-height:0; flex:1;">
+      <div class="dialog-body">
+        <input type="hidden" id="hvId">
+        <input type="hidden" id="hvPhotoUrl">
+        <input type="hidden" id="hvDriveFileId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="hvStudentSelect">นักเรียน *</label>
+            <select id="hvStudentSelect" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="hvDate">วันที่เยี่ยมบ้าน *</label>
+            <input id="hvDate" type="date" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>พิกัดบ้านนักเรียน (GPS สำหรับเปิดนำทาง Google Maps)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="hvLat" type="text" class="form-control" style="flex:1; min-width:110px;"
+              placeholder="ละติจูด (Lat)">
+            <input id="hvLng" type="text" class="form-control" style="flex:1; min-width:110px;"
+              placeholder="ลองจิจูด (Lng)">
+            <button type="button" id="hvGpsBtn" class="btn btn-soft btn-sm" onclick="captureHomeVisitGps()">📍 ดึงพิกัด
+              GPS ปัจจุบัน</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="hvLiving">สภาพความเป็นอยู่ / ครอบครัว</label>
+          <select id="hvLiving" class="form-control">
+            <option value="ปกติ / อบอุ่น">ปกติ / อบอุ่น</option>
+            <option value="อยู่กับปู่ย่าตายาย / ญาติ">อยู่กับปู่ย่าตายาย / ญาติ</option>
+            <option value="รายได้น้อย / ควรช่วยทุนการศึกษา">รายได้น้อย / ควรช่วยทุนการศึกษา</option>
+            <option value="ต้องดูแลช่วยเหลือเป็นพิเศษ">ต้องดูแลช่วยเหลือเป็นพิเศษ</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="hvSummary">สรุปผลการเยี่ยมบ้าน *</label>
+          <textarea id="hvSummary" class="form-control" rows="3"
+            placeholder="บันทึกบรรยากาศที่บ้าน การดูแลของผู้ปกครอง พฤติกรรมที่บ้าน..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="hvRecommend">แนวทางช่วยเหลือ / ข้อเสนอแนะ</label>
+          <textarea id="hvRecommend" class="form-control" rows="2"
+            placeholder="เช่น ส่งเสริมทักษะการอ่าน, แนะนำขอทุนการศึกษา"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label>รูปถ่ายเยี่ยมบ้าน (อัปโหลดเก็บลง Google Drive อัตโนมัติ)</label>
+          <div class="upload-row">
+            <div id="hvPhotoPreview" class="avatar-photo avatar-lg" style="border-radius:12px;">🏠</div>
+            <div style="flex:1; min-width:170px;">
+              <input id="hvPhotoFile" type="file" accept="image/*" capture="environment" class="form-control"
+                style="padding:7px 10px;" onchange="handleHomeVisitPhotoUpload(this)">
+              <div class="form-hint">ถ่ายภาพหน้าบ้านหรือภาพคู่ผู้ปกครอง ระบบจัดเก็บในโฟลเดอร์ Google Drive อัตโนมัติ
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="clearHomeVisitPhoto()">ลบรูป</button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('homeVisitModal')">ยกเลิก</button>
+        <button type="submit" id="hvSaveBtn" class="btn btn-primary">บันทึกการเยี่ยมบ้าน</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Teacher-ONLY Private Behavior Note Modal -->
+  <dialog id="behaviorNoteModal" class="app-dialog dialog-sm">
+    <div class="dialog-header">
+      <h3>บันทึกพฤติกรรมส่วนตัว (เฉพาะครูเห็น)</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('behaviorNoteModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="behaviorNoteForm" onsubmit="handleSaveBehaviorNote(event)">
+      <div class="dialog-body">
+        <div class="alert-box alert-info" style="font-size:12.5px; margin-bottom:12px;">
+          <div>🔒 ข้อมูลส่วนนี้สงวนสิทธิ์ให้เห็นเฉพาะ <strong>ครูประจำชั้นเท่านั้น</strong>
+            ผู้ปกครองจะไม่สามารถเปิดดูได้</div>
+        </div>
+        <div class="form-group">
+          <label for="bnStudentSelect">นักเรียน *</label>
+          <select id="bnStudentSelect" class="form-control" required></select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bnDate">วันที่บันทึก</label>
+            <input id="bnDate" type="date" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="bnCategory">หมวดหมู่</label>
+            <select id="bnCategory" class="form-control">
+              <option value="ชื่นชม/จุดเด่น">ชื่นชม / จุดเด่น</option>
+              <option value="การเรียน">การเรียน / การอ่านเขียน</option>
+              <option value="พฤติกรรม/อารมณ์">พฤติกรรม / อารมณ์</option>
+              <option value="ต้องดูแลเป็นพิเศษ">ต้องดูแลเป็นพิเศษ</option>
+              <option value="ทั่วไป">ทั่วไป</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bnTitle">หัวข้อสั้น ๆ *</label>
+          <input id="bnTitle" type="text" class="form-control"
+            placeholder="เช่น ช่วยเพื่อนเก็บอุปกรณ์, มีปัญหาสายตามองกระดานไม่ชัด" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="bnDetail">รายละเอียดเพิ่มเติม</label>
+          <textarea id="bnDetail" class="form-control" rows="3"
+            placeholder="บันทึกเหตุการณ์หรือสิ่งที่ต้องการติดตามต่อ..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('behaviorNoteModal')">ยกเลิก</button>
+        <button type="submit" id="bnSaveBtn" class="btn btn-primary">บันทึกโน้ตส่วนตัว</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Create/Edit Homework / Assignment Modal (Teacher) -->
+  <dialog id="assignmentModal" class="app-dialog dialog-sm">
+    <div class="dialog-header">
+      <h3 id="asgModalTitle">สั่งการบ้าน / ภาระงานใหม่</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('assignmentModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="assignmentForm" onsubmit="handleSaveAssignment(event)">
+      <div class="dialog-body">
+        <input type="hidden" id="asgId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="asgSubject">วิชา *</label>
+            <input id="asgSubject" type="text" class="form-control" placeholder="เช่น ภาษาไทย, คณิตศาสตร์" required>
+          </div>
+          <div class="form-group">
+            <label for="asgDueDate">กำหนดส่ง</label>
+            <input id="asgDueDate" type="date" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="asgTitle">หัวข้อการบ้าน / ชิ้นงาน *</label>
+          <input id="asgTitle" type="text" class="form-control" placeholder="เช่น แบบฝึกหัดหน้า 24-25" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="asgDesc">คำชี้แจงเพิ่มเติม (ผู้ปกครองอ่านได้)</label>
+          <textarea id="asgDesc" class="form-control" rows="3"
+            placeholder="ระบุรายละเอียด สิ่งที่ต้องเตรียม หรือคำแนะนำให้ผู้ปกครองช่วยดูแลที่บ้าน..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('assignmentModal')">ยกเลิก</button>
+        <button type="submit" id="asgSaveBtn" class="btn btn-primary">บันทึกรายการการบ้าน</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit Weekly Class Schedule & Uniform Modal (Teacher) -->
+  <dialog id="scheduleModal" class="app-dialog dialog-lg">
+    <div class="dialog-header">
+      <h3>แก้ไขตารางเรียนและการแต่งกายประจำสัปดาห์</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('scheduleModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="scheduleForm" onsubmit="handleSaveClassSchedule(event)"
+      style="display:flex; flex-direction:column; min-height:0; flex:1;">
+      <div class="dialog-body" id="scheduleFormBody"></div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('scheduleModal')">ยกเลิก</button>
+        <button type="submit" id="schedSaveBtn" class="btn btn-primary">บันทึกตารางเรียน</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dedicated A4 Print Container (Visible ONLY during window.print()) -->
+  <div id="printSheetContainer" class="print-sheet-container" aria-hidden="true"></div>
+
   <script src="config.js"></script>
   <script>
     (function () {
@@ -3147,8 +3551,96 @@
           studentFilter: 'all',
           studentQuery: '',
           leaveFilter: 'all'
-        }
+        },
+        badges: {},
+        studentsSubTab: 'roster',
+        homeVisits: [],
+        behaviorNotes: [],
+        homeworkSubTab: 'assignments',
+        assignments: [],
+        selectedAssignmentDetail: null,
+        classSchedule: null,
+        parentAttendance: null,
+        parentAttMonth: ''
       };
+
+      /* ---- Font-Size Toggle (สำหรับผู้ปกครองสูงวัย/อ่านง่าย) ---- */
+      const FONT_PREF_KEY = 'homeroom_hub_font_large';
+
+      function applyFontSizePref(isLarge) {
+        document.documentElement.classList.toggle('font-large', !!isLarge);
+        const label = isLarge ? 'ก-' : 'ก+';
+        ['fontToggleSidebarBtn', 'fontToggleMobileBtn'].forEach(function (id) {
+          const b = document.getElementById(id);
+          if (b) b.textContent = label;
+        });
+      }
+
+      window.toggleFontSize = function () {
+        const next = !document.documentElement.classList.contains('font-large');
+        applyFontSizePref(next);
+        try { localStorage.setItem(FONT_PREF_KEY, next ? '1' : '0'); } catch (e) { }
+        showToast(next ? 'ปรับขนาดตัวอักษรใหญ่ขึ้นแล้ว' : 'กลับเป็นขนาดตัวอักษรปกติแล้ว', 'info');
+      };
+
+      function initFontSizePref() {
+        try {
+          if (localStorage.getItem(FONT_PREF_KEY) === '1') applyFontSizePref(true);
+        } catch (e) { }
+      }
+
+      /* ---- Clickable tel: Phone Link Helper ---- */
+      function phoneLinkHtml(val) {
+        const formatted = formatThaiPhone(val);
+        if (!formatted || formatted === '-') return '<span style="color:var(--text-muted);">-</span>';
+        const m = formatted.match(/(0\d{1,2}-\d{3}-\d{4})/);
+        if (!m) return '<span>' + esc(formatted) + '</span>';
+        const telDigits = m[1].replace(/\D/g, '');
+        return '<a href="tel:' + esc(telDigits) + '" class="phone-link" title="แตะเพื่อโทรออก">📞 ' + esc(formatted) + '</a>';
+      }
+
+      /* ---- Web Audio API Check-in Beep & Visual Flash ---- */
+      function playCheckInBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [880, 1174.66].forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.16, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.15);
+          });
+        } catch (e) { }
+      }
+
+      let flashTimeoutId = null;
+      function showFaceCheckInFlash(studentName, photoUrl) {
+        const stage = document.querySelector('.camera-stage');
+        if (!stage) return;
+        const old = document.getElementById('faceCheckInFlash');
+        if (old) old.remove();
+        const div = document.createElement('div');
+        div.id = 'faceCheckInFlash';
+        div.className = 'face-flash-overlay';
+        div.innerHTML =
+          avatarHtml(photoUrl, studentName, 'avatar-lg') +
+          '<div style="font-size:22px; font-weight:700;">✓ มาเรียนแล้ว!</div>' +
+          '<div style="font-size:18px; font-weight:600;">' + esc(studentName) + '</div>';
+        stage.appendChild(div);
+        if (flashTimeoutId) clearTimeout(flashTimeoutId);
+        flashTimeoutId = setTimeout(function () {
+          const el = document.getElementById('faceCheckInFlash');
+          if (el) el.remove();
+        }, 2200);
+      }
 
       /* ========================================================================
          2. Utility & Sanitization Helpers
@@ -3903,6 +4395,8 @@
                     totalAnnouncements: anns.length,
                     pendingLeaves: pendingLeaves.length
                   },
+                  badges: { leaves: pendingLeaves.length },
+                  todaySchedule: getMockTodaySchedule(db.classSchedule),
                   recentAnnouncements: anns.slice(0, 4),
                   incompleteList: sts.filter(function (s) { return !s.isComplete; }).slice(0, 5),
                   pendingLeaveList: pendingLeaves.slice(0, 5)
@@ -3912,15 +4406,25 @@
                 return (auth.user.linkedStudentIds || []).indexOf(s.studentId) !== -1 || s.parentUserId === auth.user.userId;
               }).map(mockEnrichStudent);
               const myLeaves = db.leaves.filter(function (l) { return l.parentUserId === auth.user.userId; });
+              const clk = thaiNowClockParts();
+              const todayAtt = mySts.map(function (st) {
+                const rec = db.attendance.find(function (a) { return a.date === clk.date && a.studentId === st.studentId; });
+                return { studentId: st.studentId, fullName: st.fullName, nickname: st.nickname, photoUrl: st.photoUrl || '', date: clk.date, status: rec ? (rec.status === 'late' ? 'present' : rec.status) : '', method: rec ? rec.method : '', note: rec ? rec.note : '' };
+              });
+              const unreadAnn = anns.filter(function (a) { return !a.isAcknowledged; }).length;
               return resolve({
                 ok: true, role: 'parent', config: mockPublicConfig(db),
                 stats: {
                   myStudentCount: mySts.length,
-                  unreadAnnouncements: anns.filter(function (a) { return !a.isAcknowledged; }).length,
+                  unreadAnnouncements: unreadAnn,
                   totalAnnouncements: anns.length,
-                  myLeaveCount: myLeaves.length
+                  myLeaveCount: myLeaves.length,
+                  pendingHomework: 0
                 },
+                badges: { announcements: unreadAnn, homework: 0 },
                 myStudents: mySts,
+                todayAttendance: todayAtt,
+                todaySchedule: getMockTodaySchedule(db.classSchedule),
                 recentAnnouncements: anns.slice(0, 4),
                 recentLeaves: myLeaves.slice(0, 4),
                 parentReceipts: mockBuildParentReceipts(db, mySts)
@@ -4424,17 +4928,20 @@
               const dailyMap = {};
               Object.keys(dates).sort().forEach(function (d) { dailyMap[d] = { date: d, present: 0, absent: 0, personal_leave: 0, sick_leave: 0 }; });
               const students = db.students.map(function (st) {
-                const row = { studentId: st.studentId, number: st.number, studentCode: st.studentCode, fullName: [st.prefix, st.firstName, st.lastName].filter(Boolean).join(' '), nickname: st.nickname, photoUrl: st.photoUrl || '', present: 0, absent: 0, personal_leave: 0, sick_leave: 0, totalMarked: 0, rate: 0 };
+                const row = { studentId: st.studentId, number: st.number, studentCode: st.studentCode, fullName: [st.prefix, st.firstName, st.lastName !== '-' ? st.lastName : ''].filter(Boolean).join(' '), nickname: st.nickname, photoUrl: st.photoUrl || '', present: 0, absent: 0, personal_leave: 0, sick_leave: 0, totalMarked: 0, rate: 0, dayMap: {} };
                 Object.keys(dates).forEach(function (d) {
                   const s = recMap[d + '|' + st.studentId];
-                  if (s && row[s] !== undefined) { row[s]++; row.totalMarked++; totals[s]++; dailyMap[d][s]++; }
+                  if (s && row[s] !== undefined) {
+                    row[s]++; row.totalMarked++; totals[s]++; dailyMap[d][s]++;
+                    row.dayMap[String(parseInt(d.slice(8, 10), 10))] = s;
+                  }
                 });
                 row.rate = row.totalMarked > 0 ? Math.round((row.present / row.totalMarked) * 100) : 0;
                 return row;
               });
               const allM = totals.present + totals.absent + totals.personal_leave + totals.sick_leave;
               totals.attendanceRate = allM > 0 ? Math.round((totals.present / allM) * 100) : 0;
-              return resolve({ ok: true, yearMonth: ym, totals: totals, students: students, daily: Object.keys(dailyMap).sort().map(function (k) { return dailyMap[k]; }) });
+              return resolve({ ok: true, yearMonth: ym, daysInMonth: dim, totals: totals, students: students, daily: Object.keys(dailyMap).sort().map(function (k) { return dailyMap[k]; }) });
             }
 
             if (fnName === 'apiSendAnnouncementToLine') {
@@ -4468,9 +4975,214 @@
               return resolve({ ok: true, formattedMessage: msg, message: '[โหมดพรีวิว] จำลองการส่งสรุปยอดเช็คชื่อเข้ากลุ่ม LINE สำเร็จ' });
             }
 
+            if (fnName === 'apiTestLineConnection') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              if (!db.settings.lineChannelAccessToken || !db.settings.lineGroupId) {
+                return resolve({ ok: false, error: 'กรุณากรอก LINE Channel Access Token และ LINE Group ID แล้วกดบันทึกก่อนทดสอบครับ' });
+              }
+              return resolve({ ok: true, message: '[โหมดพรีวิว] จำลองการส่งข้อความทดสอบเข้ากลุ่ม LINE สำเร็จ!' });
+            }
+
+            if (fnName === 'apiGetClassSchedule') {
+              const auth = getAuth(args[0]);
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              const sched = db.classSchedule || getMockDefaultSchedule();
+              return resolve({ ok: true, schedule: sched, today: getMockTodaySchedule(sched) });
+            }
+
+            if (fnName === 'apiSaveClassSchedule') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              db.classSchedule = args[1] || getMockDefaultSchedule();
+              saveMockDb(db);
+              return resolve({ ok: true, schedule: db.classSchedule, today: getMockTodaySchedule(db.classSchedule), message: 'บันทึกตารางเรียนและการแต่งกายเรียบร้อยแล้ว' });
+            }
+
+            if (fnName === 'apiGetMyChildrenAttendance') {
+              const auth = getAuth(args[0]);
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              const clk = thaiNowClockParts();
+              const ym = (args[1] && args[1].yearMonth) || clk.date.slice(0, 7);
+              let sts = db.students.map(mockEnrichStudent);
+              if (auth.user.role === 'parent') {
+                sts = sts.filter(function (s) { return (auth.user.linkedStudentIds || []).indexOf(s.studentId) !== -1 || s.parentUserId === auth.user.userId; });
+              }
+              const children = sts.map(function (st) {
+                const recs = db.attendance.filter(function (a) { return a.studentId === st.studentId && String(a.date).indexOf(ym) === 0; });
+                const counts = { present: 0, absent: 0, personal_leave: 0, sick_leave: 0 };
+                const history = recs.map(function (a) {
+                  const s = a.status === 'late' ? 'present' : a.status;
+                  if (counts[s] !== undefined) counts[s]++;
+                  return { date: a.date, status: s, method: a.method || 'manual', note: a.note || '' };
+                }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+                const todayRec = db.attendance.find(function (a) { return a.studentId === st.studentId && a.date === clk.date; });
+                const total = counts.present + counts.absent + counts.personal_leave + counts.sick_leave;
+                return {
+                  studentId: st.studentId, studentCode: st.studentCode, fullName: st.fullName, nickname: st.nickname, photoUrl: st.photoUrl || '',
+                  today: { date: clk.date, status: todayRec ? (todayRec.status === 'late' ? 'present' : todayRec.status) : '', method: todayRec ? todayRec.method : '', note: todayRec ? todayRec.note : '' },
+                  counts: counts, totalMarked: total, rate: total > 0 ? Math.round((counts.present / total) * 100) : 0, history: history
+                };
+              });
+              return resolve({ ok: true, todayDate: clk.date, yearMonth: ym, children: children });
+            }
+
+            if (fnName === 'apiGetHomeVisits') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              const visits = (db.homeVisits || []).map(function (v) {
+                const st = db.students.find(function (s) { return s.studentId === v.studentId; });
+                return Object.assign({}, v, { studentName: st ? mockEnrichStudent(st).fullName : v.studentId, studentCode: st ? st.studentCode : '' });
+              });
+              return resolve({ ok: true, visits: visits });
+            }
+
+            if (fnName === 'apiSaveHomeVisit') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              if (!db.homeVisits) db.homeVisits = [];
+              const p = args[1] || {};
+              if (p.visitId) {
+                const ex = db.homeVisits.find(function (v) { return v.visitId === p.visitId; });
+                if (ex) Object.assign(ex, p, { visitedBy: auth.user.fullName, updatedAt: now });
+              } else {
+                db.homeVisits.unshift(Object.assign({ visitId: 'HV-' + Date.now(), visitedBy: auth.user.fullName, createdAt: now, updatedAt: now }, p));
+              }
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'บันทึกการเยี่ยมบ้านเรียบร้อยแล้ว' });
+            }
+
+            if (fnName === 'apiDeleteHomeVisit') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              db.homeVisits = (db.homeVisits || []).filter(function (v) { return v.visitId !== args[1]; });
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'ลบบันทึกการเยี่ยมบ้านแล้ว' });
+            }
+
+            if (fnName === 'apiGetBehaviorNotes') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              let list = (db.behaviorNotes || []).map(function (n) {
+                const st = db.students.find(function (s) { return s.studentId === n.studentId; });
+                return Object.assign({}, n, { studentName: st ? mockEnrichStudent(st).fullName : n.studentId, studentCode: st ? st.studentCode : '' });
+              });
+              if (args[1]) list = list.filter(function (n) { return n.studentId === args[1]; });
+              return resolve({ ok: true, notes: list });
+            }
+
+            if (fnName === 'apiSaveBehaviorNote') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              if (!db.behaviorNotes) db.behaviorNotes = [];
+              const p = args[1] || {};
+              db.behaviorNotes.unshift(Object.assign({ noteId: 'BN-' + Date.now(), createdBy: auth.user.fullName, createdAt: now }, p));
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'บันทึกพฤติกรรมส่วนตัว (เฉพาะครู) เรียบร้อยแล้ว' });
+            }
+
+            if (fnName === 'apiDeleteBehaviorNote') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              db.behaviorNotes = (db.behaviorNotes || []).filter(function (n) { return n.noteId !== args[1]; });
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'ลบบันทึกแล้ว' });
+            }
+
+            if (fnName === 'apiGetAssignments') {
+              const auth = getAuth(args[0]);
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              const asgs = db.assignments || [];
+              const recs = db.assignmentRecords || [];
+              const mySts = auth.user.role === 'parent'
+                ? db.students.filter(function (s) { return (auth.user.linkedStudentIds || []).indexOf(s.studentId) !== -1 || s.parentUserId === auth.user.userId; }).map(mockEnrichStudent)
+                : [];
+              const list = asgs.map(function (a) {
+                const ar = recs.filter(function (r) { return r.assignmentId === a.assignmentId; });
+                const doneCount = ar.filter(function (r) { return r.status === 'done' || r.status === 'late_done'; }).length;
+                const item = Object.assign({}, a, { stats: { totalStudents: db.students.length, doneCount: doneCount, pendingCount: Math.max(0, db.students.length - doneCount) } });
+                if (auth.user.role === 'parent') {
+                  item.myChildrenStatus = mySts.map(function (st) {
+                    const r = ar.find(function (x) { return x.studentId === st.studentId; });
+                    return { studentId: st.studentId, studentName: st.fullName, status: r ? r.status : 'pending', note: r ? r.note : '' };
+                  });
+                }
+                return item;
+              });
+              return resolve({ ok: true, assignments: list });
+            }
+
+            if (fnName === 'apiSaveAssignment') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              if (!db.assignments) db.assignments = [];
+              const p = args[1] || {};
+              if (p.assignmentId) {
+                const ex = db.assignments.find(function (a) { return a.assignmentId === p.assignmentId; });
+                if (ex) Object.assign(ex, p, { updatedAt: now });
+              } else {
+                db.assignments.unshift(Object.assign({ assignmentId: 'HW-' + Date.now(), targetClassroom: db.settings.classroomName, createdBy: auth.user.fullName, createdAt: now, updatedAt: now }, p));
+              }
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'บันทึกรายการการบ้านเรียบร้อยแล้ว' });
+            }
+
+            if (fnName === 'apiDeleteAssignment') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              db.assignments = (db.assignments || []).filter(function (a) { return a.assignmentId !== args[1]; });
+              db.assignmentRecords = (db.assignmentRecords || []).filter(function (r) { return r.assignmentId !== args[1]; });
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'ลบรายการการบ้านแล้ว' });
+            }
+
+            if (fnName === 'apiGetAssignmentRecords') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              const asg = (db.assignments || []).find(function (a) { return a.assignmentId === args[1]; });
+              if (!asg) return resolve({ ok: false, error: 'ไม่พบรายการการบ้าน' });
+              const recs = (db.assignmentRecords || []).filter(function (r) { return r.assignmentId === asg.assignmentId; });
+              const rows = db.students.map(mockEnrichStudent).map(function (st) {
+                const r = recs.find(function (x) { return x.studentId === st.studentId; }) || {};
+                return { studentId: st.studentId, studentCode: st.studentCode, number: st.number, fullName: st.fullName, nickname: st.nickname, photoUrl: st.photoUrl || '', status: r.status || 'pending', note: r.note || '', updatedAt: r.updatedAt || '' };
+              });
+              return resolve({ ok: true, assignment: asg, records: rows });
+            }
+
+            if (fnName === 'apiSaveAssignmentRecord') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              if (!db.assignmentRecords) db.assignmentRecords = [];
+              const p = args[1] || {};
+              const ex = db.assignmentRecords.find(function (r) { return r.assignmentId === p.assignmentId && r.studentId === p.studentId; });
+              if (ex) Object.assign(ex, p, { updatedAt: now, updatedBy: auth.user.fullName });
+              else db.assignmentRecords.push(Object.assign({ recordId: 'HWR-' + Date.now(), updatedAt: now, updatedBy: auth.user.fullName }, p));
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'บันทึกสถานะการส่งงานแล้ว' });
+            }
+
             resolve({ ok: false, error: 'ไม่พบคำสั่ง ' + fnName });
           }, 180);
         });
+      }
+
+      function getMockDefaultSchedule() {
+        return {
+          mon: { label: 'วันจันทร์', uniform: 'ชุดนักเรียน', subjects: 'ภาษาไทย, คณิตศาสตร์, วิทยาศาสตร์, ภาษาอังกฤษ', note: '' },
+          tue: { label: 'วันอังคาร', uniform: 'ชุดพละ', subjects: 'คณิตศาสตร์, ภาษาไทย, สุขศึกษาและพลศึกษา, ศิลปะ', note: 'เตรียมรองเท้าผ้าใบ' },
+          wed: { label: 'วันพุธ', uniform: 'ชุดลูกเสือ / เนตรนารี', subjects: 'ภาษาไทย, สังคมศึกษา, ภาษาอังกฤษ, กิจกรรมลูกเสือ', note: '' },
+          thu: { label: 'วันพฤหัสบดี', uniform: 'ชุดนักเรียน', subjects: 'คณิตศาสตร์, วิทยาศาสตร์, การงานอาชีพ, คอมพิวเตอร์', note: '' },
+          fri: { label: 'วันศุกร์', uniform: 'ชุดผ้าไทย / ชุดพื้นเมือง', subjects: 'ภาษาไทย, ประวัติศาสตร์, แนะแนว, ชุมนุม', note: '' }
+        };
+      }
+
+      function getMockTodaySchedule(sched) {
+        const s = sched || getMockDefaultSchedule();
+        const dow = new Date().getDay();
+        const map = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri' };
+        const k = map[dow] || '';
+        if (!k) return { isWeekend: true, dayKey: '', label: 'วันหยุดราชการ', uniform: 'วันหยุดราชการ', subjects: 'พักผ่อน / ทบทวนบทเรียน', note: 'วันจันทร์: ' + s.mon.uniform };
+        return Object.assign({ isWeekend: false, dayKey: k }, s[k]);
       }
 
       function mockBuildParentReceipts(db, mySts) {
@@ -4768,6 +5480,12 @@
 
       function getNavItems() {
         const isTeacher = state.user && state.user.role === 'teacher';
+        const b = state.badges || {};
+        const stats = (state.dashboard && state.dashboard.stats) || {};
+        const unreadAnn = b.announcements !== undefined ? b.announcements : (stats.unreadAnnouncements || 0);
+        const pendingLeaves = b.leaves !== undefined ? b.leaves : (stats.pendingLeaves || 0);
+        const pendingHw = b.homework !== undefined ? b.homework : (stats.pendingHomework || 0);
+
         const items = [
           {
             id: 'dashboard',
@@ -4777,13 +5495,24 @@
           {
             id: 'announcements',
             label: 'ประชาสัมพันธ์',
-            badge: !isTeacher && state.dashboard && state.dashboard.stats ? state.dashboard.stats.unreadAnnouncements : 0,
+            badge: !isTeacher ? unreadAnn : 0,
             icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>'
           },
           {
             id: 'students',
             label: isTeacher ? 'ข้อมูลนักเรียน' : 'ข้อมูลบุตรหลาน',
             icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+          },
+          {
+            id: isTeacher ? 'attendance' : 'my_attendance',
+            label: isTeacher ? 'เช็คชื่อนักเรียน' : 'การมาเรียนของลูก',
+            icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18a5 5 0 0 1 10 0"/></svg>'
+          },
+          {
+            id: 'homework',
+            label: 'การบ้าน & ตารางเรียน',
+            badge: !isTeacher ? pendingHw : 0,
+            icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>'
           },
           {
             id: 'documents',
@@ -4793,17 +5522,12 @@
           {
             id: 'leaves',
             label: 'แจ้งลา / ข้อความ',
-            badge: isTeacher && state.dashboard && state.dashboard.stats ? state.dashboard.stats.pendingLeaves : 0,
+            badge: isTeacher ? pendingLeaves : 0,
             icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>'
           }
         ];
 
         if (isTeacher) {
-          items.splice(3, 0, {
-            id: 'attendance',
-            label: 'เช็คชื่อนักเรียน',
-            icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18a5 5 0 0 1 10 0"/></svg>'
-          });
           items.push({
             id: 'admin',
             label: 'ตั้งค่า & ผู้ใช้',
@@ -4846,9 +5570,9 @@
         }).join('');
         document.getElementById('sidebarNav').innerHTML = sidebarHtml;
 
-        const mobileHtml = navItems.map(function (item) {
+        const mobileHtml = navItems.slice(0, 5).map(function (item) {
           const active = state.currentView === item.id ? ' active' : '';
-          const badge = item.badge > 0 ? '<span class="mobile-nav-dot">' + item.badge + '</span>' : '';
+          const badge = item.badge > 0 ? '<span class="mobile-nav-badge">' + item.badge + '</span>' : '';
           return '<button type="button" class="mobile-nav-btn' + active + '" onclick="navigateTo(\'' + item.id + '\')">' +
             item.icon + '<span>' + esc(item.label) + '</span>' + badge + '</button>';
         }).join('');
@@ -4887,6 +5611,7 @@
             const res = await callApi('apiGetDashboard', state.token);
             if (!res || !res.ok) return showToast((res && res.error) || 'โหลดข้อมูลไม่สำเร็จ', 'error');
             state.dashboard = res;
+            if (res.badges) state.badges = res.badges;
             if (res.config) state.config = res.config;
             renderShellChrome();
             renderDashboardView();
@@ -4896,9 +5621,26 @@
             state.announcements = res.announcements || [];
             renderAnnouncementsView();
           } else if (viewId === 'students') {
-            const res = await callApi('apiGetStudents', state.token);
-            if (!res || !res.ok) return showToast((res && res.error) || 'โหลดข้อมูลนักเรียนไม่สำเร็จ', 'error');
-            state.students = res.students || [];
+            const isTeacher = state.user.role === 'teacher';
+            if (isTeacher && state.studentsSubTab === 'visits') {
+              const [stRes, hvRes] = await Promise.all([
+                callApi('apiGetStudents', state.token),
+                callApi('apiGetHomeVisits', state.token)
+              ]);
+              if (stRes && stRes.ok) state.students = stRes.students || [];
+              state.homeVisits = (hvRes && hvRes.ok) ? (hvRes.visits || []) : [];
+            } else if (isTeacher && state.studentsSubTab === 'notes') {
+              const [stRes, bnRes] = await Promise.all([
+                callApi('apiGetStudents', state.token),
+                callApi('apiGetBehaviorNotes', state.token)
+              ]);
+              if (stRes && stRes.ok) state.students = stRes.students || [];
+              state.behaviorNotes = (bnRes && bnRes.ok) ? (bnRes.notes || []) : [];
+            } else {
+              const res = await callApi('apiGetStudents', state.token);
+              if (!res || !res.ok) return showToast((res && res.error) || 'โหลดข้อมูลนักเรียนไม่สำเร็จ', 'error');
+              state.students = res.students || [];
+            }
             renderStudentsView();
           } else if (viewId === 'documents') {
             state.selectedDocDetail = null;
@@ -4912,6 +5654,22 @@
             if (!state.attendance.date) state.attendance.date = clk.date;
             if (!state.attendance.yearMonth) state.attendance.yearMonth = clk.date.slice(0, 7);
             await loadAttendanceCurrentSubTab();
+          } else if (viewId === 'my_attendance') {
+            const clk = thaiNowClockParts();
+            if (!state.parentAttMonth) state.parentAttMonth = clk.date.slice(0, 7);
+            const res = await callApi('apiGetMyChildrenAttendance', state.token, { yearMonth: state.parentAttMonth });
+            if (!res || !res.ok) return showToast((res && res.error) || 'โหลดข้อมูลการมาเรียนไม่สำเร็จ', 'error');
+            state.parentAttendance = res;
+            renderParentAttendanceView();
+          } else if (viewId === 'homework') {
+            state.selectedAssignmentDetail = null;
+            const [asgRes, schedRes] = await Promise.all([
+              callApi('apiGetAssignments', state.token),
+              callApi('apiGetClassSchedule', state.token)
+            ]);
+            state.assignments = (asgRes && asgRes.ok) ? (asgRes.assignments || []) : [];
+            state.classSchedule = (schedRes && schedRes.ok) ? schedRes : null;
+            renderHomeworkAndScheduleView();
           } else if (viewId === 'leaves') {
             const [lvRes, stRes] = await Promise.all([
               callApi('apiGetLeaveRequests', state.token),
@@ -5114,6 +5872,47 @@
               '</div>';
           }).join('');
 
+        const todayAttList = d.todayAttendance || [];
+        const todayAttCardHtml = todayAttList.length > 0
+          ? '<div class="card" style="margin-bottom:18px; border-left:4px solid var(--success);">' +
+          '<div class="card-header" style="margin-bottom:10px;">' +
+          '<h3 class="card-title">สถานะการมาเรียนวันนี้ (' + esc(formatThaiDate(todayAttList[0].date)) + ')</h3>' +
+          '<button type="button" class="btn btn-ghost btn-sm" onclick="navigateTo(\'my_attendance\')">ดูประวัติรายเดือน →</button>' +
+          '</div>' +
+          todayAttList.map(function (item) {
+            const stBadge = item.status === 'present'
+              ? '<span class="badge badge-success" style="font-size:13.5px; padding:6px 12px;">✅ มาถึงโรงเรียนแล้ววันนี้</span>'
+              : (item.status === 'sick_leave'
+                ? '<span class="badge badge-purple" style="font-size:13px; padding:5px 11px;">🤒 ลาป่วย</span>'
+                : (item.status === 'personal_leave'
+                  ? '<span class="badge badge-info" style="font-size:13px; padding:5px 11px;">📝 ลากิจ</span>'
+                  : (item.status === 'absent'
+                    ? '<span class="badge badge-danger" style="font-size:13px; padding:5px 11px;">❌ ขาดเรียน</span>'
+                    : '<span class="badge badge-neutral" style="font-size:13px; padding:5px 11px;">⏳ รอครูเช็คชื่อ</span>')));
+            return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 0;">' +
+              '<div style="display:flex; align-items:center; gap:10px;">' +
+              avatarHtml(item.photoUrl, item.fullName, 'avatar-sm') +
+              '<div><strong>' + esc(item.fullName) + '</strong>' + (item.note ? '<div style="font-size:12px; color:var(--text-muted);">' + esc(item.note) + '</div>' : '') + '</div>' +
+              '</div>' + stBadge +
+              '</div>';
+          }).join('') +
+          '</div>'
+          : '';
+
+        const todaySched = d.todaySchedule;
+        const todaySchedBannerHtml = todaySched
+          ? '<div class="card" style="margin-bottom:18px; background:linear-gradient(135deg,#f0fafc 0%,#ffffff 100%); border-color:#bae6fd;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+          '<div>' +
+          '<div style="font-size:12.5px; font-weight:700; color:var(--primary);">ตารางเรียนและการแต่งกาย — ' + esc(todaySched.label || 'วันนี้') + '</div>' +
+          '<div style="font-size:16px; font-weight:700; margin-top:2px;">👕 ชุดแต่งกาย: ' + esc(todaySched.uniform || '-') + '</div>' +
+          '<div style="font-size:13.5px; color:var(--text-secondary); margin-top:3px;">📚 วิชาเรียน: ' + esc(todaySched.subjects || '-') + (todaySched.note ? ' • หมายเหตุ: ' + esc(todaySched.note) : '') + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-soft btn-sm" onclick="navigateTo(\'homework\')">ดูตารางทั้งสัปดาห์ & การบ้าน →</button>' +
+          '</div>' +
+          '</div>'
+          : '';
+
         el.innerHTML =
           '<div class="page-header">' +
           '<div>' +
@@ -5124,6 +5923,9 @@
           '<button type="button" class="btn btn-parent" onclick="navigateTo(\'leaves\')">+ แจ้งลา / ฝากข้อความถึงครู</button>' +
           '</div>' +
           '</div>' +
+
+          todayAttCardHtml +
+          todaySchedBannerHtml +
 
           (ps.unreadAnnouncements > 0
             ? '<div class="alert-box alert-warning">' +
@@ -5591,8 +6393,8 @@
                 '<dl class="info-dl">' +
                 '<dt>วันเดือนปีเกิด:</dt><dd>' + esc(dobIso ? formatThaiDate(dobIso) : '-') + '</dd>' +
                 '<dt>อายุปัจจุบัน:</dt><dd>' + (ageObj ? '<span class="badge badge-info">' + esc(ageObj.label) + '</span>' : '-') + '</dd>' +
-                '<dt>ผู้ปกครอง:</dt><dd>' + esc(st.guardianName || '-') + (st.guardianPhone ? ' (' + esc(formatThaiPhone(st.guardianPhone)) + ')' : '') + '</dd>' +
-                '<dt>เบอร์ฉุกเฉิน:</dt><dd><strong>' + esc(formatThaiPhone(st.emergencyContact || st.guardianPhone) || '-') + '</strong></dd>' +
+                '<dt>ผู้ปกครอง:</dt><dd>' + esc(st.guardianName || '-') + (st.guardianPhone ? ' ' + phoneLinkHtml(st.guardianPhone) : '') + '</dd>' +
+                '<dt>เบอร์ฉุกเฉิน:</dt><dd>' + phoneLinkHtml(st.emergencyContact || st.guardianPhone) + '</dd>' +
                 '<dt>การเดินทาง:</dt><dd>' + esc(st.travelMethod || '-') + '</dd>' +
                 '<dt>อัปเดตล่าสุด:</dt><dd>' + esc(formatThaiDateTime(st.updatedAt)) + '</dd>' +
                 '</dl>' +
@@ -5619,19 +6421,61 @@
           return;
         }
 
-        // Teacher View: Filterable Data Table + CSV Export
+        // Teacher View: 3 Sub-tabs (รายชื่อนักเรียน, สมุดเยี่ยมบ้าน GPS, บันทึกพฤติกรรมเฉพาะครู)
+        const subTab = state.studentsSubTab || 'roster';
+        const subTabsHtml =
+          '<div class="sub-tabs">' +
+          '<button type="button" class="sub-tab' + (subTab === 'roster' ? ' active' : '') + '" onclick="switchStudentsSubTab(\'roster\')">รายชื่อนักเรียน (' + state.students.length + ')</button>' +
+          '<button type="button" class="sub-tab' + (subTab === 'visits' ? ' active' : '') + '" onclick="switchStudentsSubTab(\'visits\')">🏠 สมุดเยี่ยมบ้าน (GPS & รูป Drive)</button>' +
+          '<button type="button" class="sub-tab' + (subTab === 'notes' ? ' active' : '') + '" onclick="switchStudentsSubTab(\'notes\')">🔒 บันทึกพฤติกรรม (เฉพาะครู)</button>' +
+          '</div>';
+
+        if (subTab === 'visits') {
+          el.innerHTML =
+            '<div class="page-header">' +
+            '<div>' +
+            '<h2>สมุดเยี่ยมบ้านนักเรียน (พิกัด GPS & รูปถ่าย Google Drive)</h2>' +
+            '<p>บันทึกการเยี่ยมบ้าน ปักพิกัดเปิดนำทาง Google Maps และจัดเก็บรูปเยี่ยมบ้านลง Google Drive อัตโนมัติ</p>' +
+            '</div>' +
+            '<div class="page-actions">' +
+            '<button type="button" class="btn btn-primary" onclick="openHomeVisitModal()">+ บันทึกการเยี่ยมบ้านใหม่</button>' +
+            '</div>' +
+            '</div>' +
+            subTabsHtml +
+            buildHomeVisitsSubTabHtml();
+          return;
+        }
+
+        if (subTab === 'notes') {
+          el.innerHTML =
+            '<div class="page-header">' +
+            '<div>' +
+            '<h2>บันทึกพฤติกรรมส่วนตัวรายบุคคล (เฉพาะครูประจำชั้น)</h2>' +
+            '<p>จดโน้ตพฤติกรรม จุดเด่น หรือเรื่องที่ต้องดูแลเป็นพิเศษ — สงวนสิทธิ์ให้เห็นเฉพาะครูประจำชั้นเท่านั้น</p>' +
+            '</div>' +
+            '<div class="page-actions">' +
+            '<button type="button" class="btn btn-primary" onclick="openBehaviorNoteModal()">+ เพิ่มบันทึกส่วนตัว</button>' +
+            '</div>' +
+            '</div>' +
+            subTabsHtml +
+            buildBehaviorNotesSubTabHtml();
+          return;
+        }
+
         el.innerHTML =
           '<div class="page-header">' +
           '<div>' +
           '<h2>ระบบเก็บรวบรวมข้อมูลนักเรียน</h2>' +
-          '<p>จัดการข้อมูลประวัตินักเรียน วันเกิด อายุปัจจุบัน ผู้ปกครอง เบอร์ฉุกเฉิน และรูปโปรไฟล์สำหรับสแกนใบหน้า</p>' +
+          '<p>จัดการข้อมูลประวัตินักเรียน วันเกิด อายุปัจจุบัน ผู้ปกครอง เบอร์ฉุกเฉิน (แตะโทรออกได้ทันที) และรูปโปรไฟล์สแกนหน้า</p>' +
           '</div>' +
           '<div class="page-actions">' +
           '<button type="button" class="btn btn-soft" onclick="openCsvImportModal()">นำเข้า CSV</button>' +
-          '<button type="button" class="btn btn-secondary" onclick="exportStudentsCsv()">ส่งออก Excel (CSV)</button>' +
+          '<button type="button" class="btn btn-secondary" onclick="exportStudentsCsv()">ส่งออก CSV</button>' +
+          '<button type="button" class="btn btn-secondary" onclick="printStudentSignInSheetA4()">🖨️ พิมพ์ใบเซ็นชื่อ (A4)</button>' +
           '<button type="button" class="btn btn-primary" onclick="openStudentModal()">+ เพิ่มนักเรียนใหม่</button>' +
           '</div>' +
           '</div>' +
+          subTabsHtml +
 
           '<div class="toolbar">' +
           '<div id="studentFilterPills" class="filter-pills"></div>' +
@@ -5716,9 +6560,7 @@
               '</div>' +
               '</td>' +
               '<td style="white-space:nowrap;">' +
-              (emFmt && emFmt !== '-'
-                ? '<span style="font-weight:700; color:var(--primary); font-variant-numeric:tabular-nums;">' + esc(emFmt) + '</span>'
-                : '<span style="color:var(--text-muted);">-</span>') +
+              phoneLinkHtml(st.emergencyContact || st.guardianPhone) +
               '</td>' +
               '<td>' +
               '<div style="display:flex; align-items:center; gap:8px;">' +
@@ -6146,10 +6988,10 @@
           '<div class="form-section-title">ข้อมูลครอบครัวและผู้ปกครอง</div>' +
           '<dl class="info-dl">' +
           '<dt>สถานภาพสมรสบิดามารดา:</dt><dd>' + esc(ex.parentsMaritalStatus || '-') + '</dd>' +
-          '<dt>เบอร์ติดต่อฉุกเฉิน:</dt><dd><strong style="color:var(--primary);">' + esc(formatThaiPhone(st.emergencyContact) || '-') + '</strong></dd>' +
-          '<dt>ผู้ปกครองหลัก:</dt><dd>' + esc(st.guardianName || '-') + (st.guardianRelation ? ' (' + esc(st.guardianRelation) + ')' : '') + ' • ' + esc(formatThaiPhone(st.guardianPhone) || '-') + (ex.guardianIncome ? ' • รายได้ ' + esc(ex.guardianIncome) + ' บ.' : '') + '</dd>' +
-          '<dt>บิดา:</dt><dd>' + esc(st.fatherName || '-') + ' • ' + esc(formatThaiPhone(st.fatherPhone) || '-') + (ex.fatherIncome ? ' • รายได้ ' + esc(ex.fatherIncome) + ' บ.' : '') + '</dd>' +
-          '<dt>มารดา:</dt><dd>' + esc(st.motherName || '-') + ' • ' + esc(formatThaiPhone(st.motherPhone) || '-') + (ex.motherIncome ? ' • รายได้ ' + esc(ex.motherIncome) + ' บ.' : '') + '</dd>' +
+          '<dt>เบอร์ติดต่อฉุกเฉิน:</dt><dd>' + phoneLinkHtml(st.emergencyContact) + '</dd>' +
+          '<dt>ผู้ปกครองหลัก:</dt><dd>' + esc(st.guardianName || '-') + (st.guardianRelation ? ' (' + esc(st.guardianRelation) + ')' : '') + ' • ' + phoneLinkHtml(st.guardianPhone) + (ex.guardianIncome ? ' • รายได้ ' + esc(ex.guardianIncome) + ' บ.' : '') + '</dd>' +
+          '<dt>บิดา:</dt><dd>' + esc(st.fatherName || '-') + ' • ' + phoneLinkHtml(st.fatherPhone) + (ex.fatherIncome ? ' • รายได้ ' + esc(ex.fatherIncome) + ' บ.' : '') + '</dd>' +
+          '<dt>มารดา:</dt><dd>' + esc(st.motherName || '-') + ' • ' + phoneLinkHtml(st.motherPhone) + (ex.motherIncome ? ' • รายได้ ' + esc(ex.motherIncome) + ' บ.' : '') + '</dd>' +
           '<dt>บันทึกเพิ่มเติม:</dt><dd>' + esc(st.notes || '-') + '</dd>' +
           '<dt>อัปเดตล่าสุด:</dt><dd>' + esc(formatThaiDateTime(st.updatedAt)) + ' โดย ' + esc(st.updatedBy || '-') + '</dd>' +
           '</dl>';
@@ -6716,7 +7558,10 @@
           '<span>เปิดใช้งานการส่งประกาศเข้า LINE กลุ่มผ่าน API</span>' +
           '</label>' +
 
-          '<div><button type="submit" id="saveSettingsBtn" class="btn btn-primary">บันทึกการตั้งค่าทั้งหมด</button></div>' +
+          '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+          '<button type="submit" id="saveSettingsBtn" class="btn btn-primary">บันทึกการตั้งค่าทั้งหมด</button>' +
+          '<button type="button" id="testLineBtn" class="btn btn-line" onclick="handleTestLineConnection()">ทดสอบส่งข้อความเข้า LINE กลุ่ม</button>' +
+          '</div>' +
           '</form>' +
           '</div>' +
 
@@ -7351,7 +8196,12 @@
           '<h2>' + esc(doc.title) + '</h2>' +
           '<p>' + esc(doc.description || 'บันทึกสถานะการรับเอกสาร/เงิน/สิ่งของ — ระบบจะแสดงให้ผู้ปกครองของนักเรียนคนนั้นตรวจสอบอัตโนมัติ') + '</p>' +
           '</div>' +
-          (isTeacher ? '<div class="page-actions"><button type="button" class="btn btn-secondary" onclick="exportDocumentCsv()">ส่งออกรายงาน CSV</button></div>' : '') +
+          (isTeacher
+            ? '<div class="page-actions">' +
+            '<button type="button" class="btn btn-soft" onclick="printDocumentReportA4()">🖨️ พิมพ์ใบสรุปยอด (A4)</button>' +
+            '<button type="button" class="btn btn-secondary" onclick="exportDocumentCsv()">ส่งออกรายงาน CSV</button>' +
+            '</div>'
+            : '') +
           '</div>' +
           datalistHtml +
           kpiHtml +
@@ -8558,8 +9408,16 @@
 
       async function triggerAutoFaceCheckIn(studentId, studentName) {
         const hudEl = document.getElementById('scanHudMessage');
-        if (hudEl) hudEl.textContent = '✓ พบใบหน้า: ' + studentName + ' — กำลังบันทึกการเช็คชื่อ...';
         const d = state.attendance.data;
+        const existingRow = d && d.rows ? d.rows.find(function (r) { return r.studentId === studentId; }) : null;
+
+        // ป้องกันการยิง API ซ้ำหากเช็ค "มาเรียน" ให้เด็กคนนี้ไปแล้ววันนี้
+        if (existingRow && existingRow.status === 'present') {
+          if (hudEl) hudEl.textContent = '✓ ' + studentName + ' เช็คมาเรียนไปแล้ววันนี้ (ไม่บันทึกซ้ำ)';
+          return;
+        }
+
+        if (hudEl) hudEl.textContent = '✓ พบใบหน้า: ' + studentName + ' — กำลังบันทึกการเช็คชื่อ...';
         const res = await callApi('apiRecordAttendance', state.token, {
           date: d ? d.date : thaiNowClockParts().date,
           studentId: studentId,
@@ -8569,10 +9427,12 @@
         });
         if (res && res.ok) {
           const rec = res.record;
+          playCheckInBeep();
+          showFaceCheckInFlash(studentName, existingRow ? existingRow.photoUrl : '');
           showToast('เช็คชื่อสำเร็จ: ' + studentName + ' (' + attStatusLabel(rec.status) + ')', 'success');
           if (hudEl) hudEl.textContent = '✓ เช็คชื่อแล้ว: ' + studentName;
           if (d && d.rows) {
-            const row = d.rows.find(function (r) { return r.studentId === studentId; });
+            const row = existingRow || d.rows.find(function (r) { return r.studentId === studentId; });
             if (row) {
               row.status = rec.status;
               row.checkInTime = '';
@@ -8655,7 +9515,10 @@
           '<input id="attMonthPicker" type="month" class="form-control" style="width:auto;" value="' + esc(m.yearMonth) + '" onchange="changeAttendanceMonth(this.value)">' +
           '<span class="badge badge-neutral">บันทึกแล้ว ' + (t.recordedDays || 0) + ' วัน</span>' +
           '</div>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-soft btn-sm" onclick="printMonthlyAttendanceA4()">🖨️ พิมพ์ตารางเช็คชื่อ 1–31 (A4)</button>' +
           '<button type="button" class="btn btn-secondary btn-sm" onclick="exportMonthlyAttendanceCsv()">ส่งออกสรุปรายเดือน (CSV)</button>' +
+          '</div>' +
           '</div>' +
 
           '<div class="stats-grid">' +
@@ -8718,6 +9581,666 @@
       };
 
       /* ========================================================================
+         12D. P0/P1/P2 Views: Parent Attendance, Homework & Schedule,
+              Home Visits (GPS + Drive), Private Behavior Notes, A4 Print & LINE Test
+         ======================================================================== */
+
+      window.handleTestLineConnection = async function () {
+        setButtonLoading('testLineBtn', true, 'กำลังทดสอบส่งเข้า LINE...');
+        try {
+          const res = await callApi('apiTestLineConnection', state.token);
+          if (res && res.ok) showToast(res.message || 'ทดสอบส่งข้อความเข้า LINE กลุ่มสำเร็จ!', 'success');
+          else showToast((res && res.error) || 'ทดสอบเชื่อมต่อ LINE ไม่สำเร็จ', 'error');
+        } finally {
+          setButtonLoading('testLineBtn', false);
+        }
+      };
+
+      /* ---- Parent Child Attendance View ---- */
+
+      window.changeParentAttendanceMonth = function (ym) {
+        if (!ym) return;
+        state.parentAttMonth = ym;
+        loadView('my_attendance');
+      };
+
+      function renderParentAttendanceView() {
+        const data = state.parentAttendance;
+        const el = document.getElementById('pageContent');
+        if (!data) {
+          el.innerHTML = '<div class="empty-state"><h3>ไม่พบข้อมูลการมาเรียน</h3></div>';
+          return;
+        }
+        const children = data.children || [];
+        const cardsHtml = children.length === 0
+          ? '<div class="empty-state"><h3>ยังไม่ได้เชื่อมโยงข้อมูลบุตรหลาน</h3><p>ไปที่เมนู "ข้อมูลบุตรหลาน" เพื่อเชื่อมโยงรหัสนักเรียนก่อนดูประวัติการมาเรียนครับ</p></div>'
+          : children.map(function (ch) {
+            const td = ch.today || {};
+            const todayBadge = td.status === 'present'
+              ? '<span class="badge badge-success" style="font-size:14px; padding:6px 14px;">✅ มาถึงโรงเรียนแล้ววันนี้</span>'
+              : (td.status === 'sick_leave'
+                ? '<span class="badge badge-purple" style="font-size:13.5px; padding:5px 12px;">🤒 ลาป่วย</span>'
+                : (td.status === 'personal_leave'
+                  ? '<span class="badge badge-info" style="font-size:13.5px; padding:5px 12px;">📝 ลากิจ</span>'
+                  : (td.status === 'absent'
+                    ? '<span class="badge badge-danger" style="font-size:13.5px; padding:5px 12px;">❌ ขาดเรียน</span>'
+                    : '<span class="badge badge-neutral" style="font-size:13.5px; padding:5px 12px;">⏳ รอครูเช็คชื่อวันนี้</span>')));
+
+            const histHtml = (ch.history || []).length === 0
+              ? '<p style="color:var(--text-muted); margin:0; font-size:14px;">ยังไม่มีประวัติการเช็คชื่อในเดือนนี้</p>'
+              : '<div class="table-wrap"><table class="data-table"><thead><tr><th>วันที่</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>' +
+              ch.history.map(function (h) {
+                const bCls = h.status === 'present' ? 'badge-success' : (h.status === 'absent' ? 'badge-danger' : (h.status === 'sick_leave' ? 'badge-purple' : 'badge-info'));
+                return '<tr><td><strong>' + esc(formatThaiDate(h.date)) + '</strong></td><td><span class="badge ' + bCls + '">' + esc(attStatusLabel(h.status)) + '</span></td><td style="font-size:13px; color:var(--text-secondary);">' + esc(h.note || '-') + '</td></tr>';
+              }).join('') +
+              '</tbody></table></div>';
+
+            return '<div class="card" style="margin-bottom:18px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">' +
+              '<div style="display:flex; align-items:center; gap:12px;">' +
+              avatarHtml(ch.photoUrl, ch.fullName, 'avatar-md') +
+              '<div><h3 style="margin:0; font-size:18px;">' + esc(ch.fullName) + (ch.nickname ? ' (' + esc(ch.nickname) + ')' : '') + '</h3>' +
+              '<div style="font-size:13px; color:var(--text-muted);">รหัส ' + esc(ch.studentCode) + ' • วันนี้ ' + esc(formatThaiDate(data.todayDate)) + '</div></div>' +
+              '</div>' + todayBadge +
+              '</div>' +
+              '<div class="stats-grid" style="margin-bottom:14px;">' +
+              '<div class="stat-card"><div class="stat-icon" style="background:var(--primary-soft); color:var(--primary);">%</div><div><div class="stat-value">' + ch.rate + '%</div><div class="stat-label">อัตราการมาเรียนเดือนนี้</div></div></div>' +
+              '<div class="stat-card"><div class="stat-icon" style="background:var(--success-soft); color:var(--success);">✓</div><div><div class="stat-value">' + ch.counts.present + '</div><div class="stat-label">มาเรียน (วัน)</div></div></div>' +
+              '<div class="stat-card"><div class="stat-icon" style="background:var(--danger-soft); color:var(--danger);">✕</div><div><div class="stat-value">' + ch.counts.absent + '</div><div class="stat-label">ขาดเรียน (วัน)</div></div></div>' +
+              '<div class="stat-card"><div class="stat-icon" style="background:var(--purple-soft); color:var(--purple);">ล</div><div><div class="stat-value">' + (ch.counts.personal_leave + ch.counts.sick_leave) + '</div><div class="stat-label">ลากิจ / ลาป่วย (วัน)</div></div></div>' +
+              '</div>' +
+              histHtml +
+              '</div>';
+          }).join('');
+
+        el.innerHTML =
+          '<div class="page-header">' +
+          '<div><h2>ตรวจสอบการมาเรียนของบุตรหลาน</h2><p>ติดตามสถานะการมาถึงโรงเรียนวันนี้และประวัติการเข้าเรียนรายเดือนแบบเรียลไทม์</p></div>' +
+          '<div class="page-actions">' +
+          '<input type="month" class="form-control" style="width:auto;" value="' + esc(data.yearMonth) + '" onchange="changeParentAttendanceMonth(this.value)">' +
+          '</div>' +
+          '</div>' + cardsHtml;
+      }
+
+      /* ---- Homework / Assignments & Weekly Schedule View ---- */
+
+      window.switchHomeworkSubTab = function (tab) {
+        state.homeworkSubTab = tab;
+        state.selectedAssignmentDetail = null;
+        renderHomeworkAndScheduleView();
+      };
+
+      function renderHomeworkAndScheduleView() {
+        const isTeacher = state.user.role === 'teacher';
+        const el = document.getElementById('pageContent');
+        if (isTeacher && state.selectedAssignmentDetail) {
+          return renderAssignmentChecklistView();
+        }
+
+        const tab = state.homeworkSubTab || 'assignments';
+        const tabsHtml =
+          '<div class="sub-tabs">' +
+          '<button type="button" class="sub-tab' + (tab === 'assignments' ? ' active' : '') + '" onclick="switchHomeworkSubTab(\'assignments\')">📚 การบ้าน / ภาระงาน (' + state.assignments.length + ')</button>' +
+          '<button type="button" class="sub-tab' + (tab === 'schedule' ? ' active' : '') + '" onclick="switchHomeworkSubTab(\'schedule\')">👕 ตารางเรียน & ชุดแต่งกายประจำวัน</button>' +
+          '</div>';
+
+        let bodyHtml = '';
+        if (tab === 'schedule') {
+          const schedObj = (state.classSchedule && state.classSchedule.schedule) || getMockDefaultSchedule();
+          const todayKey = (state.classSchedule && state.classSchedule.today && state.classSchedule.today.dayKey) || '';
+          const keys = ['mon', 'tue', 'wed', 'thu', 'fri'];
+          bodyHtml = '<div class="schedule-grid">' + keys.map(function (k) {
+            const day = schedObj[k] || {};
+            const isToday = k === todayKey;
+            return '<div class="schedule-card' + (isToday ? ' is-today' : '') + '">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+              '<strong style="font-size:16px; color:var(--primary);">' + esc(day.label || k) + '</strong>' +
+              (isToday ? '<span class="badge badge-primary">วันนี้</span>' : '') +
+              '</div>' +
+              '<div><span class="badge badge-warning">👕 ' + esc(day.uniform || 'ชุดนักเรียน') + '</span></div>' +
+              '<div style="font-size:13.5px; color:var(--text);"><strong>วิชาเรียน:</strong> ' + esc(day.subjects || '-') + '</div>' +
+              (day.note ? '<div style="font-size:12.5px; color:var(--text-secondary);">หมายเหตุ: ' + esc(day.note) + '</div>' : '') +
+              '</div>';
+          }).join('') + '</div>';
+        } else {
+          bodyHtml = state.assignments.length === 0
+            ? '<div class="empty-state"><h3>ยังไม่มีรายการการบ้าน / ภาระงาน</h3><p>' +
+            (isTeacher ? 'กดปุ่ม "+ สั่งการบ้านใหม่" เพื่อให้ผู้ปกครองช่วยติดตามการบ้านของลูกที่บ้านได้ทันที' : 'ยังไม่มีการบ้านที่ครูมอบหมายในขณะนี้') +
+            '</p></div>'
+            : '<div class="announcement-list">' + state.assignments.map(function (asg) {
+              const st = asg.stats || {};
+              const pct = st.totalStudents > 0 ? Math.round((st.doneCount / st.totalStudents) * 100) : 0;
+              let footerLeft = '<span class="badge badge-success">ส่งแล้ว ' + (st.doneCount || 0) + '/' + (st.totalStudents || 0) + ' คน</span>';
+              if (!isTeacher) {
+                const myList = asg.myChildrenStatus || [];
+                footerLeft = myList.map(function (c) {
+                  const isDone = c.status === 'done' || c.status === 'late_done';
+                  return '<span class="badge ' + (isDone ? 'badge-success' : 'badge-warning') + '">' +
+                    esc(c.studentName) + ': ' + (isDone ? '✓ ส่งแล้ว' : 'ยังไม่ส่ง') + (c.note ? ' (' + esc(c.note) + ')' : '') + '</span>';
+                }).join(' ');
+              }
+              return '<div class="card">' +
+                '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<span class="badge badge-primary">' + esc(asg.subject) + '</span>' +
+                (asg.dueDate ? '<span class="badge badge-warning">กำหนดส่ง: ' + esc(formatThaiDate(asg.dueDate)) + '</span>' : '') +
+                '</div>' +
+                '<span style="font-size:12px; color:var(--text-muted);">สั่งเมื่อ ' + esc(formatThaiDateTime(asg.createdAt)) + '</span>' +
+                '</div>' +
+                '<h3 style="margin:0 0 6px; font-size:17px;">' + esc(asg.title) + '</h3>' +
+                (asg.description ? '<p style="margin:0 0 12px; color:var(--text-secondary); font-size:14px; white-space:pre-line;">' + esc(asg.description) + '</p>' : '') +
+                (isTeacher
+                  ? '<div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;"><div class="progress-bar" style="flex:1;"><div class="progress-fill ' + progressClass(pct) + '" style="width:' + pct + '%;"></div></div><span style="font-size:13px; font-weight:700;">' + pct + '%</span></div>'
+                  : '') +
+                '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid var(--border);">' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + footerLeft + '</div>' +
+                (isTeacher
+                  ? '<div style="display:flex; gap:6px;">' +
+                  '<button type="button" class="btn btn-primary btn-sm" onclick="openAssignmentChecklist(\'' + esc(asg.assignmentId) + '\')">เช็คการส่งงาน →</button>' +
+                  '<button type="button" class="btn btn-secondary btn-sm" onclick="editAssignmentById(\'' + esc(asg.assignmentId) + '\')">แก้ไข</button>' +
+                  '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteAssignment(\'' + esc(asg.assignmentId) + '\')">ลบ</button>' +
+                  '</div>'
+                  : '') +
+                '</div>' +
+                '</div>';
+            }).join('') + '</div>';
+        }
+
+        el.innerHTML =
+          '<div class="page-header">' +
+          '<div><h2>การบ้าน & ตารางเรียนประจำสัปดาห์</h2><p>' +
+          (isTeacher ? 'มอบหมายการบ้าน เช็คการส่งงานรายบุคคล และกำหนดตารางเรียน/ชุดแต่งกายประจำวันให้ผู้ปกครองดูได้ทันที' : 'เช็คการบ้านของบุตรหลาน และดูชุดแต่งกาย/วิชาเรียนในแต่ละวัน') +
+          '</p></div>' +
+          (isTeacher
+            ? '<div class="page-actions">' +
+            (tab === 'schedule'
+              ? '<button type="button" class="btn btn-primary" onclick="openScheduleModal()">✎ แก้ไขตารางเรียน & ชุดแต่งกาย</button>'
+              : '<button type="button" class="btn btn-primary" onclick="openAssignmentModal()">+ สั่งการบ้านใหม่</button>') +
+            '</div>'
+            : '') +
+          '</div>' + tabsHtml + bodyHtml;
+      }
+
+      window.openAssignmentModal = function (asg) {
+        document.getElementById('assignmentForm').reset();
+        document.getElementById('asgModalTitle').textContent = asg ? 'แก้ไขรายการการบ้าน' : 'สั่งการบ้าน / ภาระงานใหม่';
+        document.getElementById('asgId').value = asg ? asg.assignmentId : '';
+        document.getElementById('asgSubject').value = asg ? (asg.subject || '') : '';
+        document.getElementById('asgDueDate').value = asg ? thaiBeDateToIso(asg.dueDate) : '';
+        document.getElementById('asgTitle').value = asg ? (asg.title || '') : '';
+        document.getElementById('asgDesc').value = asg ? (asg.description || '') : '';
+        openDialog('assignmentModal');
+      };
+
+      window.editAssignmentById = function (id) {
+        const asg = state.assignments.find(function (a) { return a.assignmentId === id; });
+        if (asg) window.openAssignmentModal(asg);
+      };
+
+      window.handleSaveAssignment = async function (e) {
+        e.preventDefault();
+        const payload = {
+          assignmentId: document.getElementById('asgId').value,
+          subject: document.getElementById('asgSubject').value.trim(),
+          dueDate: document.getElementById('asgDueDate').value,
+          title: document.getElementById('asgTitle').value.trim(),
+          description: document.getElementById('asgDesc').value.trim()
+        };
+        setButtonLoading('asgSaveBtn', true, 'กำลังบันทึก...');
+        try {
+          const res = await callApi('apiSaveAssignment', state.token, payload);
+          if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+          closeDialog('assignmentModal');
+          showToast(res.message || 'บันทึกรายการการบ้านแล้ว', 'success');
+          loadView('homework');
+        } finally {
+          setButtonLoading('asgSaveBtn', false);
+        }
+      };
+
+      window.handleDeleteAssignment = async function (id) {
+        if (!confirm('ยืนยันลบรายการการบ้านนี้ใช่หรือไม่?')) return;
+        const res = await callApi('apiDeleteAssignment', state.token, id);
+        if (res && res.ok) {
+          showToast('ลบรายการการบ้านแล้ว', 'success');
+          loadView('homework');
+        } else {
+          showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+        }
+      };
+
+      window.openAssignmentChecklist = async function (id) {
+        renderPageLoading();
+        const res = await callApi('apiGetAssignmentRecords', state.token, id);
+        if (!res || !res.ok) {
+          showToast((res && res.error) || 'โหลดข้อมูลไม่สำเร็จ', 'error');
+          return loadView('homework');
+        }
+        state.selectedAssignmentDetail = res;
+        renderAssignmentChecklistView();
+      };
+
+      window.closeAssignmentChecklist = function () {
+        state.selectedAssignmentDetail = null;
+        loadView('homework');
+      };
+
+      function renderAssignmentChecklistView() {
+        const detail = state.selectedAssignmentDetail;
+        const asg = detail.assignment;
+        const rows = detail.records || [];
+        const doneCnt = rows.filter(function (r) { return r.status === 'done' || r.status === 'late_done'; }).length;
+
+        const tbody = rows.map(function (r) {
+          return '<tr>' +
+            '<td><strong>' + esc(r.number || '-') + '</strong></td>' +
+            '<td><div style="display:flex; align-items:center; gap:9px;">' + avatarHtml(r.photoUrl, r.fullName, 'avatar-sm') +
+            '<div><strong>' + esc(r.fullName) + '</strong><div style="font-size:12px; color:var(--text-muted);">' + esc(r.studentCode) + '</div></div></div></td>' +
+            '<td><div class="att-btn-group">' +
+            '<button type="button" class="att-pill' + (r.status === 'done' ? ' active-present' : '') + '" onclick="updateAssignmentStatus(\'' + esc(r.studentId) + '\', \'done\')">ส่งแล้ว</button>' +
+            '<button type="button" class="att-pill' + (r.status === 'pending' || !r.status ? ' active-absent' : '') + '" onclick="updateAssignmentStatus(\'' + esc(r.studentId) + '\', \'pending\')">ยังไม่ส่ง</button>' +
+            '</div></td>' +
+            '<td><input type="text" class="form-control" style="padding:5px 9px; font-size:13px;" value="' + esc(r.note || '') + '" placeholder="หมายเหตุ/คะแนน..." onchange="updateAssignmentNote(\'' + esc(r.studentId) + '\', this.value)"></td>' +
+            '</tr>';
+        }).join('');
+
+        document.getElementById('pageContent').innerHTML =
+          '<div class="page-header">' +
+          '<div>' +
+          '<button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:6px; padding-left:0;" onclick="closeAssignmentChecklist()">← กลับหน้ารายการการบ้าน</button>' +
+          '<h2>' + esc(asg.subject) + ': ' + esc(asg.title) + '</h2>' +
+          '<p>ส่งงานแล้ว ' + doneCnt + '/' + rows.length + ' คน (ระบบจะอัปเดตให้ผู้ปกครองเห็นสถานะการส่งงานทันที)</p>' +
+          '</div>' +
+          '</div>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>เลขที่</th><th>นักเรียน</th><th>สถานะการส่งงาน</th><th>หมายเหตุ / คะแนน</th></tr></thead><tbody>' + tbody + '</tbody></table></div>';
+      }
+
+      window.updateAssignmentStatus = async function (studentId, status) {
+        const detail = state.selectedAssignmentDetail;
+        if (!detail) return;
+        const row = detail.records.find(function (r) { return r.studentId === studentId; });
+        if (row) { row.status = status; renderAssignmentChecklistView(); }
+        const res = await callApi('apiSaveAssignmentRecord', state.token, { assignmentId: detail.assignment.assignmentId, studentId: studentId, status: status, note: row ? row.note : '' });
+        if (!res || !res.ok) showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      };
+
+      window.updateAssignmentNote = async function (studentId, note) {
+        const detail = state.selectedAssignmentDetail;
+        if (!detail) return;
+        const row = detail.records.find(function (r) { return r.studentId === studentId; });
+        if (row) row.note = note;
+        const res = await callApi('apiSaveAssignmentRecord', state.token, { assignmentId: detail.assignment.assignmentId, studentId: studentId, status: row ? row.status : 'pending', note: note });
+        if (!res || !res.ok) showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      };
+
+      window.openScheduleModal = function () {
+        const sched = (state.classSchedule && state.classSchedule.schedule) || getMockDefaultSchedule();
+        const keys = [
+          ['mon', 'วันจันทร์'], ['tue', 'วันอังคาร'], ['wed', 'วันพุธ'], ['thu', 'วันพฤหัสบดี'], ['fri', 'วันศุกร์']
+        ];
+        document.getElementById('scheduleFormBody').innerHTML = keys.map(function (pair) {
+          const k = pair[0], label = pair[1], d = sched[k] || {};
+          return '<div style="padding:12px; border:1px solid var(--border); border-radius:12px; margin-bottom:12px; background:var(--surface-muted);">' +
+            '<div style="font-weight:700; color:var(--primary); margin-bottom:8px;">' + esc(label) + '</div>' +
+            '<div class="form-grid-3">' +
+            '<div class="form-group" style="margin-bottom:0;"><label>ชุดแต่งกาย</label><input id="sched_uniform_' + k + '" type="text" class="form-control" value="' + esc(d.uniform || '') + '" placeholder="เช่น ชุดพละ"></div>' +
+            '<div class="form-group" style="margin-bottom:0;"><label>วิชาเรียน</label><input id="sched_subjects_' + k + '" type="text" class="form-control" value="' + esc(d.subjects || '') + '" placeholder="ภาษาไทย, คณิตฯ..."></div>' +
+            '<div class="form-group" style="margin-bottom:0;"><label>หมายเหตุ/สิ่งที่ต้องเตรียม</label><input id="sched_note_' + k + '" type="text" class="form-control" value="' + esc(d.note || '') + '" placeholder="เช่น เตรียมรองเท้าผ้าใบ"></div>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+        openDialog('scheduleModal');
+      };
+
+      window.handleSaveClassSchedule = async function (e) {
+        e.preventDefault();
+        const keys = ['mon', 'tue', 'wed', 'thu', 'fri'];
+        const labels = { mon: 'วันจันทร์', tue: 'วันอังคาร', wed: 'วันพุธ', thu: 'วันพฤหัสบดี', fri: 'วันศุกร์' };
+        const payload = {};
+        keys.forEach(function (k) {
+          payload[k] = {
+            label: labels[k],
+            uniform: (document.getElementById('sched_uniform_' + k) || {}).value || '',
+            subjects: (document.getElementById('sched_subjects_' + k) || {}).value || '',
+            note: (document.getElementById('sched_note_' + k) || {}).value || ''
+          };
+        });
+        setButtonLoading('schedSaveBtn', true, 'กำลังบันทึก...');
+        try {
+          const res = await callApi('apiSaveClassSchedule', state.token, payload);
+          if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+          state.classSchedule = res;
+          closeDialog('scheduleModal');
+          showToast(res.message || 'บันทึกตารางเรียนแล้ว', 'success');
+          renderHomeworkAndScheduleView();
+        } finally {
+          setButtonLoading('schedSaveBtn', false);
+        }
+      };
+
+      /* ---- Students Sub-tabs: Home Visits (GPS + Google Drive) & Private Behavior Notes ---- */
+
+      window.switchStudentsSubTab = function (tab) {
+        state.studentsSubTab = tab;
+        loadView('students');
+      };
+
+      function buildHomeVisitsSubTabHtml() {
+        const list = state.homeVisits || [];
+        if (!list.length) {
+          return '<div class="empty-state"><h3>ยังไม่มีบันทึกการเยี่ยมบ้านนักเรียน</h3><p>กดปุ่ม "+ บันทึกการเยี่ยมบ้านใหม่" เพื่อบันทึกพิกัด GPS และรูปถ่ายเยี่ยมบ้านลง Google Drive อัตโนมัติ</p></div>';
+        }
+        return '<div class="student-cards-grid">' + list.map(function (v) {
+          const hasGps = v.latitude && v.longitude;
+          const mapsUrl = hasGps ? 'https://www.google.com/maps?q=' + encodeURIComponent(v.latitude + ',' + v.longitude) : '';
+          const photoSrc = safeImgSrc(v.photoUrl);
+          return '<div class="student-profile-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
+            '<div><div style="font-weight:700; font-size:16px;">' + esc(v.studentName) + '</div>' +
+            '<div style="font-size:12.5px; color:var(--text-muted);">เยี่ยมเมื่อ ' + esc(formatThaiDate(v.visitDate)) + ' • โดย ' + esc(v.visitedBy || '-') + '</div></div>' +
+            '<span class="badge badge-info">' + esc(v.livingCondition || 'ปกติ') + '</span>' +
+            '</div>' +
+            '<div style="font-size:14px; color:var(--text); white-space:pre-line;">' + esc(v.summary || '-') + '</div>' +
+            (v.recommendations ? '<div style="font-size:13px; color:var(--primary); background:var(--primary-soft); padding:8px 10px; border-radius:8px;"><strong>แนวทางช่วยเหลือ:</strong> ' + esc(v.recommendations) + '</div>' : '') +
+            (photoSrc ? '<img src="' + esc(photoSrc) + '" alt="ภาพเยี่ยมบ้าน" class="visit-photo-thumb">' : '') +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:8px; border-top:1px solid var(--border);">' +
+            (mapsUrl ? '<a href="' + esc(mapsUrl) + '" target="_blank" rel="noopener" class="btn btn-soft btn-sm">🗺️ นำทาง Google Maps</a>' : '') +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="editHomeVisitById(\'' + esc(v.visitId) + '\')">แก้ไข</button>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteHomeVisit(\'' + esc(v.visitId) + '\')">ลบ</button>' +
+            '</div>' +
+            '</div>';
+        }).join('') + '</div>';
+      }
+
+      window.openHomeVisitModal = function (v) {
+        document.getElementById('homeVisitForm').reset();
+        document.getElementById('homeVisitModalTitle').textContent = v ? 'แก้ไขบันทึกการเยี่ยมบ้าน' : 'บันทึกการเยี่ยมบ้านนักเรียน';
+        const sel = document.getElementById('hvStudentSelect');
+        sel.innerHTML = state.students.map(function (st) {
+          return '<option value="' + esc(st.studentId) + '">' + (st.number ? 'เลขที่ ' + esc(st.number) + ' ' : '') + esc(st.fullName) + '</option>';
+        }).join('');
+        document.getElementById('hvId').value = v ? v.visitId : '';
+        if (v && v.studentId) sel.value = v.studentId;
+        document.getElementById('hvDate').value = v ? thaiBeDateToIso(v.visitDate) : todayIsoDate();
+        document.getElementById('hvLat').value = v ? (v.latitude || '') : '';
+        document.getElementById('hvLng').value = v ? (v.longitude || '') : '';
+        document.getElementById('hvLiving').value = v ? (v.livingCondition || 'ปกติ / อบอุ่น') : 'ปกติ / อบอุ่น';
+        document.getElementById('hvSummary').value = v ? (v.summary || '') : '';
+        document.getElementById('hvRecommend').value = v ? (v.recommendations || '') : '';
+        document.getElementById('hvPhotoUrl').value = v ? (v.photoUrl || '') : '';
+        document.getElementById('hvDriveFileId').value = v ? (v.driveFileId || '') : '';
+        updatePhotoPreviewEl('hvPhotoPreview', v ? (v.photoUrl || '') : '', '🏠');
+        openDialog('homeVisitModal');
+      };
+
+      window.editHomeVisitById = function (id) {
+        const v = state.homeVisits.find(function (x) { return x.visitId === id; });
+        if (v) window.openHomeVisitModal(v);
+      };
+
+      window.captureHomeVisitGps = function () {
+        if (!navigator.geolocation) return showToast('เบราว์เซอร์นี้ไม่รองรับ GPS', 'error');
+        setButtonLoading('hvGpsBtn', true, 'กำลังจับพิกัด...');
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            document.getElementById('hvLat').value = pos.coords.latitude.toFixed(6);
+            document.getElementById('hvLng').value = pos.coords.longitude.toFixed(6);
+            setButtonLoading('hvGpsBtn', false);
+            showToast('ดึงพิกัด GPS ปัจจุบันเรียบร้อยแล้ว', 'success');
+          },
+          function (err) {
+            setButtonLoading('hvGpsBtn', false);
+            showToast('ไม่สามารถดึงพิกัด GPS ได้: ' + (err.message || 'กรุณาอนุญาตตำแหน่งที่ตั้ง'), 'error');
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      };
+
+      window.handleHomeVisitPhotoUpload = async function (input) {
+        if (!input.files || !input.files[0]) return;
+        try {
+          const dataUrl = await compressImageFile(input.files[0], 720, false);
+          document.getElementById('hvPhotoUrl').value = dataUrl;
+          updatePhotoPreviewEl('hvPhotoPreview', dataUrl, '🏠');
+          showToast('เตรียมรูปถ่ายเยี่ยมบ้านแล้ว กดบันทึกเพื่ออัปโหลดลง Google Drive', 'info');
+        } catch (err) {
+          showToast(err.message || 'ไม่สามารถอ่านรูปภาพได้', 'error');
+        }
+      };
+
+      window.clearHomeVisitPhoto = function () {
+        document.getElementById('hvPhotoUrl').value = '';
+        document.getElementById('hvDriveFileId').value = '';
+        const f = document.getElementById('hvPhotoFile');
+        if (f) f.value = '';
+        updatePhotoPreviewEl('hvPhotoPreview', '', '🏠');
+      };
+
+      window.handleSaveHomeVisit = async function (e) {
+        e.preventDefault();
+        const payload = {
+          visitId: document.getElementById('hvId').value,
+          studentId: document.getElementById('hvStudentSelect').value,
+          visitDate: document.getElementById('hvDate').value,
+          latitude: document.getElementById('hvLat').value.trim(),
+          longitude: document.getElementById('hvLng').value.trim(),
+          livingCondition: document.getElementById('hvLiving').value,
+          summary: document.getElementById('hvSummary').value.trim(),
+          recommendations: document.getElementById('hvRecommend').value.trim(),
+          photoUrl: document.getElementById('hvPhotoUrl').value,
+          driveFileId: document.getElementById('hvDriveFileId').value
+        };
+        setButtonLoading('hvSaveBtn', true, 'กำลังบันทึก...');
+        try {
+          const res = await callApi('apiSaveHomeVisit', state.token, payload);
+          if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+          closeDialog('homeVisitModal');
+          showToast(res.message || 'บันทึกการเยี่ยมบ้านแล้ว', 'success');
+          loadView('students');
+        } finally {
+          setButtonLoading('hvSaveBtn', false);
+        }
+      };
+
+      window.handleDeleteHomeVisit = async function (id) {
+        if (!confirm('ยืนยันลบบันทึกการเยี่ยมบ้านนี้ใช่หรือไม่?')) return;
+        const res = await callApi('apiDeleteHomeVisit', state.token, id);
+        if (res && res.ok) { showToast('ลบบันทึกเยี่ยมบ้านแล้ว', 'success'); loadView('students'); }
+        else showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      };
+
+      function buildBehaviorNotesSubTabHtml() {
+        const list = state.behaviorNotes || [];
+        if (!list.length) {
+          return '<div class="empty-state"><h3>ยังไม่มีบันทึกพฤติกรรมส่วนตัว</h3><p>กดปุ่ม "+ เพิ่มบันทึกส่วนตัว" เพื่อจดพฤติกรรมหรือจุดเด่นรายบุคคล (เห็นเฉพาะครูประจำชั้นเท่านั้น)</p></div>';
+        }
+        return '<div class="announcement-list">' + list.map(function (n) {
+          const badgeCls = n.category === 'ชื่นชม/จุดเด่น' ? 'badge-success' : (n.category === 'ต้องดูแลเป็นพิเศษ' ? 'badge-danger' : 'badge-info');
+          return '<div class="card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+            '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+            '<span class="badge ' + badgeCls + '">' + esc(n.category) + '</span>' +
+            '<strong>' + esc(n.studentName) + '</strong>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; gap:8px;">' +
+            '<span style="font-size:12.5px; color:var(--text-muted);">' + esc(formatThaiDate(n.noteDate)) + '</span>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteBehaviorNote(\'' + esc(n.noteId) + '\')">ลบ</button>' +
+            '</div>' +
+            '</div>' +
+            '<div style="font-weight:700; font-size:15px; margin-bottom:4px;">' + esc(n.title) + '</div>' +
+            (n.detail ? '<div style="font-size:14px; color:var(--text-secondary); white-space:pre-line;">' + esc(n.detail) + '</div>' : '') +
+            '</div>';
+        }).join('') + '</div>';
+      }
+
+      window.openBehaviorNoteModal = function (presetStudentId) {
+        document.getElementById('behaviorNoteForm').reset();
+        const sel = document.getElementById('bnStudentSelect');
+        sel.innerHTML = state.students.map(function (st) {
+          return '<option value="' + esc(st.studentId) + '">' + (st.number ? 'เลขที่ ' + esc(st.number) + ' ' : '') + esc(st.fullName) + '</option>';
+        }).join('');
+        if (presetStudentId) sel.value = presetStudentId;
+        document.getElementById('bnDate').value = todayIsoDate();
+        openDialog('behaviorNoteModal');
+      };
+
+      window.handleSaveBehaviorNote = async function (e) {
+        e.preventDefault();
+        const payload = {
+          studentId: document.getElementById('bnStudentSelect').value,
+          noteDate: document.getElementById('bnDate').value,
+          category: document.getElementById('bnCategory').value,
+          title: document.getElementById('bnTitle').value.trim(),
+          detail: document.getElementById('bnDetail').value.trim()
+        };
+        setButtonLoading('bnSaveBtn', true, 'กำลังบันทึก...');
+        try {
+          const res = await callApi('apiSaveBehaviorNote', state.token, payload);
+          if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+          closeDialog('behaviorNoteModal');
+          showToast(res.message || 'บันทึกพฤติกรรมส่วนตัวแล้ว', 'success');
+          loadView('students');
+        } finally {
+          setButtonLoading('bnSaveBtn', false);
+        }
+      };
+
+      window.handleDeleteBehaviorNote = async function (id) {
+        if (!confirm('ยืนยันลบบันทึกนี้ใช่หรือไม่?')) return;
+        const res = await callApi('apiDeleteBehaviorNote', state.token, id);
+        if (res && res.ok) { showToast('ลบบันทึกแล้ว', 'success'); loadView('students'); }
+        else showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      };
+
+      /* ---- Print-Ready A4 / PDF Report Generators ---- */
+
+      function triggerPrintA4(htmlContent) {
+        const box = document.getElementById('printSheetContainer');
+        if (!box) return;
+        box.innerHTML = htmlContent;
+        window.print();
+      }
+
+      function printSignatureFooterHtml() {
+        const teacherName = state.config.homeroomTeacherName || (state.user && state.user.fullName) || '........................................';
+        return '<div class="print-sign-grid">' +
+          '<div>ลงชื่อ ......................................................<br>(' + esc(teacherName) + ')<br>ครูประจำชั้น ' + esc(state.config.classroomName || '') + '</div>' +
+          '<div>ลงชื่อ ......................................................<br>(......................................................)<br>ผู้อำนวยการสถานศึกษา</div>' +
+          '</div>';
+      }
+
+      window.printStudentSignInSheetA4 = function () {
+        const list = state.students || [];
+        if (!list.length) return showToast('ยังไม่มีรายชื่อนักเรียนสำหรับพิมพ์', 'info');
+        const rows = list.map(function (st, idx) {
+          return '<tr>' +
+            '<td class="tc">' + esc(st.number || String(idx + 1)) + '</td>' +
+            '<td class="tc">' + esc(st.studentCode) + '</td>' +
+            '<td>' + esc(st.fullName) + '</td>' +
+            '<td>' + esc(st.guardianName || '') + '</td>' +
+            '<td class="tc">' + esc(formatThaiPhone(st.emergencyContact || st.guardianPhone) || '') + '</td>' +
+            '<td style="width:150px;"></td>' +
+            '</tr>';
+        }).join('');
+        triggerPrintA4(
+          '<div class="print-header">' +
+          '<h2>ใบลงชื่อผู้ปกครองประชุมชั้นเรียน / รับทราบข้อมูล</h2>' +
+          '<p>' + esc(state.config.schoolName || '') + ' • ห้องเรียน ' + esc(state.config.classroomName || '') + ' • ปีการศึกษา ' + esc(state.config.academicYear || '') + '</p>' +
+          '</div>' +
+          '<table class="print-table">' +
+          '<thead><tr><th class="tc" style="width:42px;">เลขที่</th><th class="tc" style="width:65px;">รหัส</th><th>ชื่อ-นามสกุลนักเรียน</th><th>ชื่อผู้ปกครอง</th><th class="tc" style="width:105px;">เบอร์โทรติดต่อ</th><th class="tc" style="width:150px;">ลายมือชื่อผู้ปกครอง</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+          printSignatureFooterHtml()
+        );
+      };
+
+      window.printMonthlyAttendanceA4 = function () {
+        const m = state.attendance.monthly;
+        if (!m || !m.students) return showToast('ยังไม่มีข้อมูลเช็คชื่อรายเดือน', 'info');
+        const days = m.daysInMonth || 31;
+        let dayHeaders = '';
+        for (var d = 1; d <= days; d++) dayHeaders += '<th class="tc" style="padding:2px; font-size:8pt;">' + d + '</th>';
+
+        const symbol = function (st) {
+          if (st === 'present' || st === 'late') return '/';
+          if (st === 'absent') return 'ข';
+          if (st === 'personal_leave') return 'ล';
+          if (st === 'sick_leave') return 'ป';
+          return '';
+        };
+
+        const rows = m.students.map(function (s, idx) {
+          const dm = s.dayMap || {};
+          let cells = '';
+          for (var d = 1; d <= days; d++) {
+            cells += '<td class="tc" style="padding:2px; font-size:8pt;">' + symbol(dm[String(d)]) + '</td>';
+          }
+          const pCnt = (s.present || 0) + (s.late || 0);
+          return '<tr>' +
+            '<td class="tc">' + esc(s.number || String(idx + 1)) + '</td>' +
+            '<td style="white-space:nowrap;">' + esc(s.fullName) + '</td>' +
+            cells +
+            '<td class="tc">' + pCnt + '</td><td class="tc">' + (s.absent || 0) + '</td><td class="tc">' + (s.personal_leave || 0) + '</td><td class="tc">' + (s.sick_leave || 0) + '</td>' +
+            '</tr>';
+        }).join('');
+
+        triggerPrintA4(
+          '<style>@page { size: A4 landscape; margin: 10mm; }</style>' +
+          '<div class="print-header">' +
+          '<h2>แบบบันทึกการมาเรียนนักเรียนประจำเดือน ' + esc(m.yearMonth) + '</h2>' +
+          '<p>' + esc(state.config.schoolName || '') + ' • ห้องเรียน ' + esc(state.config.classroomName || '') + ' • สัญลักษณ์: / = มา, ข = ขาด, ล = ลากิจ, ป = ลาป่วย</p>' +
+          '</div>' +
+          '<table class="print-table">' +
+          '<thead><tr><th class="tc">ที่</th><th>ชื่อ-นามสกุล</th>' + dayHeaders + '<th class="tc">มา</th><th class="tc">ขาด</th><th class="tc">ลากิจ</th><th class="tc">ป่วย</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+          printSignatureFooterHtml()
+        );
+      };
+
+      window.printDocumentReportA4 = function () {
+        const detail = state.selectedDocDetail;
+        if (!detail) return;
+        const doc = detail.document;
+        const rows = detail.records || [];
+        let bodyHtml = '';
+        if (doc.docType === 'consent') {
+          bodyHtml = '<table class="print-table"><thead><tr><th class="tc" style="width:45px;">เลขที่</th><th>ชื่อ-นามสกุล</th><th class="tc">สถานะการส่ง</th><th class="tc">การอนุญาต</th><th>หมายเหตุ</th></tr></thead><tbody>' +
+            rows.map(function (r, idx) {
+              return '<tr><td class="tc">' + esc(r.number || String(idx + 1)) + '</td><td>' + esc(r.fullName) + '</td>' +
+                '<td class="tc">' + (r.submissionStatus === 'submitted' ? 'ส่งแล้ว' : 'ยังไม่ส่ง') + '</td>' +
+                '<td class="tc">' + (r.consentStatus === 'approved' ? 'อนุญาต' : (r.consentStatus === 'denied' ? 'ไม่อนุญาต' : '-')) + '</td>' +
+                '<td>' + esc(r.note || '') + '</td></tr>';
+            }).join('') + '</tbody></table>';
+        } else {
+          const defaultUnit = (doc.itemUnit && doc.itemUnit !== 'บาท') ? doc.itemUnit : 'ชิ้น';
+          const totalBaht = rows.reduce(function (s, r) { return s + (parseFloat(r.paidAmount) || 0); }, 0);
+          const catSummary = computeItemCategorySummary(rows, defaultUnit);
+          bodyHtml = '<table class="print-table"><thead><tr><th class="tc" style="width:45px;">เลขที่</th><th>ชื่อ-นามสกุล</th><th class="tc">จำนวนเงิน (บาท)</th><th>รายการสิ่งของ</th><th>หมายเหตุ</th></tr></thead><tbody>' +
+            rows.map(function (r, idx) {
+              const items = Array.isArray(r.items) ? r.items : [];
+              const desc = items.map(function (it) { return it.category + ' ' + it.qty + ' ' + (it.unit || defaultUnit); }).join(', ');
+              const paid = parseFloat(r.paidAmount) || 0;
+              return '<tr><td class="tc">' + esc(r.number || String(idx + 1)) + '</td><td>' + esc(r.fullName) + '</td>' +
+                '<td class="tc">' + (paid > 0 ? paid.toLocaleString('th-TH') : '-') + '</td>' +
+                '<td>' + esc(desc || '-') + '</td><td>' + esc(r.note || '') + '</td></tr>';
+            }).join('') +
+            '<tr><td colspan="2" style="text-align:right; font-weight:700;">รวมยอดเงินทั้งหมด</td><td class="tc" style="font-weight:700;">' + totalBaht.toLocaleString('th-TH') + ' บาท</td><td colspan="2">' +
+            (catSummary.length > 0 ? 'สรุปสิ่งของ: ' + catSummary.map(function (c) { return c.category + ' ' + c.unitSummary; }).join(' | ') : '') +
+            '</td></tr></tbody></table>';
+        }
+        triggerPrintA4(
+          '<div class="print-header">' +
+          '<h2>รายงานสรุป: ' + esc(doc.title) + '</h2>' +
+          '<p>' + esc(state.config.schoolName || '') + ' • ห้องเรียน ' + esc(state.config.classroomName || '') + ' • พิมพ์เมื่อ ' + esc(formatThaiDate(todayIsoDate())) + '</p>' +
+          '</div>' +
+          bodyHtml +
+          printSignatureFooterHtml()
+        );
+      };
+
+      /* ========================================================================
          13. App Bootstrap
          ======================================================================== */
 
@@ -8727,6 +10250,7 @@
         if (appBooted) return;
         appBooted = true;
         setupDialogBackdropDismiss();
+        initFontSizePref();
         const savedToken = loadToken();
 
         // กันหน้าโหลดค้างเกิน 12 วินาที หากเซิร์ฟเวอร์ตอบช้าผิดปกติ
