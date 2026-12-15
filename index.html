@@ -5139,6 +5139,15 @@
           return resolve({ ok: true, migratedCount: 0, message: '[โหมดพรีวิว] ในระบบจริงเมื่อเชื่อมต่อ Google Drive รูปภาพจะถูกย้ายขึ้น Drive อัตโนมัติครับ' });
         }
 
+        if (fnName === 'apiSendLeaveSummaryToTeacherLine') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.settings.teacherLineUserId) {
+            return resolve({ ok: false, error: 'ยังไม่ได้ผูก LINE ส่วนตัวครูประจำชั้น' });
+          }
+          return resolve({ ok: true, message: '[โหมดพรีวิว] ส่งสรุปใบลาเข้า LINE ส่วนตัวครูเรียบร้อยแล้ว (1 ข้อความ)' });
+        }
+
         if (fnName === 'apiGetAttendanceTermSummary') {
           const auth = getAuth(args[0], 'teacher');
           if (auth.err) return resolve({ ok: false, error: auth.err });
@@ -7877,6 +7886,7 @@
           '<p>' + (isTeacher ? 'ตรวจสอบใบแจ้งลาป่วย/ลากิจ และตอบกลับผู้ปกครองได้อย่างรวดเร็ว' : 'ส่งใบแจ้งลาป่วย ลากิจ หรือฝากข้อความถึงครูประจำชั้นพร้อมติดตามสถานะ') + '</p>' +
         '</div>' +
         '<div class="page-actions">' +
+          (isTeacher ? '<button type="button" id="sendLeaveSummaryLineBtn" class="btn btn-line" onclick="handleSendLeaveSummaryToTeacherLine()">📲 ส่งสรุปใบลาเข้า LINE ครู</button>' : '') +
           '<button type="button" class="btn ' + (isTeacher ? 'btn-primary' : 'btn-parent') + '" onclick="openLeaveModal()">+ แจ้งลา / ส่งข้อความ</button>' +
         '</div>' +
       '</div>' +
@@ -7894,6 +7904,20 @@
   window.setLeaveFilter = function (f) {
     state.filters.leaveFilter = f;
     renderLeavesView();
+  };
+
+  window.handleSendLeaveSummaryToTeacherLine = async function () {
+    setButtonLoading('sendLeaveSummaryLineBtn', true, 'กำลังส่งเข้า LINE...');
+    try {
+      const res = await callApi('apiSendLeaveSummaryToTeacherLine', state.token);
+      if (res && res.ok) {
+        showToast(res.message || 'ส่งสรุปใบลาเข้า LINE ส่วนตัวครูแล้ว', 'success');
+      } else {
+        showToast((res && res.error) || 'ส่งไม่สำเร็จ', 'warning');
+      }
+    } finally {
+      setButtonLoading('sendLeaveSummaryLineBtn', false);
+    }
   };
 
   window.openLeaveModal = function () {
