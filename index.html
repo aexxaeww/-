@@ -4866,6 +4866,16 @@
               return resolve({ ok: true, record: rec, thaiOfficialTime: clk.time, message: 'บันทึกการเช็คชื่อแล้ว' });
             }
 
+            if (fnName === 'apiDeleteAttendanceRecord') {
+              const auth = getAuth(args[0], 'teacher');
+              if (auth.err) return resolve({ ok: false, error: auth.err });
+              const p = args[1] || {};
+              const date = p.date || thaiNowClockParts().date;
+              db.attendance = db.attendance.filter(function (a) { return !(a.date === date && a.studentId === p.studentId); });
+              saveMockDb(db);
+              return resolve({ ok: true, message: 'ลบรายการเช็คชื่อที่สแกนผิดเรียบร้อยแล้ว' });
+            }
+
             if (fnName === 'apiBulkMarkPresent') {
               const auth = getAuth(args[0], 'teacher');
               if (auth.err) return resolve({ ok: false, error: auth.err });
@@ -8982,23 +8992,30 @@
         loadingPromise: null
       };
 
+      function buildFaceScanLogListHtml(rows) {
+        const faceChecked = (rows || []).filter(function (r) { return r.method === 'face' && r.status === 'present'; });
+        if (faceChecked.length === 0) {
+          return '<p style="color:var(--text-muted); font-size:13.5px; margin:0;">ยังไม่มีการเช็คชื่อผ่านสแกนใบหน้าในวันนี้</p>';
+        }
+        return faceChecked.map(function (r) {
+          return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--border);">' +
+            '<div style="display:flex; align-items:center; gap:9px; min-width:0;">' +
+            avatarHtml(r.photoUrl, r.fullName, 'avatar-sm') +
+            '<div style="min-width:0;"><strong style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(r.fullName) + '</strong><div style="font-size:12px; color:var(--text-muted);">สแกนใบหน้าสำเร็จ</div></div>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+            '<span class="badge badge-success">' + attStatusLabel(r.status) + '</span>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" style="padding:3px 9px; font-size:12px;" title="ลบรายการหากสแกนจำหน้าผิด" onclick="removeFaceScanCheckIn(\'' + esc(r.studentId) + '\')">ลบ</button>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+      }
+
       function buildAttendanceFaceScanHtml() {
         const d = state.attendance.data;
         const rows = (d && d.rows) || [];
         const readyCount = rows.filter(function (r) { return r.hasFaceData || !!safeImgSrc(r.photoUrl); }).length;
-        const faceChecked = rows.filter(function (r) { return r.method === 'face'; });
-
-        const recentHtml = faceChecked.length === 0
-          ? '<p style="color:var(--text-muted); font-size:13.5px; margin:0;">ยังไม่มีการเช็คชื่อผ่านสแกนใบหน้าในวันนี้</p>'
-          : faceChecked.map(function (r) {
-            return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--border);">' +
-              '<div style="display:flex; align-items:center; gap:9px;">' +
-              avatarHtml(r.photoUrl, r.fullName, 'avatar-sm') +
-              '<div><strong>' + esc(r.fullName) + '</strong><div style="font-size:12px; color:var(--text-muted);">สแกนใบหน้าสำเร็จ</div></div>' +
-              '</div>' +
-              '<span class="badge badge-success">' + attStatusLabel(r.status) + '</span>' +
-              '</div>';
-          }).join('');
+        const recentHtml = buildFaceScanLogListHtml(rows);
 
         return '<div class="dashboard-grid">' +
           '<div class="card">' +
@@ -9014,6 +9031,7 @@
           '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">' +
           (!isGasEnv()
             ? '<button type="button" id="startLiveCamBtn" class="btn btn-primary btn-sm" onclick="startLiveWebcamScan()">🎥 เปิดกล้องสดสแกนอัตโนมัติ</button>' +
+            '<button type="button" id="stopLiveCamBtn" class="btn btn-danger-soft btn-sm hidden" onclick="stopLiveWebcamScan()">⏹ หยุด / ปิดกล้อง</button>' +
             '<button type="button" id="flipLiveCamBtn" class="btn btn-secondary btn-sm" onclick="toggleLiveCameraFacing()">🔄 สลับกล้องหน้า/หลัง</button>'
             : '') +
           '<label class="btn ' + (isGasEnv() ? 'btn-primary' : 'btn-soft') + ' btn-sm" style="margin:0; cursor:pointer;">' +
@@ -9031,12 +9049,19 @@
           '<canvas id="scanOverlay" style="object-fit:contain;"></canvas>' +
           '<div id="scanStagePlaceholder" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; color:#cbd5e1; gap:8px;">' +
           '<div style="font-size:36px;">📸</div>' +
-          '<div style="font-weight:700; font-size:15px; color:#fff;">พร้อมสแกนใบหน้าจากภาพถ่าย (เดี่ยวหรือรูปหมู่)</div>' +
-          '<div style="font-size:12.5px; max-width:340px; line-height:1.5;">กดปุ่ม <strong>"📷 ถ่ายรูปเช็คชื่อ"</strong> หรือ <strong>"🖼️ เลือกรูปถ่าย"</strong> ด้านบน AI จะตรวจจับใบหน้านักเรียนทุกคนในภาพและเช็คชื่อมาเรียนให้อัตโนมัติ</div>' +
+          '<div style="font-weight:700; font-size:15px; color:#fff;">พร้อมสแกนใบหน้าเช็คชื่อ</div>' +
+          '<div style="font-size:12.5px; max-width:340px; line-height:1.5;">' +
+          (isGasEnv()
+            ? 'กดปุ่ม <strong>"📷 ถ่ายรูปเช็คชื่อ"</strong> หรือ <strong>"🖼️ เลือกรูปถ่าย"</strong> ด้านบน AI จะตรวจจับใบหน้าและเช็คชื่อมาเรียนให้อัตโนมัติ'
+            : 'กดปุ่ม <strong>"🎥 เปิดกล้องสดสแกนอัตโนมัติ"</strong> หรือเลือกถ่ายรูปด้านบน AI จะตรวจจับใบหน้าและเช็คชื่อให้อัตโนมัติ') +
+          '</div>' +
           '</div>' +
           '<div class="camera-hud">' +
           '<span id="scanHudMessage">กำลังเตรียมระบบ AI...</span>' +
+          '<div style="display:flex; gap:6px;">' +
+          (!isGasEnv() ? '<button type="button" id="hudStopCamBtn" class="btn btn-danger-soft btn-sm hidden" onclick="stopLiveWebcamScan()">⏹ ปิดกล้อง</button>' : '') +
           '<button type="button" class="btn btn-secondary btn-sm" onclick="switchAttendanceSubTab(\'daily\')">กลับหน้ารายชื่อ</button>' +
+          '</div>' +
           '</div>' +
           '</div>' +
           '</div>' +
@@ -9138,7 +9163,8 @@
           }
 
           faceEngineState.faceapi = faceapi;
-          faceEngineState.matcher = labeled.length > 0 ? new faceapi.FaceMatcher(labeled, 0.56) : null;
+          // เกณฑ์ความเหมือน 0.46 ช่วยลดการจำสลับใบหน้านักเรียนประถมได้ดีขึ้น
+          faceEngineState.matcher = labeled.length > 0 ? new faceapi.FaceMatcher(labeled, 0.46) : null;
           faceEngineState.enrolled = enrolled;
           faceEngineState.readyCount = labeled.length;
           faceEngineState.failedNames = failedNames;
@@ -9186,6 +9212,10 @@
         startOfficialThaiClockTicker();
         if (vid) vid.style.display = 'none';
         if (phEl) phEl.style.display = 'none';
+        const sb1 = document.getElementById('stopLiveCamBtn');
+        const sb2 = document.getElementById('hudStopCamBtn');
+        if (sb1) sb1.classList.add('hidden');
+        if (sb2) sb2.classList.add('hidden');
 
         if (!faceEngineState.faceapi) {
           if (statusEl) {
@@ -9283,6 +9313,66 @@
         }
       };
 
+      window.stopLiveWebcamScan = function () {
+        stopAllCameras();
+        startOfficialThaiClockTicker();
+        const vid = document.getElementById('scanVideo');
+        const canvas = document.getElementById('scanOverlay');
+        const phEl = document.getElementById('scanStagePlaceholder');
+        const hudEl = document.getElementById('scanHudMessage');
+        const statusEl = document.getElementById('scanAiStatus');
+        const stopBtn = document.getElementById('stopLiveCamBtn');
+        const hudStop = document.getElementById('hudStopCamBtn');
+
+        if (vid) {
+          vid.srcObject = null;
+          vid.style.display = 'none';
+        }
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        if (phEl) phEl.style.display = 'flex';
+        if (stopBtn) stopBtn.classList.add('hidden');
+        if (hudStop) hudStop.classList.add('hidden');
+        if (hudEl) hudEl.textContent = 'ปิดกล้องแล้ว — กด "🎥 เปิดกล้องสด" เพื่อเริ่มสแกนใหม่';
+        if (statusEl) {
+          statusEl.className = 'alert-box alert-info';
+          statusEl.innerHTML = '<div><strong>⏹ หยุดและปิดกล้องแล้ว</strong> — สามารถกด <strong>"🎥 เปิดกล้องสดสแกนอัตโนมัติ"</strong> เพื่อสแกนต่อได้ทุกเมื่อ</div>';
+        }
+        showToast('ปิดกล้องสแกนใบหน้าเรียบร้อยแล้ว', 'info');
+      };
+
+      window.removeFaceScanCheckIn = async function (studentId) {
+        const d = state.attendance.data;
+        if (!d) return;
+        const row = (d.rows || []).find(function (r) { return r.studentId === studentId; });
+        const name = row ? row.fullName : studentId;
+        if (!confirm('ต้องการลบรายการเช็คชื่อ (สแกนผิด) ของ "' + name + '" ใช่หรือไม่?')) return;
+
+        // หน่วงคูลดาวน์ 12 วินาที เพื่อไม่ให้กล้องสดสแกนติดชื่อเดิมซ้ำทันทีหลังเพิ่งลบ
+        faceScanCooldown[studentId] = Date.now() + 12000;
+        if (row) {
+          row.status = '';
+          row.method = '';
+          row.checkInTime = '';
+          row.note = '';
+          row.autoFromLeave = false;
+        }
+        const logEl = document.getElementById('faceScanLogList');
+        if (logEl) logEl.innerHTML = buildFaceScanLogListHtml(d.rows || []);
+
+        const res = await callApi('apiDeleteAttendanceRecord', state.token, {
+          date: d.date,
+          studentId: studentId
+        });
+        if (res && res.ok) {
+          showToast('ลบรายการสแกนของ "' + name + '" เรียบร้อยแล้ว', 'success');
+        } else {
+          showToast((res && res.error) || 'ลบรายการไม่สำเร็จ', 'error');
+        }
+      };
+
       window.toggleLiveCameraFacing = function () {
         liveCamFacingMode = liveCamFacingMode === 'user' ? 'environment' : 'user';
         showToast('เปลี่ยนเป็น' + (liveCamFacingMode === 'user' ? 'กล้องหน้า' : 'กล้องหลัง') + 'แล้ว', 'info');
@@ -9326,6 +9416,10 @@
           }
           if (phEl) phEl.style.display = 'none';
           if (canvas) canvas.style.objectFit = 'cover';
+          const stopBtn = document.getElementById('stopLiveCamBtn');
+          const hudStop = document.getElementById('hudStopCamBtn');
+          if (stopBtn) stopBtn.classList.remove('hidden');
+          if (hudStop) hudStop.classList.remove('hidden');
         } catch (camErr) {
           if (statusEl) {
             statusEl.className = 'alert-box alert-warning';
@@ -9441,16 +9535,7 @@
             }
             const logEl = document.getElementById('faceScanLogList');
             if (logEl) {
-              const checked = d.rows.filter(function (r) { return r.method === 'face'; });
-              logEl.innerHTML = checked.map(function (r) {
-                return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--border);">' +
-                  '<div style="display:flex; align-items:center; gap:9px;">' +
-                  avatarHtml(r.photoUrl, r.fullName, 'avatar-sm') +
-                  '<div><strong>' + esc(r.fullName) + '</strong><div style="font-size:12px; color:var(--text-muted);">สแกนใบหน้าสำเร็จ</div></div>' +
-                  '</div>' +
-                  '<span class="badge badge-success">' + attStatusLabel(r.status) + '</span>' +
-                  '</div>';
-              }).join('');
+              logEl.innerHTML = buildFaceScanLogListHtml(d.rows || []);
             }
           }
         }
