@@ -5098,6 +5098,24 @@
           return resolve({ ok: true, message: 'ยกเลิกการผูกบัญชี LINE เรียบร้อยแล้ว' });
         }
 
+        if (fnName === 'apiTestTeacherLine') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.settings.teacherLineUserId) {
+            return resolve({ ok: false, error: 'ยังไม่ได้ผูก LINE ส่วนตัวครูประจำชั้น (ให้ครูแอด LINE OA แล้วพิมพ์รหัสเชิญครู "' + (db.settings.teacherInviteCode || 'TEACH2569') + '" ส่งเข้าแชท OA ก่อนครับ)' });
+          }
+          return resolve({ ok: true, message: '[โหมดพรีวิว] ส่งข้อความทดสอบเข้า LINE ส่วนตัวครูสำเร็จ!' });
+        }
+
+        if (fnName === 'apiUnbindTeacherLine') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          db.settings.teacherLineUserId = '';
+          db.settings.teacherLineDisplayName = '';
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'ยกเลิกการผูก LINE ส่วนตัวครูเรียบร้อยแล้ว' });
+        }
+
         if (fnName === 'apiGetClassSchedule') {
           const auth = getAuth(args[0]);
           if (auth.err) return resolve({ ok: false, error: auth.err });
@@ -6623,6 +6641,33 @@
     openLinePreviewDialog(lines.join('\n'));
   };
 
+  function detectStudentGender(st) {
+    const txt = String((st && (st.prefix || st.fullName)) || '').trim();
+    if (/^(เด็กหญิง|ด\.?\s*ญ\.?|นางสาว|น\.?\s*ส\.?|นาง)/.test(txt)) return 'female';
+    if (/^(เด็กชาย|ด\.?\s*ช\.?|นาย)/.test(txt)) return 'male';
+    return 'unknown';
+  }
+
+  function computeGenderAttendanceStats(rows) {
+    const mk = function () { return { all: 0, male: 0, female: 0 }; };
+    const stats = {
+      total: 0, maleTotal: 0, femaleTotal: 0,
+      present: mk(), absent: mk(), personal_leave: mk(), sick_leave: mk(), pending: mk()
+    };
+    (rows || []).forEach(function (r) {
+      const g = detectStudentGender(r);
+      stats.total++;
+      if (g === 'male') stats.maleTotal++;
+      else if (g === 'female') stats.femaleTotal++;
+      const rawSt = r.status === 'late' ? 'present' : r.status;
+      const bucket = (rawSt && stats[rawSt]) ? stats[rawSt] : stats.pending;
+      bucket.all++;
+      if (g === 'male') bucket.male++;
+      else if (g === 'female') bucket.female++;
+    });
+    return stats;
+  }
+
   window.openAttendanceLineModal = function () {
     const d = state.attendance.data;
     if (!d) return;
@@ -6632,32 +6677,31 @@
     document.getElementById('lineModalTitleText').textContent = 'ส่งสรุปยอดเช็คชื่อรายวันเข้า LINE กลุ่ม';
 
     const rows = d.rows || [];
-    const cnt = { present: 0, absent: 0, personal_leave: 0, sick_leave: 0, pending: 0 };
+    const gs = computeGenderAttendanceStats(rows);
     const notPresent = [];
     rows.forEach(function (r) {
       const st = r.status === 'late' ? 'present' : r.status;
-      if (st && cnt[st] !== undefined) {
-        cnt[st]++;
-        if (st !== 'present') {
-          notPresent.push('• ' + (r.number ? 'เลขที่ ' + r.number + ' ' : '') + r.fullName + ' (' + attStatusLabel(st) + ')' + (r.note ? ' - ' + r.note : ''));
-        }
-      } else {
-        cnt.pending++;
+      if (st && st !== 'present' && gs[st]) {
+        notPresent.push('• ' + (r.number ? 'เลขที่ ' + r.number + ' ' : '') + r.fullName + ' (' + attStatusLabel(st) + ')' + (r.note ? ' - ' + r.note : ''));
       }
     });
+
+    const fmtMF = function (o) {
+      return o.all + ' คน (ชาย ' + o.male + ' / หญิง ' + o.female + ')';
+    };
 
     const lines = [
       '📋 สรุปยอดเช็คชื่อนักเรียนประจำวัน',
       'โรงเรียน: ' + (state.config.schoolName || ''),
       'ห้องเรียน: ' + (state.config.classroomName || '') + ' | วันที่: ' + formatThaiDate(d.date),
       '━━━━━━━━━━━━━━━',
-      '👥 นักเรียนทั้งหมด: ' + rows.length + ' คน',
-      '✅ มาเรียน: ' + cnt.present + ' คน',
-      '❌ ขาดเรียน: ' + cnt.absent + ' คน',
-      '📝 ลากิจ: ' + cnt.personal_leave + ' คน',
-      '🤒 ลาป่วย: ' + cnt.sick_leave + ' คน'
+      '👥 นักเรียนทั้งหมด: ' + gs.total + ' คน (ชาย ' + gs.maleTotal + ' / หญิง ' + gs.femaleTotal + ')',
+      '✅ มาเรียน: ' + fmtMF(gs.present),
+      '❌ ขาดเรียน: ' + fmtMF(gs.absent),
+      '📝 ลากิจ: ' + fmtMF(gs.personal_leave),
+      '🤒 ลาป่วย: ' + fmtMF(gs.sick_leave)
     ];
-    if (cnt.pending > 0) lines.push('⏳ ยังไม่เช็ค: ' + cnt.pending + ' คน');
+    if (gs.pending.all > 0) lines.push('⏳ ยังไม่เช็ค: ' + fmtMF(gs.pending));
     if (notPresent.length > 0) {
       lines.push('');
       lines.push('รายชื่อ ขาด / ลา / ป่วย:');
@@ -7962,6 +8006,29 @@
           (s.lineRichMenuId
             ? '<div style="margin-top:10px; font-size:12.5px; color:#047835;">✓ ติดตั้ง Rich Menu 6 ปุ่มแล้ว (ID: <code>' + esc(s.lineRichMenuId) + '</code>)</div>'
             : '') +
+
+          '<div style="margin-top:16px; padding:12px 14px; border-radius:12px; border:1px solid ' + (s.teacherLineUserId ? '#86efac' : '#cbd5e1') + '; background:' + (s.teacherLineUserId ? '#f0fdf4' : '#f8fafc') + ';">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+              '<div>' +
+                '<div style="font-size:13.5px; font-weight:700; color:' + (s.teacherLineUserId ? '#14532d' : 'var(--primary)') + ';">' +
+                  (s.teacherLineUserId
+                    ? '👩‍🏫 เชื่อมต่อ LINE ส่วนตัวครูประจำชั้นแล้ว: ' + esc(s.teacherLineDisplayName || 'ครูประจำชั้น')
+                    : '👩‍🏫 ผูก LINE ส่วนตัวครูประจำชั้น (รับแจ้งเตือนใบลา & สร้างประกาศจาก LINE)') +
+                '</div>' +
+                '<div style="font-size:12.5px; color:var(--text-secondary); margin-top:3px;">' +
+                  (s.teacherLineUserId
+                    ? 'ระบบจะแจ้งเตือนใบลาใหม่เข้า LINE ส่วนตัวครูทันที พร้อมปุ่มกดยืนยันรับทราบใบลา และพิมพ์ "เมนูครู" หรือ "สร้างประกาศ" ได้เลย'
+                    : 'วิธีผูก: แอดเพื่อน LINE OA ของห้องเรียน แล้วพิมพ์รหัสเชิญครู <strong>' + esc(s.teacherInviteCode || 'TEACH2569') + '</strong> ส่งเข้าแชทส่วนตัว OA เพื่อยืนยันตัวตน') +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" id="testTeacherLineBtn" class="btn btn-line btn-sm" onclick="handleTestTeacherLine()">📨 ทดสอบแจ้งเตือนครู</button>' +
+                (s.teacherLineUserId
+                  ? '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleUnbindTeacherLine()">ยกเลิกผูก LINE ครู</button>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
         '</form>' +
       '</div>' +
 
@@ -8103,6 +8170,31 @@
     const res = await callApi('apiDeleteLineLink', state.token, linkId);
     if (res && res.ok) {
       showToast(res.message || 'ยกเลิกการผูกบัญชีแล้ว', 'success');
+      loadView('admin');
+    } else {
+      showToast((res && res.error) || 'ดำเนินการไม่สำเร็จ', 'error');
+    }
+  };
+
+  window.handleTestTeacherLine = async function () {
+    setButtonLoading('testTeacherLineBtn', true, 'กำลังส่ง...');
+    try {
+      const res = await callApi('apiTestTeacherLine', state.token);
+      if (res && res.ok) {
+        showToast(res.message || 'ส่งข้อความทดสอบเข้า LINE ส่วนตัวครูแล้ว', 'success');
+      } else {
+        showToast((res && res.error) || 'ส่งไม่สำเร็จ', 'warning');
+      }
+    } finally {
+      setButtonLoading('testTeacherLineBtn', false);
+    }
+  };
+
+  window.handleUnbindTeacherLine = async function () {
+    if (!confirm('ยืนยันยกเลิกการผูก LINE ส่วนตัวครูประจำชั้นใช่หรือไม่?')) return;
+    const res = await callApi('apiUnbindTeacherLine', state.token);
+    if (res && res.ok) {
+      showToast(res.message || 'ยกเลิกการผูก LINE ครูแล้ว', 'success');
       loadView('admin');
     } else {
       showToast((res && res.error) || 'ดำเนินการไม่สำเร็จ', 'error');
@@ -9173,12 +9265,14 @@
   function buildAttendanceDailyHtml() {
     const d = state.attendance.data;
     const rows = (d && d.rows) || [];
-    const cnt = { present: 0, absent: 0, personal_leave: 0, sick_leave: 0, pending: 0 };
-    rows.forEach(function (r) {
-      const s = r.status === 'late' ? 'present' : r.status;
-      if (s && cnt[s] !== undefined) cnt[s]++;
-      else cnt.pending++;
-    });
+    const gs = computeGenderAttendanceStats(rows);
+    const cnt = {
+      present: gs.present.all,
+      absent: gs.absent.all,
+      personal_leave: gs.personal_leave.all,
+      sick_leave: gs.sick_leave.all,
+      pending: gs.pending.all
+    };
 
     const trHtml = rows.length === 0
       ? '<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">ยังไม่มีรายชื่อนักเรียนในระบบ</td></tr>'
@@ -9229,8 +9323,8 @@
         '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
           '<label for="attDatePicker" style="font-weight:700; font-size:14px;">เลือกวันที่:</label>' +
           '<input id="attDatePicker" type="date" class="form-control" style="width:auto;" value="' + esc(d.date) + '" onchange="changeAttendanceDate(this.value)">' +
-          '<span class="badge badge-success">มา ' + cnt.present + '</span>' +
-          '<span class="badge badge-danger">ขาด ' + cnt.absent + '</span>' +
+          '<span class="badge badge-success">มา ' + cnt.present + ' (ช ' + gs.present.male + ' / ญ ' + gs.present.female + ')</span>' +
+          '<span class="badge badge-danger">ขาด ' + cnt.absent + ' (ช ' + gs.absent.male + ' / ญ ' + gs.absent.female + ')</span>' +
           '<span class="badge badge-info">ลากิจ ' + cnt.personal_leave + '</span>' +
           '<span class="badge badge-purple">ลาป่วย ' + cnt.sick_leave + '</span>' +
           (cnt.pending > 0 ? '<span class="badge badge-neutral">ยังไม่เช็ค ' + cnt.pending + '</span>' : '') +
