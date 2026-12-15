@@ -3321,22 +3321,22 @@
     </form>
   </dialog>
 
-  <!-- Teacher-ONLY Private Behavior Note Modal -->
+  <!-- Teacher Behavior Note & Positive Star Rewards Modal -->
   <dialog id="behaviorNoteModal" class="app-dialog dialog-sm">
     <div class="dialog-header">
-      <h3>บันทึกพฤติกรรมส่วนตัว (เฉพาะครูเห็น)</h3>
+      <h3>บันทึกพฤติกรรม & แต้มความดี (ดาวสะสม)</h3>
       <button type="button" class="dialog-close" onclick="closeDialog('behaviorNoteModal')" aria-label="ปิด">✕</button>
     </div>
     <form id="behaviorNoteForm" onsubmit="handleSaveBehaviorNote(event)">
       <div class="dialog-body">
         <div class="alert-box alert-info" style="font-size:12.5px; margin-bottom:12px;">
-          <div>🔒 ข้อมูลส่วนนี้สงวนสิทธิ์ให้เห็นเฉพาะ <strong>ครูประจำชั้นเท่านั้น</strong> ผู้ปกครองจะไม่สามารถเปิดดูได้</div>
+          <div>🔒 ปกติข้อมูลนี้จะเห็น <strong>เฉพาะครูเท่านั้น</strong> — แต่หากติ๊ก <strong>"แชร์ให้ผู้ปกครองดูได้"</strong> ด้านล่าง ผู้ปกครองจะเห็นดาวสะสมความดีในหน้าหลักครับ</div>
         </div>
         <div class="form-group">
           <label for="bnStudentSelect">นักเรียน *</label>
           <select id="bnStudentSelect" class="form-control" required></select>
         </div>
-        <div class="form-grid">
+        <div class="form-grid-3">
           <div class="form-group">
             <label for="bnDate">วันที่บันทึก</label>
             <input id="bnDate" type="date" class="form-control">
@@ -3351,19 +3351,33 @@
               <option value="ทั่วไป">ทั่วไป</option>
             </select>
           </div>
+          <div class="form-group">
+            <label for="bnPoints">⭐ ดาวความดี</label>
+            <select id="bnPoints" class="form-control">
+              <option value="0">0 (บันทึกทั่วไป)</option>
+              <option value="1">+1 ดาว</option>
+              <option value="2">+2 ดาว</option>
+              <option value="3">+3 ดาว</option>
+              <option value="5">+5 ดาว (ดีเยี่ยม)</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label for="bnTitle">หัวข้อสั้น ๆ *</label>
-          <input id="bnTitle" type="text" class="form-control" placeholder="เช่น ช่วยเพื่อนเก็บอุปกรณ์, มีปัญหาสายตามองกระดานไม่ชัด" required>
+          <input id="bnTitle" type="text" class="form-control" placeholder="เช่น ช่วยเพื่อนเก็บอุปกรณ์, อ่านหนังสือคล่อง" required>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group">
           <label for="bnDetail">รายละเอียดเพิ่มเติม</label>
-          <textarea id="bnDetail" class="form-control" rows="3" placeholder="บันทึกเหตุการณ์หรือสิ่งที่ต้องการติดตามต่อ..."></textarea>
+          <textarea id="bnDetail" class="form-control" rows="2" placeholder="บันทึกเหตุการณ์หรือสิ่งที่ต้องการติดตามต่อ..."></textarea>
         </div>
+        <label class="checkbox-row" style="margin-bottom:0;">
+          <input type="checkbox" id="bnShareWithParent">
+          <span>⭐ แชร์คำชื่นชมและดาวความดีนี้ให้ผู้ปกครองเห็นในหน้าหลักด้วย</span>
+        </label>
       </div>
       <div class="dialog-footer">
         <button type="button" class="btn btn-secondary" onclick="closeDialog('behaviorNoteModal')">ยกเลิก</button>
-        <button type="submit" id="bnSaveBtn" class="btn btn-primary">บันทึกโน้ตส่วนตัว</button>
+        <button type="submit" id="bnSaveBtn" class="btn btn-primary">บันทึกข้อมูล</button>
       </div>
     </form>
   </dialog>
@@ -4468,6 +4482,7 @@
               badges: { leaves: pendingLeaves.length },
               todaySchedule: getMockTodaySchedule(db.classSchedule),
               classSchedule: db.classSchedule || getMockDefaultSchedule(),
+              monthlyBirthdays: [],
               recentAnnouncements: anns.slice(0, 4),
               incompleteList: sts.filter(function (s) { return !s.isComplete; }).slice(0, 5),
               pendingLeaveList: pendingLeaves.slice(0, 5)
@@ -4505,6 +4520,8 @@
             todayAttendance: todayAtt,
             todaySchedule: getMockTodaySchedule(db.classSchedule),
             classSchedule: db.classSchedule || getMockDefaultSchedule(),
+            monthlyBirthdays: [],
+            myChildrenStars: [],
             recentAnnouncements: anns.slice(0, 4),
             recentLeaves: myLeaves.slice(0, 4),
             parentReceipts: mockBuildParentReceipts(db, mySts)
@@ -5114,6 +5131,44 @@
           db.settings.teacherLineDisplayName = '';
           saveMockDb(db);
           return resolve({ ok: true, message: 'ยกเลิกการผูก LINE ส่วนตัวครูเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiMigratePhotosToDrive') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          return resolve({ ok: true, migratedCount: 0, message: '[โหมดพรีวิว] ในระบบจริงเมื่อเชื่อมต่อ Google Drive รูปภาพจะถูกย้ายขึ้น Drive อัตโนมัติครับ' });
+        }
+
+        if (fnName === 'apiGetAttendanceTermSummary') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const p = args[1] || {};
+          const endDate = p.endDate || thaiNowClockParts().date;
+          const startDate = p.startDate || endDate.slice(0, 8) + '01';
+          const totals = { present: 0, absent: 0, personal_leave: 0, sick_leave: 0 };
+          const rows = db.students.map(mockEnrichStudent).map(function (st) {
+            const recs = db.attendance.filter(function (a) { return a.studentId === st.studentId && a.date >= startDate && a.date <= endDate; });
+            const c = { present: 0, absent: 0, personal_leave: 0, sick_leave: 0 };
+            recs.forEach(function (a) {
+              const s = a.status === 'late' ? 'present' : a.status;
+              if (c[s] !== undefined) c[s]++;
+            });
+            totals.present += c.present; totals.absent += c.absent;
+            totals.personal_leave += c.personal_leave; totals.sick_leave += c.sick_leave;
+            const mkd = c.present + c.absent + c.personal_leave + c.sick_leave;
+            return {
+              studentId: st.studentId, studentCode: st.studentCode, number: st.number,
+              fullName: st.fullName, nickname: st.nickname,
+              present: c.present, absent: c.absent, personal_leave: c.personal_leave, sick_leave: c.sick_leave,
+              totalMarked: mkd, rate: mkd > 0 ? Math.round((c.present / mkd) * 100) : 0
+            };
+          });
+          const allM = totals.present + totals.absent + totals.personal_leave + totals.sick_leave;
+          return resolve({
+            ok: true, startDate: startDate, endDate: endDate, schoolDaysCount: 1,
+            totals: Object.assign({ attendanceRate: allM > 0 ? Math.round((totals.present / allM) * 100) : 0 }, totals),
+            students: rows
+          });
         }
 
         if (fnName === 'apiGetClassSchedule') {
@@ -6072,6 +6127,55 @@
     '</div>';
   }
 
+  function buildMonthlyBirthdaysCardHtml(list) {
+    if (!list || !list.length) return '';
+    const chips = list.map(function (b) {
+      return '<div style="display:flex; align-items:center; gap:9px; padding:8px 11px; border-radius:11px; border:1px solid ' + (b.isToday ? '#f59e0b' : 'var(--border)') + '; background:' + (b.isToday ? '#fffbeb' : 'var(--surface-muted)') + ';">' +
+        avatarHtml(b.photoUrl, b.fullName, 'avatar-sm') +
+        '<div style="min-width:0;">' +
+          '<div style="font-weight:700; font-size:13.5px;">' + esc(b.fullName) + (b.nickname ? ' (' + esc(b.nickname) + ')' : '') +
+            (b.isToday ? ' <span class="badge badge-warning" style="font-size:10.5px;">🎉 วันนี้!</span>' : '') +
+          '</div>' +
+          '<div style="font-size:12px; color:var(--text-muted);">วันที่ ' + b.dayOfMonth + ' • อายุครบ ' + b.turningAge + ' ปี</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    return '<div class="card" style="margin-bottom:18px; border-left:4px solid #f59e0b;">' +
+      '<div class="card-header" style="margin-bottom:10px;">' +
+        '<h3 class="card-title">🎂 วันเกิดนักเรียนประจำเดือนนี้ (' + list.length + ' คน)</h3>' +
+      '</div>' +
+      '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">' + chips + '</div>' +
+    '</div>';
+  }
+
+  function buildParentStarsCardHtml(starList) {
+    const items = (starList || []).filter(function (s) { return s.totalStars > 0 || (s.notes && s.notes.length > 0); });
+    if (!items.length) return '';
+    return '<div class="card" style="margin-bottom:18px; border-left:4px solid #eab308; background:linear-gradient(135deg,#fefce8 0%,#ffffff 100%);">' +
+      '<div class="card-header" style="margin-bottom:10px;">' +
+        '<h3 class="card-title">⭐ ดาวสะสมความดี & คำชื่นชมจากครู</h3>' +
+      '</div>' +
+      items.map(function (st) {
+        const notesHtml = (st.notes || []).slice(0, 4).map(function (n) {
+          return '<div style="padding:7px 10px; border-radius:9px; background:#fff; border:1px solid #fde68a; margin-top:6px; font-size:13px;">' +
+            '<div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">' +
+              '<strong>' + (n.points > 0 ? '⭐ +' + n.points + ' ดาว — ' : '') + esc(n.title) + '</strong>' +
+              '<span style="font-size:11.5px; color:var(--text-muted);">' + esc(formatThaiDate(n.noteDate)) + '</span>' +
+            '</div>' +
+            (n.detail ? '<div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">' + esc(n.detail) + '</div>' : '') +
+          '</div>';
+        }).join('');
+        return '<div style="margin-bottom:10px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            '<strong style="font-size:15px;">' + esc(st.fullName) + '</strong>' +
+            '<span class="badge badge-warning" style="font-size:13.5px; padding:5px 12px;">⭐ สะสม ' + st.totalStars + ' ดาว</span>' +
+          '</div>' +
+          notesHtml +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+
   function renderDashboardView() {
     const d = state.dashboard;
     const isTeacher = d.role === 'teacher';
@@ -6169,6 +6273,8 @@
         '</div>' +
 
         timetableCardHtml +
+
+        buildMonthlyBirthdaysCardHtml(d.monthlyBirthdays) +
 
         '<div class="dashboard-grid">' +
           '<div class="card">' +
@@ -6294,6 +6400,7 @@
       '</div>' +
 
       todayAttCardHtml +
+      buildParentStarsCardHtml(d.myChildrenStars) +
 
       (ps.pendingAppointments > 0
         ? '<div class="alert-box alert-info" style="margin-bottom:14px;">' +
@@ -6310,6 +6417,7 @@
         : '') +
 
       timetableCardHtml +
+      buildMonthlyBirthdaysCardHtml(d.monthlyBirthdays) +
 
       '<div class="stats-grid">' +
         '<div class="stat-card">' +
@@ -7953,16 +8061,24 @@
           '</div>' +
 
           (function () {
-            const webhookUrl = getExternalApiUrl() || '';
+            const baseWebhookUrl = getExternalApiUrl() || '';
+            const hookSecret = s.lineWebhookSecret || '';
+            const webhookUrl = (baseWebhookUrl && hookSecret)
+              ? (baseWebhookUrl + (baseWebhookUrl.indexOf('?') === -1 ? '?' : '&') + 'hook=' + encodeURIComponent(hookSecret))
+              : baseWebhookUrl;
             const detectedGid = s.detectedLineGroupId || '';
             const detectedGname = s.detectedLineGroupName || '';
             const defaultWebUrl = s.webAppPublicUrl || (!isGasEnv() && /^https?:\/\//i.test(window.location.href) ? (window.location.origin + window.location.pathname) : '');
             return '<div style="padding:12px 14px; border:1px solid #bbf7d0; border-radius:12px; background:#f8fafc; margin-bottom:14px;">' +
-              '<div style="font-size:13px; font-weight:700; color:#047835; margin-bottom:6px;">🔗 Webhook URL (นำไปวางใน LINE Developers → Messaging API → Webhook URL)</div>' +
+              '<div style="font-size:13px; font-weight:700; color:#047835; margin-bottom:6px;">🔗 Webhook URL พร้อมรหัสลับความปลอดภัย (?hook=...)</div>' +
               '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
                 '<input id="lineWebhookUrlReadonly" type="text" class="form-control" readonly style="flex:1; min-width:220px; font-size:12.5px; background:#fff;" value="' + esc(webhookUrl || 'ใช้ URL เว็บแอป Apps Script (/exec) ของคุณครู') + '">' +
                 '<button type="button" class="btn btn-line-soft btn-sm" onclick="copyLineWebhookUrl()">คัดลอก Webhook URL</button>' +
               '</div>' +
+              '<label class="checkbox-row" style="margin-top:8px; margin-bottom:0; font-size:12.5px;">' +
+                '<input type="checkbox" id="setLineWebhookStrict"' + (s.lineWebhookStrict ? ' checked' : '') + '>' +
+                '<span>บังคับตรวจสอบรหัสลับ ?hook=... ก่อนรับข้อความ LINE (เปิดใช้หลังนำลิงก์ด้านบนไปวางใน LINE Developers แล้ว)</span>' +
+              '</label>' +
               (detectedGid
                 ? '<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:#dcfce7; color:#14532d; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
                     '<span>✓ บอทตรวจพบกลุ่ม LINE อัตโนมัติ: <strong>' + esc(detectedGname || 'กลุ่มห้องเรียน') + '</strong> (' + esc(detectedGid) + ')</span>' +
@@ -8002,6 +8118,7 @@
             '<button type="submit" id="saveSettingsBtn" class="btn btn-primary">บันทึกการตั้งค่าทั้งหมด</button>' +
             '<button type="button" id="testLineBtn" class="btn btn-line" onclick="handleTestLineConnection()">📨 ทดสอบส่งเข้ากลุ่ม LINE</button>' +
             '<button type="button" id="setupRichMenuBtn" class="btn btn-line-soft" onclick="handleSetupLineRichMenu()">🎨 สร้าง & เปิดใช้ Rich Menu (6 ปุ่ม) อัตโนมัติ</button>' +
+            '<button type="button" id="migratePhotosBtn" class="btn btn-soft" onclick="handleMigratePhotosToDrive()" title="ย้ายรูปโปรไฟล์นักเรียน/ครู/ตราโรงเรียนที่ค้างในชีตขึ้น Google Drive เพื่อให้โหลดเร็วขึ้น">☁️ ย้ายรูปเก่าขึ้น Google Drive</button>' +
           '</div>' +
           (s.lineRichMenuId
             ? '<div style="margin-top:10px; font-size:12.5px; color:#047835;">✓ ติดตั้ง Rich Menu 6 ปุ่มแล้ว (ID: <code>' + esc(s.lineRichMenuId) + '</code>)</div>'
@@ -8103,6 +8220,7 @@
       lineChannelAccessToken: document.getElementById('setLineToken').value.trim(),
       lineOaAddUrl: (document.getElementById('setLineOaAddUrl') || {}).value ? document.getElementById('setLineOaAddUrl').value.trim() : '',
       webAppPublicUrl: (document.getElementById('setWebAppPublicUrl') || {}).value ? document.getElementById('setWebAppPublicUrl').value.trim() : '',
+      lineWebhookStrict: !!(document.getElementById('setLineWebhookStrict') && document.getElementById('setLineWebhookStrict').checked),
       lineEnabled: document.getElementById('setLineEnabled').checked
     };
     setButtonLoading('saveSettingsBtn', true, 'กำลังบันทึก...');
@@ -8198,6 +8316,20 @@
       loadView('admin');
     } else {
       showToast((res && res.error) || 'ดำเนินการไม่สำเร็จ', 'error');
+    }
+  };
+
+  window.handleMigratePhotosToDrive = async function () {
+    setButtonLoading('migratePhotosBtn', true, 'กำลังย้ายรูปขึ้น Drive...');
+    try {
+      const res = await callApi('apiMigratePhotosToDrive', state.token);
+      if (res && res.ok) {
+        showToast(res.message || 'ดำเนินการเรียบร้อยแล้ว', 'success');
+      } else {
+        showToast((res && res.error) || 'ย้ายรูปไม่สำเร็จ', 'error');
+      }
+    } finally {
+      setButtonLoading('migratePhotosBtn', false);
     }
   };
 
@@ -10243,7 +10375,7 @@
       dailyBarsHtml +
     '</div>' +
 
-    '<div class="card">' +
+    '<div class="card" style="margin-bottom:18px;">' +
       '<div class="card-header"><h3 class="card-title">สรุปการมาเรียน ขาด ลา ป่วย รายบุคคล</h3></div>' +
       '<div class="table-wrap">' +
         '<table class="data-table">' +
@@ -10251,8 +10383,91 @@
           '<tbody>' + studentRows + '</tbody>' +
         '</table>' +
       '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-header" style="flex-wrap:wrap; gap:10px;">' +
+        '<div><h3 class="card-title">📊 สรุปเวลาเรียนทั้งภาคเรียน / ช่วงเวลาที่กำหนด (A4 & CSV)</h3>' +
+        '<div style="font-size:12.5px; color:var(--text-muted);">เลือกช่วงวันที่เปิด-ปิดเทอม เพื่อสรุปยอดรวมส่งฝ่ายวิชาการ</div></div>' +
+        '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
+          '<input id="termStartDate" type="date" class="form-control" style="width:auto; padding:6px 10px;" value="' + esc(m.yearMonth + '-01') + '">' +
+          '<span>ถึง</span>' +
+          '<input id="termEndDate" type="date" class="form-control" style="width:auto; padding:6px 10px;" value="' + esc(todayIsoDate()) + '">' +
+          '<button type="button" id="termLoadBtn" class="btn btn-primary btn-sm" onclick="loadTermAttendanceSummary()">คำนวณสรุปทั้งเทอม</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="termSummaryContainer"><p style="color:var(--text-muted); margin:0; font-size:13.5px;">เลือกช่วงวันที่แล้วกด <strong>"คำนวณสรุปทั้งเทอม"</strong> เพื่อดูตารางและพิมพ์รายงาน A4 / ส่งออก CSV</p></div>' +
     '</div>';
   }
+
+  window.loadTermAttendanceSummary = async function () {
+    const startDate = (document.getElementById('termStartDate') || {}).value || '';
+    const endDate = (document.getElementById('termEndDate') || {}).value || '';
+    if (!startDate || !endDate) return showToast('กรุณาเลือกวันที่เริ่มต้นและสิ้นสุด', 'warning');
+    setButtonLoading('termLoadBtn', true, 'กำลังคำนวณ...');
+    try {
+      const res = await callApi('apiGetAttendanceTermSummary', state.token, { startDate: startDate, endDate: endDate });
+      if (!res || !res.ok) return showToast((res && res.error) || 'ไม่สามารถคำนวณได้', 'error');
+      state.attendance.term = res;
+      const box = document.getElementById('termSummaryContainer');
+      if (!box) return;
+      const list = res.students || [];
+      box.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<span class="badge badge-primary">วันเรียนที่มีบันทึก: ' + res.schoolDaysCount + ' วัน</span>' +
+            '<span class="badge badge-success">มาเรียนเฉลี่ย: ' + res.totals.attendanceRate + '%</span>' +
+          '</div>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-soft btn-sm" onclick="printTermAttendanceA4()">🖨️ พิมพ์สรุปทั้งเทอม (A4)</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="exportTermAttendanceCsv()">ส่งออก CSV</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th>เลขที่</th><th>ชื่อ-นามสกุล</th><th>มา</th><th>ขาด</th><th>ลากิจ</th><th>ป่วย</th><th>รวมที่เช็ค</th><th>% มาเรียน</th></tr></thead><tbody>' +
+          list.map(function (s) {
+            return '<tr><td><strong>' + esc(s.number || '-') + '</strong></td><td>' + esc(s.fullName) + '</td><td>' + s.present + '</td><td>' + s.absent + '</td><td>' + s.personal_leave + '</td><td>' + s.sick_leave + '</td><td>' + s.totalMarked + '</td><td><strong>' + s.rate + '%</strong></td></tr>';
+          }).join('') +
+        '</tbody></table></div>';
+    } finally {
+      setButtonLoading('termLoadBtn', false);
+    }
+  };
+
+  window.printTermAttendanceA4 = function () {
+    const t = state.attendance.term;
+    if (!t || !t.students) return showToast('กรุณากดคำนวณสรุปทั้งเทอมก่อนพิมพ์', 'info');
+    const rows = t.students.map(function (s, idx) {
+      return '<tr><td class="tc">' + esc(s.number || String(idx + 1)) + '</td><td class="tc">' + esc(s.studentCode) + '</td><td>' + esc(s.fullName) + '</td>' +
+        '<td class="tc">' + s.present + '</td><td class="tc">' + s.absent + '</td><td class="tc">' + s.personal_leave + '</td><td class="tc">' + s.sick_leave + '</td><td class="tc"><strong>' + s.rate + '%</strong></td></tr>';
+    }).join('');
+    triggerPrintA4(
+      '<div class="print-header"><h2>สรุปสถิติการมาเรียนประจำภาคเรียน</h2>' +
+      '<p>' + esc(state.config.schoolName || '') + ' • ห้องเรียน ' + esc(state.config.classroomName || '') + ' • ช่วงวันที่ ' + esc(formatThaiDate(t.startDate)) + ' ถึง ' + esc(formatThaiDate(t.endDate)) + '</p></div>' +
+      '<table class="print-table"><thead><tr><th class="tc" style="width:42px;">ที่</th><th class="tc" style="width:70px;">รหัส</th><th>ชื่อ-นามสกุล</th><th class="tc">มา</th><th class="tc">ขาด</th><th class="tc">ลากิจ</th><th class="tc">ป่วย</th><th class="tc">% มาเรียน</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' + printSignatureFooterHtml()
+    );
+  };
+
+  window.exportTermAttendanceCsv = function () {
+    const t = state.attendance.term;
+    if (!t || !t.students) return showToast('กรุณากดคำนวณสรุปทั้งเทอมก่อนส่งออก', 'info');
+    const safeCell = function (v) {
+      let s = String(v === null || v === undefined ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const lines = [['เลขที่', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'มาเรียน', 'ขาดเรียน', 'ลากิจ', 'ลาป่วย', 'รวมที่เช็ค', 'อัตราการมาเรียน(%)'].map(safeCell).join(',')];
+    t.students.forEach(function (s) {
+      lines.push([s.number, s.studentCode, s.fullName, s.present, s.absent, s.personal_leave, s.sick_leave, s.totalMarked, s.rate].map(safeCell).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'สรุปเวลาเรียน_' + t.startDate + '_ถึง_' + t.endDate + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
 
   window.exportMonthlyAttendanceCsv = function () {
     const m = state.attendance.monthly;
@@ -10968,7 +11183,8 @@
         (v.recommendations ? '<div style="font-size:13px; color:var(--primary); background:var(--primary-soft); padding:8px 10px; border-radius:8px;"><strong>แนวทางช่วยเหลือ:</strong> ' + esc(v.recommendations) + '</div>' : '') +
         (photoSrc ? '<img src="' + esc(photoSrc) + '" alt="ภาพเยี่ยมบ้าน" class="visit-photo-thumb">' : '') +
         '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:8px; border-top:1px solid var(--border);">' +
-          (mapsUrl ? '<a href="' + esc(mapsUrl) + '" target="_blank" rel="noopener" class="btn btn-soft btn-sm">🗺️ นำทาง Google Maps</a>' : '') +
+          '<button type="button" class="btn btn-soft btn-sm" onclick="printHomeVisitA4(\'' + esc(v.visitId) + '\')">🖨️ พิมพ์ใบเยี่ยมบ้าน (A4)</button>' +
+          (mapsUrl ? '<a href="' + esc(mapsUrl) + '" target="_blank" rel="noopener" class="btn btn-soft btn-sm">🗺️ นำทาง</a>' : '') +
           '<button type="button" class="btn btn-secondary btn-sm" onclick="editHomeVisitById(\'' + esc(v.visitId) + '\')">แก้ไข</button>' +
           '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteHomeVisit(\'' + esc(v.visitId) + '\')">ลบ</button>' +
         '</div>' +
@@ -11073,17 +11289,48 @@
     else showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
   };
 
+  window.printHomeVisitA4 = function (visitId) {
+    const v = (state.homeVisits || []).find(function (x) { return x.visitId === visitId; });
+    if (!v) return;
+    const photoSrc = safeImgSrc(v.photoUrl);
+    const gpsText = (v.latitude && v.longitude) ? (v.latitude + ', ' + v.longitude) : '-';
+    triggerPrintA4(
+      '<div class="print-header">' +
+        '<h2>แบบบันทึกการเยี่ยมบ้านนักเรียน</h2>' +
+        '<p>' + esc(state.config.schoolName || '') + ' • ห้องเรียน ' + esc(state.config.classroomName || '') + ' • ปีการศึกษา ' + esc(state.config.academicYear || '') + '</p>' +
+      '</div>' +
+      '<table class="print-table" style="margin-bottom:14px;">' +
+        '<tbody>' +
+          '<tr><th style="width:24%;">ชื่อ-นามสกุลนักเรียน</th><td><strong>' + esc(v.studentName) + '</strong> (รหัส ' + esc(v.studentCode || '-') + ')</td></tr>' +
+          '<tr><th>วันที่เยี่ยมบ้าน</th><td>' + esc(formatThaiDate(v.visitDate)) + ' • ผู้เยี่ยม: ' + esc(v.visitedBy || '-') + '</td></tr>' +
+          '<tr><th>สภาพความเป็นอยู่</th><td>' + esc(v.livingCondition || '-') + '</td></tr>' +
+          '<tr><th>พิกัดบ้าน (GPS)</th><td>' + esc(gpsText) + '</td></tr>' +
+          '<tr><th>สรุปผลการเยี่ยมบ้าน</th><td style="white-space:pre-line;">' + esc(v.summary || '-') + '</td></tr>' +
+          '<tr><th>แนวทางช่วยเหลือ / ข้อเสนอแนะ</th><td style="white-space:pre-line;">' + esc(v.recommendations || '-') + '</td></tr>' +
+        '</tbody>' +
+      '</table>' +
+      (photoSrc ? '<div style="text-align:center; margin:14px 0;"><img src="' + esc(photoSrc) + '" alt="ภาพเยี่ยมบ้าน" style="max-width:82%; max-height:290px; object-fit:contain; border:1px solid #334155; border-radius:6px;"></div>' : '') +
+      '<div class="print-sign-grid">' +
+        '<div><div>ลงชื่อ................................................</div><div style="margin-top:4px;">(' + esc(state.config.homeroomTeacherName || 'ครูประจำชั้น') + ')</div><div>ครูผู้เยี่ยมบ้าน</div></div>' +
+        '<div><div>ลงชื่อ................................................</div><div style="margin-top:4px;">(................................................)</div><div>ผู้ปกครองนักเรียน</div></div>' +
+      '</div>'
+    );
+  };
+
   function buildBehaviorNotesSubTabHtml() {
     const list = state.behaviorNotes || [];
     if (!list.length) {
-      return '<div class="empty-state"><h3>ยังไม่มีบันทึกพฤติกรรมส่วนตัว</h3><p>กดปุ่ม "+ เพิ่มบันทึกส่วนตัว" เพื่อจดพฤติกรรมหรือจุดเด่นรายบุคคล (เห็นเฉพาะครูประจำชั้นเท่านั้น)</p></div>';
+      return '<div class="empty-state"><h3>ยังไม่มีบันทึกพฤติกรรม / แต้มความดี</h3><p>กดปุ่ม "+ เพิ่มบันทึกส่วนตัว" เพื่อจดพฤติกรรมเฉพาะครู หรือให้ ⭐ ดาวความดีแชร์ให้ผู้ปกครองดูได้</p></div>';
     }
     return '<div class="announcement-list">' + list.map(function (n) {
       const badgeCls = n.category === 'ชื่นชม/จุดเด่น' ? 'badge-success' : (n.category === 'ต้องดูแลเป็นพิเศษ' ? 'badge-danger' : 'badge-info');
+      const pts = parseInt(n.points, 10) || 0;
       return '<div class="card">' +
         '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
           '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
             '<span class="badge ' + badgeCls + '">' + esc(n.category) + '</span>' +
+            (pts > 0 ? '<span class="badge badge-warning">⭐ +' + pts + ' ดาว</span>' : '') +
+            (n.shareWithParent ? '<span class="badge badge-success">👁️ ผู้ปกครองเห็นได้</span>' : '<span class="badge badge-neutral">🔒 เฉพาะครู</span>') +
             '<strong>' + esc(n.studentName) + '</strong>' +
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px;">' +
@@ -11105,6 +11352,8 @@
     }).join('');
     if (presetStudentId) sel.value = presetStudentId;
     document.getElementById('bnDate').value = todayIsoDate();
+    document.getElementById('bnPoints').value = '0';
+    document.getElementById('bnShareWithParent').checked = false;
     openDialog('behaviorNoteModal');
   };
 
@@ -11114,6 +11363,8 @@
       studentId: document.getElementById('bnStudentSelect').value,
       noteDate: document.getElementById('bnDate').value,
       category: document.getElementById('bnCategory').value,
+      points: parseInt((document.getElementById('bnPoints') || {}).value || '0', 10) || 0,
+      shareWithParent: !!(document.getElementById('bnShareWithParent') && document.getElementById('bnShareWithParent').checked),
       title: document.getElementById('bnTitle').value.trim(),
       detail: document.getElementById('bnDetail').value.trim()
     };
@@ -11283,6 +11534,9 @@
     appBooted = true;
     setupDialogBackdropDismiss();
     initFontSizePref();
+    if (!isGasEnv() && 'serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
     const savedToken = loadToken();
 
     // กันหน้าโหลดค้างเกิน 12 วินาที หากเซิร์ฟเวอร์ตอบช้าผิดปกติ
