@@ -1,7 +1,7 @@
 {
   "name": "ระบบครูประจำชั้น | Homeroom Hub",
   "short_name": "ครูประจำชั้น",
-  "description": "ระบบผู้ช่วยครูประจำชั้น เช็คชื่อสแกนใบหน้า ประชาสัมพันธ์ การบ้าน และติดตามบุตรหลาน",
+  "description": "ระบบผู้ช่วยครูประจำชั้น เช็คชื่อสแกนใบหน้า ประชาสัมพันธ์ การบ้าน นัดหมาย และติดตามบุตรหลาน",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,10 +10,34 @@
   "lang": "th",
   "icons": [
     {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

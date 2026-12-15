@@ -12,8 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <style>
   :root {
     --bg: #f4f6f8;
@@ -1725,20 +1727,275 @@
      P0 / P1 / P2 Enhancements: Badges, Phone Links, Large Font, Flash, Schedule, Print A4
      ========================================================================== */
 
-  html.font-large {
-    font-size: 18px;
+  html.font-large #appShell,
+  html.font-large #authView,
+  html.font-large dialog.app-dialog {
+    zoom: 1.15;
   }
 
-  html.font-large body {
-    font-size: 17px;
+  .btn.font-large-active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
   }
 
-  html.font-large .data-table {
-    font-size: 15.5px;
+  /* Mobile "More ▸" Overflow Drawer */
+  .mobile-more-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 54;
+    backdrop-filter: blur(2px);
   }
 
-  html.font-large .nav-btn {
-    font-size: 16px;
+  .mobile-more-menu {
+    position: fixed;
+    right: 12px;
+    left: 12px;
+    bottom: calc(var(--bottom-nav-h) + 10px);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+    padding: 10px;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: fadeInScale 0.14s ease-out;
+  }
+
+  .mobile-more-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .mobile-more-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .mobile-more-item:hover,
+  .mobile-more-item.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .mobile-more-item svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+
+  /* 7-Period Weekly Timetable (Matching Classroom Schedule Layout) */
+  .timetable-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .timetable-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: separate;
+    border-spacing: 6px;
+    table-layout: fixed;
+  }
+
+  .timetable-table th {
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .timetable-table th .tt-time {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timetable-table th.tt-lunch-head {
+    background: #fef9e7;
+    color: #b45309;
+    border-radius: 10px 10px 0 0;
+    border-bottom-color: #fde68a;
+  }
+
+  .timetable-table td {
+    padding: 3px;
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  .tt-day-cell {
+    text-align: left !important;
+    padding: 8px 10px !important;
+    border-radius: 10px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .tt-day-cell.is-today {
+    background: #ecfeff;
+    border-color: var(--primary);
+  }
+
+  .tt-day-name {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .tt-uniform-pill {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .tt-uniform-pe {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+  }
+
+  .tt-uniform-scout {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+  }
+
+  .tt-uniform-std {
+    background: #e0f2fe;
+    border-color: #bae6fd;
+    color: #0369a1;
+  }
+
+  .tt-cell-subj {
+    background: #e0eeff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 7px 5px;
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .tt-subj-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1d4ed8;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .tt-subj-room {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #3b82f6;
+  }
+
+  .tt-cell-empty {
+    background: #f8fafc;
+    border: 1px dashed #e2e8f0;
+    border-radius: 10px;
+    min-height: 54px;
+    display: grid;
+    place-items: center;
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+
+  .tt-cell-lunch {
+    background: #fef9e7;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    min-height: 54px;
+    display: grid;
+    place-items: center;
+    color: #d97706;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .tt-row-today td .tt-cell-subj {
+    border-color: #60a5fa;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+  }
+
+  /* Appointment Student Multi-Select Picker */
+  .apt-student-picker {
+    max-height: 210px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
+    padding: 4px 2px;
+  }
+
+  .apt-student-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .apt-student-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .apt-student-chip input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
   }
 
   .nav-badge {
@@ -1854,6 +2111,15 @@
   }
 
   @media print {
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+    html.font-large #appShell,
+    html.font-large #authView,
+    html.font-large dialog.app-dialog {
+      zoom: 1 !important;
+    }
     body > *:not(#printSheetContainer) {
       display: none !important;
     }
@@ -1867,25 +2133,25 @@
     }
     .print-header {
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
     .print-header h2 {
-      margin: 0 0 4px;
-      font-size: 16pt;
+      margin: 0 0 2px;
+      font-size: 14pt;
     }
     .print-header p {
       margin: 0;
-      font-size: 11pt;
+      font-size: 9.5pt;
     }
     .print-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9.5pt;
+      font-size: 9pt;
     }
     .print-table th,
     .print-table td {
       border: 1px solid #334155;
-      padding: 4px 5px;
+      padding: 3px 5px;
       text-align: left;
     }
     .print-table th {
@@ -1898,11 +2164,40 @@
     .print-table th.tc {
       text-align: center;
     }
+    /* Single-page A4 Parent Sign-In Sheet (Equal Row Heights & Balanced Columns) */
+    .print-signin-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 8.2pt;
+      line-height: 1.15;
+    }
+    .print-signin-table th,
+    .print-signin-table td {
+      border: 1px solid #334155;
+      padding: 2px 4px;
+      height: 18px;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .print-signin-table th {
+      background: #f1f5f9 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 700;
+      text-align: center;
+      height: 22px;
+    }
+    .print-signin-table td.tc {
+      text-align: center;
+    }
     .print-sign-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 36px;
-      margin-top: 28px;
+      margin-top: 24px;
       page-break-inside: avoid;
       text-align: center;
       font-size: 10.5pt;
@@ -2159,7 +2454,9 @@
       <main id="pageContent" class="content-container"></main>
     </div>
 
-    <!-- Mobile Bottom Navigation -->
+    <!-- Mobile Overflow "More" Drawer & Bottom Navigation -->
+    <div id="mobileMoreBackdrop" class="mobile-more-backdrop hidden" onclick="closeMobileMoreMenu()"></div>
+    <div id="mobileMoreMenu" class="mobile-more-menu hidden" aria-label="เมนูเพิ่มเติม"></div>
     <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="เมนูมือถือ"></nav>
   </div>
 
@@ -3083,7 +3380,26 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="asgSubject">วิชา *</label>
-            <input id="asgSubject" type="text" class="form-control" placeholder="เช่น ภาษาไทย, คณิตศาสตร์" required>
+            <input id="asgSubject" type="text" list="subject17List" class="form-control" placeholder="เลือกหรือพิมพ์ชื่อวิชา เช่น ภาษาไทย, คณิตศาสตร์" required>
+            <datalist id="subject17List">
+              <option value="ภาษาไทย"></option>
+              <option value="คณิตศาสตร์"></option>
+              <option value="วิทยาศาสตร์และเทคโนโลยี"></option>
+              <option value="สังคมศึกษา"></option>
+              <option value="ประวัติศาสตร์"></option>
+              <option value="สุขศึกษาและพลศึกษา"></option>
+              <option value="ศิลปะ"></option>
+              <option value="การงานอาชีพ"></option>
+              <option value="ภาษาอังกฤษ"></option>
+              <option value="หน้าที่พลเมือง"></option>
+              <option value="ภาษาอังกฤษเพื่อการสื่อสาร"></option>
+              <option value="คอมพิวเตอร์"></option>
+              <option value="การป้องกันการทุจริต"></option>
+              <option value="แนะแนว"></option>
+              <option value="ลดเวลาเรียนเพิ่มเวลารู้"></option>
+              <option value="ชุมนุม"></option>
+              <option value="ลูกเสือ-เนตรนารี"></option>
+            </datalist>
           </div>
           <div class="form-group">
             <label for="asgDueDate">กำหนดส่ง</label>
@@ -3119,6 +3435,104 @@
         <button type="submit" id="schedSaveBtn" class="btn btn-primary">บันทึกตารางเรียน</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Create/Edit Appointment Modal (Teacher) -->
+  <dialog id="appointmentModal" class="app-dialog">
+    <div class="dialog-header">
+      <h3 id="aptModalTitle">สร้างรายการนัดหมาย / เตรียมความพร้อม</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('appointmentModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="appointmentForm" onsubmit="handleSaveAppointment(event)" style="display:flex; flex-direction:column; min-height:0; flex:1;">
+      <div class="dialog-body">
+        <input type="hidden" id="aptId">
+        <div class="form-group">
+          <label for="aptTitle">หัวข้อการนัดหมาย / สิ่งที่ต้องเตรียม *</label>
+          <input id="aptTitle" type="text" class="form-control" placeholder="เช่น นัดซ้อมการแสดง, เตรียมสีไม้และกรรไกร, นัดพบผู้ปกครอง" required>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="aptDate">วันที่นัดหมาย</label>
+            <input id="aptDate" type="date" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="aptTime">เวลา (ถ้ามี)</label>
+            <input id="aptTime" type="text" class="form-control" placeholder="เช่น 08.30 น. หรือ คาบเช้า">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>กลุ่มเป้าหมายที่ต้องการนัดหมาย *</label>
+          <div class="role-selector" style="margin-bottom:0;">
+            <label id="aptModeAllCard" class="role-option selected-teacher" onclick="selectAppointmentTargetMode('all')">
+              <input type="radio" name="aptTargetMode" value="all" checked>
+              <span class="role-title">แจ้งทุกคนในห้อง</span>
+              <span class="role-sub">ผู้ปกครองทุกคนเห็นและกดรับทราบได้</span>
+            </label>
+            <label id="aptModeSpecificCard" class="role-option" onclick="selectAppointmentTargetMode('specific')">
+              <input type="radio" name="aptTargetMode" value="specific">
+              <span class="role-title">เลือกเฉพาะนักเรียน</span>
+              <span class="role-sub">แจ้งเฉพาะผู้ปกครองของนักเรียนที่เลือก</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="aptStudentPickerWrap" class="hidden" style="padding:12px; border-radius:12px; background:var(--surface-muted); border:1px solid var(--border); margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:13px; font-weight:700; color:var(--primary);">เลือกนักเรียนที่นัดหมาย (<span id="aptSelectedCount">0</span> คน)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="toggleAllAptStudents(true)">เลือกทั้งหมด</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllAptStudents(false)">ล้างที่เลือก</button>
+            </div>
+          </div>
+          <input id="aptStudentSearch" type="search" class="form-control" placeholder="ค้นหาชื่อหรือเลขที่นักเรียน..." style="margin-bottom:8px; padding:7px 10px; font-size:13px;" oninput="filterAptStudentPicker(this.value)">
+          <div id="aptStudentPicker" class="apt-student-picker"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="aptDesc">รายละเอียด / สิ่งที่ผู้ปกครองหรือนักเรียนต้องเตรียม</label>
+          <textarea id="aptDesc" class="form-control" rows="3" placeholder="ระบุสถานที่ สิ่งของที่ต้องนำมา หรือรายละเอียดเพิ่มเติม..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('appointmentModal')">ยกเลิก</button>
+        <button type="submit" id="aptSaveBtn" class="btn btn-primary">บันทึกรายการนัดหมาย</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Acknowledge Appointment Modal (Parent) -->
+  <dialog id="aptAckModal" class="app-dialog dialog-sm">
+    <div class="dialog-header">
+      <h3>ยืนยันรับทราบการนัดหมาย</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('aptAckModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="aptAckForm" onsubmit="handleConfirmAptAck(event)">
+      <div class="dialog-body">
+        <input type="hidden" id="aptAckId">
+        <p id="aptAckTitleText" style="margin:0 0 12px; font-weight:700; color:var(--primary);"></p>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="aptAckComment">ข้อความถึงครู (ไม่บังคับ)</label>
+          <textarea id="aptAckComment" class="form-control" rows="3" placeholder="เช่น รับทราบครับ จะเตรียมอุปกรณ์ให้น้องตามนัด"></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('aptAckModal')">ยกเลิก</button>
+        <button type="submit" id="aptAckSubmitBtn" class="btn btn-success">ยืนยันรับทราบ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Appointment Confirmations List Modal (Teacher) -->
+  <dialog id="aptAcksListModal" class="app-dialog">
+    <div class="dialog-header">
+      <h3 id="aptAcksListTitle">รายชื่อผู้ปกครองที่กดยืนยันรับทราบนัดหมาย</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('aptAcksListModal')" aria-label="ปิด">✕</button>
+    </div>
+    <div class="dialog-body" id="aptAcksListBody"></div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-primary" onclick="closeDialog('aptAcksListModal')">ปิดหน้าต่าง</button>
+    </div>
   </dialog>
 
   <!-- Dedicated A4 Print Container (Visible ONLY during window.print()) -->
@@ -3178,11 +3592,44 @@
     behaviorNotes: [],
     homeworkSubTab: 'assignments',
     assignments: [],
+    appointments: [],
     selectedAssignmentDetail: null,
     classSchedule: null,
     parentAttendance: null,
-    parentAttMonth: ''
+    parentAttMonth: '',
+    mobileMoreOpen: false
   };
+
+  const SUBJECTS_17 = [
+    'ภาษาไทย',
+    'คณิตศาสตร์',
+    'วิทยาศาสตร์และเทคโนโลยี',
+    'สังคมศึกษา',
+    'ประวัติศาสตร์',
+    'สุขศึกษาและพลศึกษา',
+    'ศิลปะ',
+    'การงานอาชีพ',
+    'ภาษาอังกฤษ',
+    'หน้าที่พลเมือง',
+    'ภาษาอังกฤษเพื่อการสื่อสาร',
+    'คอมพิวเตอร์',
+    'การป้องกันการทุจริต',
+    'แนะแนว',
+    'ลดเวลาเรียนเพิ่มเวลารู้',
+    'ชุมนุม',
+    'ลูกเสือ-เนตรนารี'
+  ];
+
+  const PERIOD_SLOTS = [
+    { idx: 0, label: 'คาบที่ 1', time: '8.30-9.30' },
+    { idx: 1, label: 'คาบที่ 2', time: '9.30-10.30' },
+    { idx: 2, label: 'คาบที่ 3', time: '10.30-11.30' },
+    { idx: -1, label: 'พักกลางวัน', time: '11.30-12.30', isLunch: true },
+    { idx: 3, label: 'คาบที่ 4', time: '12.30-13.30' },
+    { idx: 4, label: 'คาบที่ 5', time: '13.30-14.30' },
+    { idx: 5, label: 'คาบที่ 6', time: '14.30-15.30' },
+    { idx: 6, label: 'คาบที่ 7', time: '15.30-16.30' }
+  ];
 
   /* ---- Font-Size Toggle (สำหรับผู้ปกครองสูงวัย/อ่านง่าย) ---- */
   const FONT_PREF_KEY = 'homeroom_hub_font_large';
@@ -3192,7 +3639,10 @@
     const label = isLarge ? 'ก-' : 'ก+';
     ['fontToggleSidebarBtn', 'fontToggleMobileBtn'].forEach(function (id) {
       const b = document.getElementById(id);
-      if (b) b.textContent = label;
+      if (b) {
+        b.textContent = label;
+        b.classList.toggle('font-large-active', !!isLarge);
+      }
     });
   }
 
@@ -4017,6 +4467,7 @@
               },
               badges: { leaves: pendingLeaves.length },
               todaySchedule: getMockTodaySchedule(db.classSchedule),
+              classSchedule: db.classSchedule || getMockDefaultSchedule(),
               recentAnnouncements: anns.slice(0, 4),
               incompleteList: sts.filter(function (s) { return !s.isComplete; }).slice(0, 5),
               pendingLeaveList: pendingLeaves.slice(0, 5)
@@ -4032,6 +4483,13 @@
             return { studentId: st.studentId, fullName: st.fullName, nickname: st.nickname, photoUrl: st.photoUrl || '', date: clk.date, status: rec ? (rec.status === 'late' ? 'present' : rec.status) : '', method: rec ? rec.method : '', note: rec ? rec.note : '' };
           });
           const unreadAnn = anns.filter(function (a) { return !a.isAcknowledged; }).length;
+          const myIdsMap = {};
+          mySts.forEach(function (st) { myIdsMap[st.studentId] = true; });
+          const pendingApts = (db.appointments || []).filter(function (apt) {
+            const targeted = (apt.targetMode || 'all') === 'all' || (apt.targetStudentIds || []).some(function (id) { return !!myIdsMap[id]; });
+            const acked = (db.appointmentAcks || []).some(function (a) { return a.appointmentId === apt.appointmentId && a.userId === auth.user.userId; });
+            return targeted && !acked;
+          }).length;
           return resolve({
             ok: true, role: 'parent', config: mockPublicConfig(db),
             stats: {
@@ -4039,12 +4497,14 @@
               unreadAnnouncements: unreadAnn,
               totalAnnouncements: anns.length,
               myLeaveCount: myLeaves.length,
-              pendingHomework: 0
+              pendingHomework: 0,
+              pendingAppointments: pendingApts
             },
-            badges: { announcements: unreadAnn, homework: 0 },
+            badges: { announcements: unreadAnn, homework: pendingApts },
             myStudents: mySts,
             todayAttendance: todayAtt,
             todaySchedule: getMockTodaySchedule(db.classSchedule),
+            classSchedule: db.classSchedule || getMockDefaultSchedule(),
             recentAnnouncements: anns.slice(0, 4),
             recentLeaves: myLeaves.slice(0, 4),
             parentReceipts: mockBuildParentReceipts(db, mySts)
@@ -4791,6 +5251,118 @@
           return resolve({ ok: true, message: 'บันทึกสถานะการส่งงานแล้ว' });
         }
 
+        if (fnName === 'apiSendAssignmentToLine') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.settings.lineEnabled || db.settings.lineEnabled === 'false' || !db.settings.lineChannelAccessToken || !db.settings.lineGroupId) {
+            return resolve({ ok: false, notConfigured: true, error: 'ยังไม่ได้เชื่อมต่อ LINE กลุ่ม (สามารถคัดลอกข้อความไปวางในกลุ่ม LINE ได้ทันที)' });
+          }
+          return resolve({ ok: true, message: 'ส่งแจ้งการบ้านเข้ากลุ่ม LINE (โหมดจำลอง) เรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiGetAppointments') {
+          const auth = getAuth(args[0]);
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const allSts = db.students.map(mockEnrichStudent);
+          const stMap = {};
+          allSts.forEach(function (s) { stMap[s.studentId] = s; });
+          const mySts = auth.user.role === 'parent'
+            ? allSts.filter(function (s) { return (auth.user.linkedStudentIds || []).indexOf(s.studentId) !== -1 || s.parentUserId === auth.user.userId; })
+            : [];
+          const myIds = {};
+          mySts.forEach(function (s) { myIds[s.studentId] = true; });
+          const list = [];
+          (db.appointments || []).forEach(function (apt) {
+            const mode = apt.targetMode || 'all';
+            const ids = mode === 'specific' ? (apt.targetStudentIds || []) : [];
+            if (auth.user.role === 'parent' && mode === 'specific' && !ids.some(function (id) { return !!myIds[id]; })) return;
+            const acks = (db.appointmentAcks || []).filter(function (a) { return a.appointmentId === apt.appointmentId; });
+            const myAck = auth.user.role === 'parent' ? acks.find(function (a) { return a.userId === auth.user.userId; }) : null;
+            const matched = auth.user.role === 'parent' ? (mode === 'all' ? mySts : mySts.filter(function (s) { return ids.indexOf(s.studentId) !== -1; })) : [];
+            list.push(Object.assign({}, apt, {
+              targetMode: mode,
+              targetStudentIds: ids,
+              targetStudentNames: ids.map(function (id) { return stMap[id] ? stMap[id].fullName : id; }),
+              targetCount: mode === 'specific' ? ids.length : allSts.length,
+              ackCount: acks.length,
+              acks: auth.user.role === 'teacher' ? acks : [],
+              isAcknowledged: !!myAck,
+              myAcknowledgedAt: myAck ? myAck.acknowledgedAt : '',
+              myComment: myAck ? myAck.comment : '',
+              matchedChildNames: matched.map(function (s) { return s.fullName; })
+            }));
+          });
+          return resolve({ ok: true, appointments: list });
+        }
+
+        if (fnName === 'apiSaveAppointment') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.appointments) db.appointments = [];
+          const p = args[1] || {};
+          const mode = p.targetMode === 'specific' ? 'specific' : 'all';
+          const ids = mode === 'specific' && Array.isArray(p.targetStudentIds) ? p.targetStudentIds : [];
+          if (p.appointmentId) {
+            const ex = db.appointments.find(function (a) { return a.appointmentId === p.appointmentId; });
+            if (ex) Object.assign(ex, p, { targetMode: mode, targetStudentIds: ids, updatedAt: now });
+          } else {
+            db.appointments.unshift(Object.assign({
+              appointmentId: 'APT-' + Date.now(),
+              targetClassroom: db.settings.classroomName,
+              createdBy: auth.user.fullName,
+              createdAt: now, updatedAt: now
+            }, p, { targetMode: mode, targetStudentIds: ids }));
+          }
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'บันทึกรายการนัดหมายเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiDeleteAppointment') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          db.appointments = (db.appointments || []).filter(function (a) { return a.appointmentId !== args[1]; });
+          db.appointmentAcks = (db.appointmentAcks || []).filter(function (a) { return a.appointmentId !== args[1]; });
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'ลบรายการนัดหมายแล้ว' });
+        }
+
+        if (fnName === 'apiAcknowledgeAppointment') {
+          const auth = getAuth(args[0]);
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.appointmentAcks) db.appointmentAcks = [];
+          const p = args[1] || {};
+          const mySts = db.students.filter(function (s) {
+            return (auth.user.linkedStudentIds || []).indexOf(s.studentId) !== -1 || s.parentUserId === auth.user.userId;
+          }).map(mockEnrichStudent);
+          const ex = db.appointmentAcks.find(function (a) { return a.appointmentId === p.appointmentId && a.userId === auth.user.userId; });
+          if (ex) {
+            ex.comment = p.comment || '';
+            ex.acknowledgedAt = now;
+          } else {
+            db.appointmentAcks.push({
+              ackId: 'AAK-' + Date.now(),
+              appointmentId: p.appointmentId,
+              studentId: mySts.map(function (s) { return s.studentId; }).join(','),
+              userId: auth.user.userId,
+              userName: auth.user.fullName,
+              studentName: mySts.map(function (s) { return s.fullName; }).join(', ') || auth.user.fullName,
+              acknowledgedAt: now,
+              comment: p.comment || ''
+            });
+          }
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'ยืนยันรับทราบนัดหมายเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiSendAppointmentToLine') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.settings.lineEnabled || db.settings.lineEnabled === 'false' || !db.settings.lineChannelAccessToken || !db.settings.lineGroupId) {
+            return resolve({ ok: false, notConfigured: true, error: 'ยังไม่ได้เชื่อมต่อ LINE กลุ่ม (สามารถคัดลอกข้อความไปวางในกลุ่ม LINE ได้ทันที)' });
+          }
+          return resolve({ ok: true, message: 'ส่งแจ้งนัดหมายเข้ากลุ่ม LINE (โหมดจำลอง) เรียบร้อยแล้ว' });
+        }
+
         resolve({ ok: false, error: 'ไม่พบคำสั่ง ' + fnName });
       }, 180);
     });
@@ -4798,21 +5370,27 @@
 
   function getMockDefaultSchedule() {
     return {
-      mon: { label: 'วันจันทร์', uniform: 'ชุดนักเรียน', subjects: 'ภาษาไทย, คณิตศาสตร์, วิทยาศาสตร์, ภาษาอังกฤษ', note: '' },
-      tue: { label: 'วันอังคาร', uniform: 'ชุดพละ', subjects: 'คณิตศาสตร์, ภาษาไทย, สุขศึกษาและพลศึกษา, ศิลปะ', note: 'เตรียมรองเท้าผ้าใบ' },
-      wed: { label: 'วันพุธ', uniform: 'ชุดลูกเสือ / เนตรนารี', subjects: 'ภาษาไทย, สังคมศึกษา, ภาษาอังกฤษ, กิจกรรมลูกเสือ', note: '' },
-      thu: { label: 'วันพฤหัสบดี', uniform: 'ชุดนักเรียน', subjects: 'คณิตศาสตร์, วิทยาศาสตร์, การงานอาชีพ, คอมพิวเตอร์', note: '' },
-      fri: { label: 'วันศุกร์', uniform: 'ชุดผ้าไทย / ชุดพื้นเมือง', subjects: 'ภาษาไทย, ประวัติศาสตร์, แนะแนว, ชุมนุม', note: '' }
+      mon: { label: 'จันทร์', uniform: 'ชุดพละ', periods: ['คณิตศาสตร์', '', '', '', 'ภาษาไทย', 'แนะแนว', ''], note: '' },
+      tue: { label: 'อังคาร', uniform: 'ชุดนักเรียน', periods: ['ภาษาไทย', 'คณิตศาสตร์', '', 'ศิลปะ', 'สังคมศึกษา', '', ''], note: '' },
+      wed: { label: 'พุธ', uniform: 'ชุดลูกเสือ', periods: ['คณิตศาสตร์', 'ภาษาไทย', 'คณิตศาสตร์', '', 'ลดเวลาเรียนเพิ่มเวลารู้', 'ลูกเสือ-เนตรนารี', ''], note: '' },
+      thu: { label: 'พฤหัสบดี', uniform: 'ชุดนักเรียน', periods: ['คณิตศาสตร์', 'ภาษาไทย', 'ศิลปะ', 'การงานอาชีพ', '', 'ชุมนุม', ''], note: '' },
+      fri: { label: 'ศุกร์', uniform: 'ชุดนักเรียน', periods: ['วิทยาศาสตร์และเทคโนโลยี', '', 'ภาษาไทย', '', 'การป้องกันการทุจริต', 'หน้าที่พลเมือง', ''], note: '' }
     };
   }
 
   function getMockTodaySchedule(sched) {
-    const s = sched || getMockDefaultSchedule();
+    const def = getMockDefaultSchedule();
+    const s = {};
+    Object.keys(def).forEach(function (k) {
+      s[k] = (sched && sched[k] && Array.isArray(sched[k].periods) && sched[k].periods.length === 7) ? sched[k] : def[k];
+    });
     const dow = new Date().getDay();
     const map = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri' };
     const k = map[dow] || '';
-    if (!k) return { isWeekend: true, dayKey: '', label: 'วันหยุดราชการ', uniform: 'วันหยุดราชการ', subjects: 'พักผ่อน / ทบทวนบทเรียน', note: 'วันจันทร์: ' + s.mon.uniform };
-    return Object.assign({ isWeekend: false, dayKey: k }, s[k]);
+    if (!k) return { isWeekend: true, dayKey: '', label: 'วันหยุดราชการ', uniform: 'วันหยุดราชการ', periods: ['', '', '', '', '', '', ''], subjects: 'พักผ่อน / ทบทวนบทเรียน', note: 'วันจันทร์: ' + s.mon.uniform };
+    const entry = s[k];
+    const subjs = (entry.periods || []).filter(Boolean);
+    return Object.assign({ isWeekend: false, dayKey: k, subjects: subjs.length ? subjs.join(', ') : '-' }, entry);
   }
 
   function mockBuildParentReceipts(db, mySts) {
@@ -5140,7 +5718,7 @@
       },
       {
         id: 'homework',
-        label: 'การบ้าน & ตารางเรียน',
+        label: 'การบ้าน & นัดหมาย',
         badge: !isTeacher ? pendingHw : 0,
         icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>'
       },
@@ -5200,26 +5778,76 @@
     }).join('');
     document.getElementById('sidebarNav').innerHTML = sidebarHtml;
 
-    const mobileHtml = navItems.slice(0, 5).map(function (item) {
+    const primaryMobileItems = navItems.length > 5 ? navItems.slice(0, 4) : navItems;
+    const overflowMobileItems = navItems.length > 5 ? navItems.slice(4) : [];
+    const overflowActive = overflowMobileItems.some(function (it) { return it.id === state.currentView; });
+    const overflowBadgeCount = overflowMobileItems.reduce(function (sum, it) { return sum + (it.badge || 0); }, 0);
+
+    let mobileHtml = primaryMobileItems.map(function (item) {
       const active = state.currentView === item.id ? ' active' : '';
       const badge = item.badge > 0 ? '<span class="mobile-nav-badge">' + item.badge + '</span>' : '';
       return '<button type="button" class="mobile-nav-btn' + active + '" onclick="navigateTo(\'' + item.id + '\')">' +
         item.icon + '<span>' + esc(item.label) + '</span>' + badge + '</button>';
     }).join('');
+
+    if (overflowMobileItems.length > 0) {
+      const moreArrowIcon = state.mobileMoreOpen
+        ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
+        : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+      const moreBadge = overflowBadgeCount > 0 ? '<span class="mobile-nav-badge">' + overflowBadgeCount + '</span>' : '';
+      mobileHtml += '<button type="button" id="mobileMoreBtn" class="mobile-nav-btn' + ((overflowActive || state.mobileMoreOpen) ? ' active' : '') + '" onclick="toggleMobileMoreMenu()">' +
+        moreArrowIcon + '<span>เพิ่มเติม ▸</span>' + moreBadge + '</button>';
+    }
     document.getElementById('mobileBottomNav').innerHTML = mobileHtml;
+
+    const moreMenuEl = document.getElementById('mobileMoreMenu');
+    const moreBgEl = document.getElementById('mobileMoreBackdrop');
+    if (moreMenuEl && moreBgEl) {
+      if (overflowMobileItems.length > 0 && state.mobileMoreOpen) {
+        moreMenuEl.innerHTML =
+          '<div class="mobile-more-header">' +
+            '<span>เมนูเพิ่มเติม</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px;" onclick="closeMobileMoreMenu()">✕ ปิด</button>' +
+          '</div>' +
+          overflowMobileItems.map(function (item) {
+            const active = state.currentView === item.id ? ' active' : '';
+            const badge = item.badge > 0 ? '<span class="nav-badge">' + item.badge + '</span>' : '';
+            return '<button type="button" class="mobile-more-item' + active + '" onclick="navigateTo(\'' + item.id + '\')">' +
+              item.icon + '<span>' + esc(item.label) + '</span>' + badge + '</button>';
+          }).join('');
+        moreMenuEl.classList.remove('hidden');
+        moreBgEl.classList.remove('hidden');
+      } else {
+        moreMenuEl.classList.add('hidden');
+        moreBgEl.classList.add('hidden');
+      }
+    }
   }
+
+  window.toggleMobileMoreMenu = function () {
+    state.mobileMoreOpen = !state.mobileMoreOpen;
+    renderShellChrome();
+  };
+
+  window.closeMobileMoreMenu = function () {
+    if (!state.mobileMoreOpen) return;
+    state.mobileMoreOpen = false;
+    renderShellChrome();
+  };
 
   function enterApp() {
     document.getElementById('bootScreen').classList.add('hidden');
     document.getElementById('authView').classList.add('hidden');
     document.getElementById('appShell').classList.remove('hidden');
     state.currentView = 'dashboard';
+    state.mobileMoreOpen = false;
     renderShellChrome();
     loadView('dashboard');
   }
 
   window.navigateTo = function (viewId) {
     stopAllCameras();
+    state.mobileMoreOpen = false;
     state.currentView = viewId;
     renderShellChrome();
     loadView(viewId);
@@ -5293,12 +5921,17 @@
         renderParentAttendanceView();
       } else if (viewId === 'homework') {
         state.selectedAssignmentDetail = null;
-        const [asgRes, schedRes] = await Promise.all([
+        const calls = [
           callApi('apiGetAssignments', state.token),
-          callApi('apiGetClassSchedule', state.token)
-        ]);
-        state.assignments = (asgRes && asgRes.ok) ? (asgRes.assignments || []) : [];
-        state.classSchedule = (schedRes && schedRes.ok) ? schedRes : null;
+          callApi('apiGetAppointments', state.token)
+        ];
+        if (state.user && state.user.role === 'teacher' && (!state.students || !state.students.length)) {
+          calls.push(callApi('apiGetStudents', state.token));
+        }
+        const results = await Promise.all(calls);
+        state.assignments = (results[0] && results[0].ok) ? (results[0].assignments || []) : [];
+        state.appointments = (results[1] && results[1].ok) ? (results[1].appointments || []) : [];
+        if (results[2] && results[2].ok) state.students = results[2].students || [];
         renderHomeworkAndScheduleView();
       } else if (viewId === 'leaves') {
         const [lvRes, stRes] = await Promise.all([
@@ -5322,14 +5955,90 @@
   }
 
   /* ========================================================================
-     7. Dashboard View (Teacher vs Parent)
+     7. Dashboard View (Teacher vs Parent) + Weekly 7-Period Timetable
      ======================================================================== */
+
+  function uniformBadgeClass(u) {
+    const s = String(u || '');
+    if (s.indexOf('พละ') !== -1) return 'tt-uniform-pe';
+    if (s.indexOf('ลูกเสือ') !== -1 || s.indexOf('เนตรนารี') !== -1) return 'tt-uniform-scout';
+    return 'tt-uniform-std';
+  }
+
+  function buildTimetableCardHtml(classSchedule, todaySchedule, isTeacher) {
+    const def = getMockDefaultSchedule();
+    const sched = {};
+    ['mon', 'tue', 'wed', 'thu', 'fri'].forEach(function (k) {
+      const src = classSchedule && classSchedule[k];
+      if (src && Array.isArray(src.periods) && src.periods.length === 7) {
+        sched[k] = src;
+      } else {
+        sched[k] = def[k];
+      }
+    });
+    const todayKey = (todaySchedule && todaySchedule.dayKey) || '';
+    const roomLabel = (state.config && state.config.classroomName) || 'ป.1/1';
+    const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri'];
+
+    const headCols = '<th style="width:125px; text-align:left; padding-left:10px;">วัน / ชุดแต่งกาย</th>' +
+      PERIOD_SLOTS.map(function (slot) {
+        return '<th class="' + (slot.isLunch ? 'tt-lunch-head' : '') + '" style="width:' + (slot.isLunch ? '72px' : 'auto') + ';">' +
+          esc(slot.label) + '<span class="tt-time">(' + esc(slot.time) + ')</span></th>';
+      }).join('');
+
+    const bodyRows = dayKeys.map(function (k) {
+      const day = sched[k];
+      const isToday = k === todayKey;
+      const periods = day.periods || ['', '', '', '', '', '', ''];
+      const cells = PERIOD_SLOTS.map(function (slot) {
+        if (slot.isLunch) {
+          return '<td><div class="tt-cell-lunch">พัก</div></td>';
+        }
+        const subj = String(periods[slot.idx] || '').trim();
+        if (!subj) {
+          return '<td><div class="tt-cell-empty">-</div></td>';
+        }
+        return '<td><div class="tt-cell-subj">' +
+          '<div class="tt-subj-name">' + esc(subj) + '</div>' +
+          '<div class="tt-subj-room">' + esc(roomLabel) + '</div>' +
+        '</div></td>';
+      }).join('');
+
+      return '<tr class="' + (isToday ? 'tt-row-today' : '') + '">' +
+        '<td class="tt-day-cell' + (isToday ? ' is-today' : '') + '">' +
+          '<div class="tt-day-name">' + esc(day.label) + (isToday ? ' <span class="badge badge-primary" style="font-size:10px; padding:1px 6px;">วันนี้</span>' : '') + '</div>' +
+          '<span class="tt-uniform-pill ' + uniformBadgeClass(day.uniform) + '">👕 ' + esc(day.uniform || 'ชุดนักเรียน') + '</span>' +
+        '</td>' + cells +
+      '</tr>';
+    }).join('');
+
+    return '<div class="card" style="margin-bottom:18px;">' +
+      '<div class="card-header" style="margin-bottom:10px;">' +
+        '<div>' +
+          '<h3 class="card-title">📅 ตารางเรียนและการแต่งกายประจำสัปดาห์ — ห้อง ' + esc(roomLabel) + '</h3>' +
+          '<div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">จันทร์: ชุดพละ • อังคาร / พฤหัสบดี / ศุกร์: ชุดนักเรียน • พุธ: ชุดลูกเสือ</div>' +
+        '</div>' +
+        (isTeacher
+          ? '<button type="button" class="btn btn-soft btn-sm" onclick="openScheduleModal()">✎ แก้ไขตารางเรียน & ชุดแต่งกาย</button>'
+          : (todaySchedule && !todaySchedule.isWeekend
+              ? '<span class="badge badge-primary">วันนี้ (' + esc(todaySchedule.label) + '): 👕 ' + esc(todaySchedule.uniform) + '</span>'
+              : '')) +
+      '</div>' +
+      '<div class="timetable-wrap">' +
+        '<table class="timetable-table"><thead><tr>' + headCols + '</tr></thead><tbody>' + bodyRows + '</tbody></table>' +
+      '</div>' +
+    '</div>';
+  }
 
   function renderDashboardView() {
     const d = state.dashboard;
     const isTeacher = d.role === 'teacher';
     const c = state.config;
     const el = document.getElementById('pageContent');
+    if (d.classSchedule) {
+      state.classSchedule = { schedule: d.classSchedule, today: d.todaySchedule };
+    }
+    const timetableCardHtml = buildTimetableCardHtml(d.classSchedule, d.todaySchedule, isTeacher);
 
     if (isTeacher) {
       const s = d.stats;
@@ -5416,6 +6125,8 @@
             '<div><div class="stat-value">' + s.pendingLeaves + '</div><div class="stat-label">แจ้งลา / ข้อความรอรับทราบ</div></div>' +
           '</div>' +
         '</div>' +
+
+        timetableCardHtml +
 
         '<div class="dashboard-grid">' +
           '<div class="card">' +
@@ -5529,20 +6240,6 @@
         '</div>'
       : '';
 
-    const todaySched = d.todaySchedule;
-    const todaySchedBannerHtml = todaySched
-      ? '<div class="card" style="margin-bottom:18px; background:linear-gradient(135deg,#f0fafc 0%,#ffffff 100%); border-color:#bae6fd;">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
-            '<div>' +
-              '<div style="font-size:12.5px; font-weight:700; color:var(--primary);">ตารางเรียนและการแต่งกาย — ' + esc(todaySched.label || 'วันนี้') + '</div>' +
-              '<div style="font-size:16px; font-weight:700; margin-top:2px;">👕 ชุดแต่งกาย: ' + esc(todaySched.uniform || '-') + '</div>' +
-              '<div style="font-size:13.5px; color:var(--text-secondary); margin-top:3px;">📚 วิชาเรียน: ' + esc(todaySched.subjects || '-') + (todaySched.note ? ' • หมายเหตุ: ' + esc(todaySched.note) : '') + '</div>' +
-            '</div>' +
-            '<button type="button" class="btn btn-soft btn-sm" onclick="navigateTo(\'homework\')">ดูตารางทั้งสัปดาห์ & การบ้าน →</button>' +
-          '</div>' +
-        '</div>'
-      : '';
-
     el.innerHTML =
       '<div class="page-header">' +
         '<div>' +
@@ -5555,7 +6252,13 @@
       '</div>' +
 
       todayAttCardHtml +
-      todaySchedBannerHtml +
+
+      (ps.pendingAppointments > 0
+        ? '<div class="alert-box alert-info" style="margin-bottom:14px;">' +
+            '<div>📌 มี <strong>' + ps.pendingAppointments + ' รายการนัดหมายใหม่</strong> จากครูประจำชั้นที่รอท่านกดยืนยันรับทราบ ' +
+            '<a href="javascript:void(0)" onclick="state.homeworkSubTab=\'appointments\'; navigateTo(\'homework\')" style="font-weight:700; color:inherit; text-decoration:underline;">ไปดูนัดหมายเลย</a></div>' +
+          '</div>'
+        : '') +
 
       (ps.unreadAnnouncements > 0
         ? '<div class="alert-box alert-warning">' +
@@ -5563,6 +6266,8 @@
             '<a href="javascript:void(0)" onclick="navigateTo(\'announcements\')" style="font-weight:700; color:inherit; text-decoration:underline;">ไปดูประกาศเลย</a></div>' +
           '</div>'
         : '') +
+
+      timetableCardHtml +
 
       '<div class="stats-grid">' +
         '<div class="stat-card">' +
@@ -5954,9 +6659,16 @@
     const mode = document.getElementById('lineMode').value;
     setButtonLoading('lineSendApiBtn', true, 'กำลังส่งเข้า LINE...');
     try {
-      const res = mode === 'attendance'
-        ? await callApi('apiSendAttendanceSummaryToLine', state.token, document.getElementById('lineAttDate').value)
-        : await callApi('apiSendAnnouncementToLine', state.token, document.getElementById('lineAnnId').value);
+      let res;
+      if (mode === 'attendance') {
+        res = await callApi('apiSendAttendanceSummaryToLine', state.token, document.getElementById('lineAttDate').value);
+      } else if (mode === 'assignment') {
+        res = await callApi('apiSendAssignmentToLine', state.token, document.getElementById('lineAnnId').value);
+      } else if (mode === 'appointment') {
+        res = await callApi('apiSendAppointmentToLine', state.token, document.getElementById('lineAnnId').value);
+      } else {
+        res = await callApi('apiSendAnnouncementToLine', state.token, document.getElementById('lineAnnId').value);
+      }
       if (res && res.ok) {
         showToast(res.message || 'ส่งเข้ากลุ่ม LINE เรียบร้อยแล้ว', 'success');
         closeDialog('lineBroadcastModal');
@@ -8653,13 +9365,6 @@
     const rows = (d && d.rows) || [];
     const readyCount = rows.filter(function (r) { return r.hasFaceData || !!safeImgSrc(r.photoUrl); }).length;
     const recentHtml = buildFaceScanLogListHtml(rows);
-    let savedCctvUrl = '', savedCctvStream = '', savedCctvUser = '', savedCctvPass = '';
-    try {
-      savedCctvUrl = localStorage.getItem('homeroom_hub_cctv_url') || '';
-      savedCctvStream = localStorage.getItem('homeroom_hub_cctv_stream') || 'กล้องในห้อง';
-      savedCctvUser = localStorage.getItem('homeroom_hub_cctv_user') || '';
-      savedCctvPass = localStorage.getItem('homeroom_hub_cctv_pass') || '';
-    } catch (e) {}
 
     return '<div class="dashboard-grid">' +
       '<div class="card">' +
@@ -8672,14 +9377,9 @@
           : '') +
         '<div id="scanAiStatus" class="alert-box alert-info">กำลังโหลดโมเดลตรวจจับใบหน้า AI และเตรียมข้อมูลจากรูปโปรไฟล์นักเรียน...</div>' +
 
-        '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
-          (savedCctvUrl
-            ? '<button type="button" id="quickCctvScanBtn" class="btn btn-success btn-sm" onclick="scanFromCctvSnapshotUrl()">📡 ดึงภาพจากกล้องห้องเรียนมาสแกน</button>'
-            : '') +
+        '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">' +
           (!isGasEnv()
             ? '<button type="button" id="startLiveCamBtn" class="btn btn-primary btn-sm" onclick="startLiveWebcamScan()">🎥 เปิดกล้องสดสแกนอัตโนมัติ</button>' +
-              '<button type="button" id="startCctvScreenBtn" class="btn btn-soft btn-sm" onclick="startScreenCctvScan()" title="เลือกหน้าต่างแอปกล้อง Xiaomi หรือภาพกล้องวงจรปิดที่เปิดอยู่บนหน้าจอ">📺 ดึงภาพจากหน้าจอกล้อง</button>' +
-              '<button type="button" id="snapLiveFrameBtn" class="btn btn-success btn-sm hidden" onclick="captureCurrentVideoFrameScan()">📸 จับภาพเฟรมนี้สแกนทั้งห้อง</button>' +
               '<button type="button" id="stopLiveCamBtn" class="btn btn-danger-soft btn-sm hidden" onclick="stopLiveWebcamScan()">⏹ หยุด / ปิดกล้อง</button>' +
               '<button type="button" id="flipLiveCamBtn" class="btn btn-secondary btn-sm" onclick="toggleLiveCameraFacing()">🔄 สลับกล้องหน้า/หลัง</button>'
             : '') +
@@ -8693,32 +9393,6 @@
           '</label>' +
         '</div>' +
 
-        '<details' + (!savedCctvUrl ? '' : '') + ' style="margin-bottom:12px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-muted);">' +
-          '<summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--primary);">📡 ตั้งค่าเชื่อมต่อกล้องห้องเรียน Xiaomi ผ่าน go2rtc + Cloudflare Tunnel' + (savedCctvUrl ? ' (ตั้งค่าแล้ว ✓)' : '') + '</summary>' +
-          '<div class="form-grid" style="margin-top:10px;">' +
-            '<div class="form-group" style="margin-bottom:8px;">' +
-              '<label for="cctvSnapshotUrlInput" style="font-size:12.5px;">ลิงก์ Cloudflare Tunnel ของ go2rtc (HTTPS)</label>' +
-              '<input id="cctvSnapshotUrlInput" type="url" class="form-control" style="font-size:13px;" value="' + esc(savedCctvUrl) + '" placeholder="เช่น https://cctv.yourdomain.com หรือ https://xxx.trycloudflare.com">' +
-            '</div>' +
-            '<div class="form-group" style="margin-bottom:8px;">' +
-              '<label for="cctvStreamNameInput" style="font-size:12.5px;">ชื่อสตรีมกล้องใน go2rtc</label>' +
-              '<input id="cctvStreamNameInput" type="text" class="form-control" style="font-size:13px;" value="' + esc(savedCctvStream) + '" placeholder="เช่น กล้องในห้อง หรือ classroom">' +
-            '</div>' +
-            '<div class="form-group" style="margin-bottom:8px;">' +
-              '<label for="cctvAuthUserInput" style="font-size:12.5px;">ชื่อผู้ใช้ go2rtc (ถ้าตั้งรหัสป้องกันไว้)</label>' +
-              '<input id="cctvAuthUserInput" type="text" class="form-control" style="font-size:13px;" value="' + esc(savedCctvUser) + '" placeholder="เว้นว่างหากไม่ได้ตั้งรหัส">' +
-            '</div>' +
-            '<div class="form-group" style="margin-bottom:8px;">' +
-              '<label for="cctvAuthPassInput" style="font-size:12.5px;">รหัสผ่าน go2rtc (เก็บเฉพาะในเครื่องนี้)</label>' +
-              '<input id="cctvAuthPassInput" type="password" class="form-control" style="font-size:13px;" value="' + esc(savedCctvPass) + '" placeholder="เว้นว่างหากไม่ได้ตั้งรหัส">' +
-            '</div>' +
-          '</div>' +
-          '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
-            '<button type="button" id="cctvFetchScanBtn" class="btn btn-primary btn-sm" onclick="scanFromCctvSnapshotUrl()">📡 บันทึกและดึงภาพจากกล้องห้องเรียนมาสแกน</button>' +
-            '<span class="form-hint" style="margin:0;">ไม่ต้องเปิดทีวี — ระบบดึงภาพตรงจาก go2rtc ผ่าน Cloudflare (HTTPS) มาสแกนทั้งห้องทันที</span>' +
-          '</div>' +
-        '</details>' +
-
         '<div class="camera-stage">' +
           '<video id="scanVideo" autoplay muted playsinline style="display:none;"></video>' +
           '<canvas id="scanOverlay" style="object-fit:contain;"></canvas>' +
@@ -8728,7 +9402,7 @@
             '<div style="font-size:12.5px; max-width:360px; line-height:1.5;">' +
               (isGasEnv()
                 ? 'กดปุ่ม <strong>"📷 ถ่ายรูปเช็คชื่อ"</strong> หรือ <strong>"🖼️ เลือกรูปหมู่เช็คชื่อ"</strong> ด้านบน AI จะตรวจจับใบหน้าและเช็คชื่อมาเรียนให้อัตโนมัติ'
-                : 'เลือก <strong>"🎥 เปิดกล้องสด"</strong> หรือ <strong>"📺 ดึงภาพจากกล้อง CCTV / ทีวี"</strong> (เลือกหน้าต่างแอปกล้อง Xiaomi) แล้วกดจับภาพสแกนทั้งห้องได้ทันที') +
+                : 'กดปุ่ม <strong>"🎥 เปิดกล้องสดสแกนอัตโนมัติ"</strong> หรือถ่ายรูป/เลือกรูปหมู่ด้านบน AI จะตรวจจับใบหน้าและเช็คชื่อมาเรียนให้อัตโนมัติ') +
             '</div>' +
           '</div>' +
           '<div class="camera-hud">' +
@@ -8998,7 +9672,6 @@
     const statusEl = document.getElementById('scanAiStatus');
     const stopBtn = document.getElementById('stopLiveCamBtn');
     const hudStop = document.getElementById('hudStopCamBtn');
-    const snapBtn = document.getElementById('snapLiveFrameBtn');
 
     if (vid) {
       vid.srcObject = null;
@@ -9011,11 +9684,10 @@
     if (phEl) phEl.style.display = 'flex';
     if (stopBtn) stopBtn.classList.add('hidden');
     if (hudStop) hudStop.classList.add('hidden');
-    if (snapBtn) snapBtn.classList.add('hidden');
-    if (hudEl) hudEl.textContent = 'ปิดกล้องแล้ว — กด "🎥 เปิดกล้องสด" หรือ "📺 ดึงภาพจากกล้อง CCTV" เพื่อเริ่มใหม่';
+    if (hudEl) hudEl.textContent = 'ปิดกล้องแล้ว — กด "🎥 เปิดกล้องสด" หรือถ่ายรูปเพื่อเริ่มสแกนใหม่';
     if (statusEl) {
       statusEl.className = 'alert-box alert-info';
-      statusEl.innerHTML = '<div><strong>⏹ หยุดและปิดกล้องแล้ว</strong> — สามารถกดเปิดกล้องสดหรือดึงภาพจากกล้อง CCTV ใหม่ได้ทุกเมื่อ</div>';
+      statusEl.innerHTML = '<div><strong>⏹ หยุดและปิดกล้องแล้ว</strong> — สามารถกดเปิดกล้องสดหรือถ่ายรูป/เลือกรูปหมู่ได้ทุกเมื่อ</div>';
     }
     showToast('ปิดกล้องสแกนใบหน้าเรียบร้อยแล้ว', 'info');
   };
@@ -9047,300 +9719,6 @@
       showToast('เพิ่มเช็คชื่อ "' + name + '" เป็นมาเรียนเรียบร้อยแล้ว', 'success');
     } else {
       showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
-    }
-  };
-
-  /* ---- 1-Click CCTV / Xiaomi App Screen Capture & Snapshot URL Face Scan ---- */
-
-  window.startScreenCctvScan = async function () {
-    const statusEl = document.getElementById('scanAiStatus');
-    const hudEl = document.getElementById('scanHudMessage');
-    const phEl = document.getElementById('scanStagePlaceholder');
-    const vid = document.getElementById('scanVideo');
-    const canvas = document.getElementById('scanOverlay');
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      showToast('เบราว์เซอร์นี้ไม่รองรับการดึงภาพจากหน้าต่างแอปกล้อง แนะนำใช้บน Chrome/Safari คอมพิวเตอร์ หรือใช้ปุ่มเลือกรูปถ่ายแทนครับ', 'warning');
-      return;
-    }
-
-    stopAllCameras();
-    startOfficialThaiClockTicker();
-
-    let stream = null;
-    try {
-      stream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'never' }, audio: false });
-      activeStreams.push(stream);
-      const vTrack = stream.getVideoTracks()[0];
-      if (vTrack) {
-        vTrack.onended = function () {
-          if (state.attendance.subTab === 'scan') window.stopLiveWebcamScan();
-        };
-      }
-      if (vid) {
-        vid.style.display = 'block';
-        vid.srcObject = stream;
-        if (vid.play) vid.play().catch(function () {});
-      }
-      if (phEl) phEl.style.display = 'none';
-      if (canvas) canvas.style.objectFit = 'contain';
-      const stopBtn = document.getElementById('stopLiveCamBtn');
-      const hudStop = document.getElementById('hudStopCamBtn');
-      const snapBtn = document.getElementById('snapLiveFrameBtn');
-      if (stopBtn) stopBtn.classList.remove('hidden');
-      if (hudStop) hudStop.classList.remove('hidden');
-      if (snapBtn) snapBtn.classList.remove('hidden');
-    } catch (err) {
-      if (statusEl) {
-        statusEl.className = 'alert-box alert-info';
-        statusEl.innerHTML = '<div>ยกเลิกการเลือกหน้าต่างกล้อง CCTV — เปิดหน้าต่างแอปกล้อง Xiaomi / ทีวีไว้ แล้วกด <strong>"📺 ดึงภาพจากกล้อง CCTV / ทีวี"</strong> เพื่อเลือกหน้าต่างนั้นได้ทันที</div>';
-      }
-      return;
-    }
-
-    if (!faceEngineState.faceapi) await prepareFaceRecognitionEngine();
-    const faceapi = faceEngineState.faceapi;
-    const matcher = faceEngineState.matcher;
-    const d = state.attendance.data;
-    const rows = (d && d.rows) || [];
-    if (!faceapi) return;
-
-    if (statusEl) {
-      statusEl.className = 'alert-box alert-info';
-      statusEl.innerHTML = '<div><strong>✓ เชื่อมต่อภาพจากกล้อง CCTV / หน้าจอแล้ว!</strong> — กดปุ่มสีเขียว <strong>"📸 จับภาพเฟรมนี้สแกนทั้งห้อง"</strong> เพื่อสแกนความละเอียดสูงทันที หรือปล่อยให้ AI สแกนต่อเนื่องอัตโนมัติครับ</div>';
-    }
-    if (hudEl) hudEl.textContent = 'กำลังรับภาพสดจากกล้อง CCTV — กด "📸 จับภาพเฟรมนี้สแกนทั้งห้อง" ได้ทันที';
-
-    scanIntervalId = setInterval(async function () {
-      const v = document.getElementById('scanVideo');
-      const c = document.getElementById('scanOverlay');
-      if (!v || !c || !v.videoWidth || state.attendance.subTab !== 'scan') return;
-
-      const dims = { width: v.videoWidth, height: v.videoHeight };
-      if (c.width !== dims.width) { c.width = dims.width; c.height = dims.height; }
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
-
-      try {
-        const detections = await faceapi
-          .detectAllFaces(v, new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.32 }))
-          .withFaceLandmarks(true)
-          .withFaceDescriptors();
-        if (!detections.length) return;
-        detections.forEach(function (det) {
-          const box = det.detection.box;
-          let label = 'ไม่พบในรายชื่อ';
-          let color = '#f59e0b';
-          if (matcher) {
-            const best = matcher.findBestMatch(det.descriptor);
-            if (best.label !== 'unknown') {
-              const info = faceEngineState.enrolled.find(function (x) { return x.studentId === best.label; }) ||
-                           rows.find(function (x) { return x.studentId === best.label; });
-              label = info ? (info.fullName + (info.nickname ? ' (' + info.nickname + ')' : '')) : best.label;
-              color = '#22c55e';
-              const nowMs = Date.now();
-              if (!faceScanCooldown[best.label] || nowMs - faceScanCooldown[best.label] > 8000) {
-                faceScanCooldown[best.label] = nowMs;
-                triggerAutoFaceCheckIn(best.label, label);
-              }
-            }
-          }
-          ctx.strokeStyle = color;
-          ctx.lineWidth = Math.max(3, Math.round(c.width / 320));
-          ctx.strokeRect(box.x, box.y, box.width, box.height);
-          ctx.fillStyle = color;
-          ctx.fillRect(box.x, Math.max(0, box.y - 28), Math.max(box.width, 160), 28);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 15px sans-serif';
-          ctx.fillText(label, box.x + 6, Math.max(20, box.y - 8));
-        });
-      } catch (e) {}
-    }, 1500);
-  };
-
-  window.captureCurrentVideoFrameScan = async function () {
-    const vid = document.getElementById('scanVideo');
-    const canvas = document.getElementById('scanOverlay');
-    const statusEl = document.getElementById('scanAiStatus');
-    const hudEl = document.getElementById('scanHudMessage');
-    if (!vid || !vid.videoWidth) return showToast('ยังไม่มีภาพสดจากกล้อง กรุณาเปิดกล้องหรือดึงภาพ CCTV ก่อน', 'warning');
-
-    if (!faceEngineState.faceapi) await prepareFaceRecognitionEngine();
-    const faceapi = faceEngineState.faceapi;
-    const matcher = faceEngineState.matcher;
-    const d = state.attendance.data;
-    const rows = (d && d.rows) || [];
-    if (!faceapi) return;
-
-    setButtonLoading('snapLiveFrameBtn', true, 'กำลังสแกนทั้งห้อง...');
-    try {
-      const snapCanvas = document.createElement('canvas');
-      snapCanvas.width = vid.videoWidth;
-      snapCanvas.height = vid.videoHeight;
-      snapCanvas.getContext('2d').drawImage(vid, 0, 0, snapCanvas.width, snapCanvas.height);
-
-      const detections = await faceapi
-        .detectAllFaces(snapCanvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 608, scoreThreshold: 0.28 }))
-        .withFaceLandmarks(true)
-        .withFaceDescriptors();
-
-      let matchedCnt = 0;
-      if (canvas) {
-        canvas.width = snapCanvas.width;
-        canvas.height = snapCanvas.height;
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (var i = 0; i < detections.length; i++) {
-          const det = detections[i];
-          const box = det.detection.box;
-          let label = 'ไม่พบในรายชื่อ';
-          let color = '#f59e0b';
-          if (matcher) {
-            const best = matcher.findBestMatch(det.descriptor);
-            if (best.label !== 'unknown') {
-              const info = faceEngineState.enrolled.find(function (x) { return x.studentId === best.label; }) ||
-                           rows.find(function (x) { return x.studentId === best.label; });
-              label = info ? (info.fullName + (info.nickname ? ' (' + info.nickname + ')' : '')) : best.label;
-              color = '#16a34a';
-              matchedCnt++;
-              await triggerAutoFaceCheckIn(best.label, label);
-            }
-          }
-          ctx.strokeStyle = color;
-          ctx.lineWidth = Math.max(3, Math.round(canvas.width / 260));
-          ctx.strokeRect(box.x, box.y, box.width, box.height);
-          ctx.fillStyle = color;
-          ctx.fillRect(box.x, Math.max(0, box.y - 28), Math.max(box.width, 160), 28);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 15px sans-serif';
-          ctx.fillText(label, box.x + 6, Math.max(20, box.y - 8));
-        }
-      }
-      const msg = '📸 สแกนเฟรมล่าสุดเสร็จสิ้น: พบ ' + detections.length + ' ใบหน้า ตรงกับนักเรียน ' + matchedCnt + ' คน (สามารถกดลบชื่อที่ผิดหรือเพิ่มชื่อเองด้านขวาได้)';
-      if (statusEl) { statusEl.className = 'alert-box alert-info'; statusEl.textContent = msg; }
-      if (hudEl) hudEl.textContent = 'พบ ' + detections.length + ' ใบหน้า • ตรงรายชื่อ ' + matchedCnt + ' คน';
-      showToast('สแกนเฟรมนี้พบนักเรียน ' + matchedCnt + ' คน', matchedCnt > 0 ? 'success' : 'info');
-    } finally {
-      setButtonLoading('snapLiveFrameBtn', false);
-    }
-  };
-
-  window.scanFromCctvSnapshotUrl = async function () {
-    const inp = document.getElementById('cctvSnapshotUrlInput');
-    const streamInp = document.getElementById('cctvStreamNameInput');
-    const userInp = document.getElementById('cctvAuthUserInput');
-    const passInp = document.getElementById('cctvAuthPassInput');
-
-    const rawUrl = inp ? inp.value.trim() : '';
-    const streamName = streamInp ? streamInp.value.trim() : '';
-    const authUser = userInp ? userInp.value.trim() : '';
-    const authPass = passInp ? passInp.value : '';
-
-    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
-      return showToast('กรุณากรอกลิงก์ Cloudflare Tunnel ของ go2rtc (ขึ้นต้นด้วย https://)', 'warning');
-    }
-    try {
-      localStorage.setItem('homeroom_hub_cctv_url', rawUrl);
-      localStorage.setItem('homeroom_hub_cctv_stream', streamName);
-      localStorage.setItem('homeroom_hub_cctv_user', authUser);
-      localStorage.setItem('homeroom_hub_cctv_pass', authPass);
-    } catch (e) {}
-
-    // ประกอบลิงก์ /api/frame.jpeg อัตโนมัติหากวางแค่โดเมนหลักของ Cloudflare Tunnel
-    let targetUrl = rawUrl;
-    if (targetUrl.indexOf('/api/frame.jpeg') === -1 && targetUrl.indexOf('.jpg') === -1 && targetUrl.indexOf('.jpeg') === -1) {
-      targetUrl = targetUrl.replace(/\/+$/, '') + '/api/frame.jpeg?src=' + encodeURIComponent(streamName || 'กล้องในห้อง');
-    }
-    const cacheBustUrl = targetUrl + (targetUrl.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now();
-
-    stopAllCameras();
-    startOfficialThaiClockTicker();
-    const vid = document.getElementById('scanVideo');
-    const phEl = document.getElementById('scanStagePlaceholder');
-    const canvas = document.getElementById('scanOverlay');
-    const statusEl = document.getElementById('scanAiStatus');
-    const hudEl = document.getElementById('scanHudMessage');
-    if (vid) vid.style.display = 'none';
-    if (phEl) phEl.style.display = 'none';
-
-    setButtonLoading('cctvFetchScanBtn', true, 'กำลังดึงภาพ...');
-    if (document.getElementById('quickCctvScanBtn')) setButtonLoading('quickCctvScanBtn', true, 'กำลังดึงภาพกล้อง...');
-
-    let tempBlobUrl = '';
-    try {
-      if (!faceEngineState.faceapi) await prepareFaceRecognitionEngine();
-      const faceapi = faceEngineState.faceapi;
-      const matcher = faceEngineState.matcher;
-      const d = state.attendance.data;
-      const rows = (d && d.rows) || [];
-      if (!faceapi) return;
-
-      let img = null;
-      if (authUser || authPass) {
-        const resp = await fetch(cacheBustUrl, {
-          headers: { Authorization: 'Basic ' + btoa(unescape(encodeURIComponent(authUser + ':' + authPass))) }
-        });
-        if (!resp.ok) throw new Error('กล้องตอบกลับรหัส ' + resp.status + ' (ตรวจสอบชื่อผู้ใช้/รหัสผ่าน หรือชื่อสตรีมกล้อง)');
-        const blob = await resp.blob();
-        tempBlobUrl = URL.createObjectURL(blob);
-        img = await loadImageElementFromSrc(tempBlobUrl);
-      } else {
-        img = await loadImageElementFromSrc(cacheBustUrl);
-      }
-
-      canvas.width = img.naturalWidth || img.width;
-      canvas.height = img.naturalHeight || img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-      const detections = await faceapi
-        .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 608, scoreThreshold: 0.28 }))
-        .withFaceLandmarks(true)
-        .withFaceDescriptors();
-
-      let matchedCnt = 0;
-      for (var i = 0; i < detections.length; i++) {
-        const det = detections[i];
-        const box = det.detection.box;
-        let label = 'ไม่พบในรายชื่อ';
-        let color = '#f59e0b';
-        if (matcher) {
-          const best = matcher.findBestMatch(det.descriptor);
-          if (best.label !== 'unknown') {
-            const info = faceEngineState.enrolled.find(function (x) { return x.studentId === best.label; }) ||
-                         rows.find(function (x) { return x.studentId === best.label; });
-            label = info ? (info.fullName + (info.nickname ? ' (' + info.nickname + ')' : '')) : best.label;
-            color = '#16a34a';
-            matchedCnt++;
-            await triggerAutoFaceCheckIn(best.label, label);
-          }
-        }
-        ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(3, Math.round(canvas.width / 240));
-        ctx.strokeRect(box.x, box.y, box.width, box.height);
-        ctx.fillStyle = color;
-        ctx.fillRect(box.x, Math.max(0, box.y - 28), Math.max(box.width, 160), 28);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 15px sans-serif';
-        ctx.fillText(label, box.x + 6, Math.max(20, box.y - 8));
-      }
-
-      if (statusEl) {
-        statusEl.className = 'alert-box alert-info';
-        statusEl.textContent = '✓ ดึงภาพจากกล้องห้องเรียนสำเร็จ! พบ ' + detections.length + ' ใบหน้า ตรงกับนักเรียน ' + matchedCnt + ' คน (ลบชื่อที่ผิดหรือเพิ่มชื่อเองด้านขวาได้ทันที)';
-      }
-      if (hudEl) hudEl.textContent = 'พบ ' + detections.length + ' ใบหน้า • ตรงรายชื่อ ' + matchedCnt + ' คน';
-      showToast('ดึงภาพกล้องห้องเรียน สแกนพบนักเรียน ' + matchedCnt + ' คน', matchedCnt > 0 ? 'success' : 'info');
-    } catch (err) {
-      if (statusEl) {
-        statusEl.className = 'alert-box alert-warning';
-        statusEl.innerHTML = '<div><strong>ไม่สามารถดึงภาพจากลิงก์กล้องได้:</strong> ' + esc(err.message || 'ตรวจสอบว่า Cloudflare Tunnel ทำงานอยู่, ลิงก์เป็น https://, ตั้ง origin: "*" ใน go2rtc.yaml และชื่อสตรีมกล้องถูกต้อง') + '</div>';
-      }
-      showToast('ดึงภาพจากกล้องไม่สำเร็จ กรุณาตรวจสอบลิงก์และชื่อสตรีม go2rtc', 'warning');
-    } finally {
-      if (tempBlobUrl) URL.revokeObjectURL(tempBlobUrl);
-      setButtonLoading('cctvFetchScanBtn', false);
-      if (document.getElementById('quickCctvScanBtn')) setButtonLoading('quickCctvScanBtn', false);
     }
   };
 
@@ -9419,10 +9797,8 @@
       if (canvas) canvas.style.objectFit = 'cover';
       const stopBtn = document.getElementById('stopLiveCamBtn');
       const hudStop = document.getElementById('hudStopCamBtn');
-      const snapBtn = document.getElementById('snapLiveFrameBtn');
       if (stopBtn) stopBtn.classList.remove('hidden');
       if (hudStop) hudStop.classList.remove('hidden');
-      if (snapBtn) snapBtn.classList.remove('hidden');
     } catch (camErr) {
       if (statusEl) {
         statusEl.className = 'alert-box alert-warning';
@@ -9750,7 +10126,7 @@
       '</div>' + cardsHtml;
   }
 
-  /* ---- Homework / Assignments & Weekly Schedule View ---- */
+  /* ---- Homework / Assignments & Appointments (นัดหมาย) View ---- */
 
   window.switchHomeworkSubTab = function (tab) {
     state.homeworkSubTab = tab;
@@ -9765,31 +10141,77 @@
       return renderAssignmentChecklistView();
     }
 
-    const tab = state.homeworkSubTab || 'assignments';
+    const tab = (state.homeworkSubTab === 'appointments') ? 'appointments' : 'assignments';
+    const aptCount = (state.appointments || []).length;
+    const unreadAptCount = !isTeacher
+      ? (state.appointments || []).filter(function (a) { return !a.isAcknowledged; }).length
+      : 0;
+
     const tabsHtml =
       '<div class="sub-tabs">' +
         '<button type="button" class="sub-tab' + (tab === 'assignments' ? ' active' : '') + '" onclick="switchHomeworkSubTab(\'assignments\')">📚 การบ้าน / ภาระงาน (' + state.assignments.length + ')</button>' +
-        '<button type="button" class="sub-tab' + (tab === 'schedule' ? ' active' : '') + '" onclick="switchHomeworkSubTab(\'schedule\')">👕 ตารางเรียน & ชุดแต่งกายประจำวัน</button>' +
+        '<button type="button" class="sub-tab' + (tab === 'appointments' ? ' active' : '') + '" onclick="switchHomeworkSubTab(\'appointments\')">📌 นัดหมาย / เตรียมความพร้อม (' + aptCount + ')' +
+          (unreadAptCount > 0 ? ' <span class="badge badge-danger" style="margin-left:4px; padding:1px 6px; font-size:11px;">รอรับทราบ ' + unreadAptCount + '</span>' : '') +
+        '</button>' +
       '</div>';
 
     let bodyHtml = '';
-    if (tab === 'schedule') {
-      const schedObj = (state.classSchedule && state.classSchedule.schedule) || getMockDefaultSchedule();
-      const todayKey = (state.classSchedule && state.classSchedule.today && state.classSchedule.today.dayKey) || '';
-      const keys = ['mon', 'tue', 'wed', 'thu', 'fri'];
-      bodyHtml = '<div class="schedule-grid">' + keys.map(function (k) {
-        const day = schedObj[k] || {};
-        const isToday = k === todayKey;
-        return '<div class="schedule-card' + (isToday ? ' is-today' : '') + '">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
-            '<strong style="font-size:16px; color:var(--primary);">' + esc(day.label || k) + '</strong>' +
-            (isToday ? '<span class="badge badge-primary">วันนี้</span>' : '') +
-          '</div>' +
-          '<div><span class="badge badge-warning">👕 ' + esc(day.uniform || 'ชุดนักเรียน') + '</span></div>' +
-          '<div style="font-size:13.5px; color:var(--text);"><strong>วิชาเรียน:</strong> ' + esc(day.subjects || '-') + '</div>' +
-          (day.note ? '<div style="font-size:12.5px; color:var(--text-secondary);">หมายเหตุ: ' + esc(day.note) + '</div>' : '') +
-        '</div>';
-      }).join('') + '</div>';
+    if (tab === 'appointments') {
+      const list = state.appointments || [];
+      bodyHtml = list.length === 0
+        ? '<div class="empty-state"><h3>ยังไม่มีรายการนัดหมาย / แจ้งเตรียมความพร้อม</h3><p>' +
+            (isTeacher ? 'กดปุ่ม "+ สร้างนัดหมายใหม่" เพื่อนัดหมายเฉพาะนักเรียนบางคน หรือแจ้งทั้งห้องให้ผู้ปกครองกดยืนยันรับทราบ' : 'ยังไม่มีรายการนัดหมายจากครูประจำชั้นในขณะนี้') +
+          '</p></div>'
+        : '<div class="announcement-list">' + list.map(function (apt) {
+            const isSpecific = apt.targetMode === 'specific';
+            const targetBadge = isSpecific
+              ? '<span class="badge badge-purple">👤 เฉพาะนักเรียน (' + (apt.targetCount || 0) + ' คน)</span>'
+              : '<span class="badge badge-info">👥 นักเรียนทุกคนในห้อง</span>';
+
+            const targetNamesBlock = isSpecific && (apt.targetStudentNames || []).length > 0
+              ? '<div style="margin:6px 0 10px; padding:8px 11px; border-radius:9px; background:var(--surface-muted); border:1px solid var(--border); font-size:13px;">' +
+                  '<strong style="color:var(--primary);">รายชื่อนักเรียนที่นัดหมาย:</strong> ' + esc(apt.targetStudentNames.join(', ')) +
+                '</div>'
+              : '';
+
+            let footerLeft = '';
+            let footerRight = '';
+            if (isTeacher) {
+              footerLeft = '<button type="button" class="btn btn-soft btn-sm" onclick="openAptAcksModal(\'' + esc(apt.appointmentId) + '\')">✓ ยืนยันรับทราบแล้ว ' + (apt.ackCount || 0) + '/' + (apt.targetCount || 0) + ' คน (ดูรายชื่อ)</button>';
+              footerRight = '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-line btn-sm" onclick="openAppointmentLineModal(\'' + esc(apt.appointmentId) + '\')">ส่งเข้า LINE กลุ่ม</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="editAppointmentById(\'' + esc(apt.appointmentId) + '\')">แก้ไข</button>' +
+                '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteAppointment(\'' + esc(apt.appointmentId) + '\')">ลบ</button>' +
+              '</div>';
+            } else {
+              footerLeft = apt.isAcknowledged
+                ? '<span class="badge badge-success">✓ ยืนยันรับทราบแล้ว' + (apt.myAcknowledgedAt ? ' (' + esc(formatThaiDateTime(apt.myAcknowledgedAt)) + ')' : '') + '</span>' +
+                  (apt.myComment ? '<span style="font-size:12.5px; color:var(--text-secondary);">ข้อความของคุณ: "' + esc(apt.myComment) + '"</span>' : '')
+                : '<span class="badge badge-warning">⏳ รอผู้ปกครองกดยืนยันรับทราบ</span>';
+              footerRight = '<button type="button" class="btn ' + (apt.isAcknowledged ? 'btn-secondary' : 'btn-success') + ' btn-sm" onclick="openAptAckModal(\'' + esc(apt.appointmentId) + '\')">' +
+                (apt.isAcknowledged ? 'แก้ไขข้อความรับทราบ' : '✓ ยืนยันรับทราบ') + '</button>';
+            }
+
+            return '<div class="card" style="' + (!isTeacher && !apt.isAcknowledged ? 'border-left:4px solid var(--warning);' : '') + '">' +
+              '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                  targetBadge +
+                  (apt.appointDate ? '<span class="badge badge-warning">📅 ' + esc(formatThaiDate(apt.appointDate)) + (apt.appointTime ? ' • ' + esc(apt.appointTime) : '') + '</span>' : (apt.appointTime ? '<span class="badge badge-warning">⏰ ' + esc(apt.appointTime) + '</span>' : '')) +
+                '</div>' +
+                '<span style="font-size:12px; color:var(--text-muted);">สร้างเมื่อ ' + esc(formatThaiDateTime(apt.createdAt)) + '</span>' +
+              '</div>' +
+              '<h3 style="margin:0 0 6px; font-size:17px;">' + esc(apt.title) + '</h3>' +
+              (!isTeacher && (apt.matchedChildNames || []).length > 0
+                ? '<div style="font-size:12.5px; color:var(--primary); font-weight:600; margin-bottom:6px;">สำหรับบุตรหลาน: ' + esc(apt.matchedChildNames.join(', ')) + '</div>'
+                : '') +
+              (isTeacher ? targetNamesBlock : '') +
+              (apt.description ? '<p style="margin:0 0 12px; color:var(--text-secondary); font-size:14px; white-space:pre-line;">' + esc(apt.description) + '</p>' : '') +
+              '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid var(--border);">' +
+                '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' + footerLeft + '</div>' +
+                footerRight +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>';
     } else {
       bodyHtml = state.assignments.length === 0
         ? '<div class="empty-state"><h3>ยังไม่มีรายการการบ้าน / ภาระงาน</h3><p>' +
@@ -9823,7 +10245,8 @@
               '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid var(--border);">' +
                 '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + footerLeft + '</div>' +
                 (isTeacher
-                  ? '<div style="display:flex; gap:6px;">' +
+                  ? '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                      '<button type="button" class="btn btn-line btn-sm" onclick="openAssignmentLineModal(\'' + esc(asg.assignmentId) + '\')">ส่งเข้า LINE กลุ่ม</button>' +
                       '<button type="button" class="btn btn-primary btn-sm" onclick="openAssignmentChecklist(\'' + esc(asg.assignmentId) + '\')">เช็คการส่งงาน →</button>' +
                       '<button type="button" class="btn btn-secondary btn-sm" onclick="editAssignmentById(\'' + esc(asg.assignmentId) + '\')">แก้ไข</button>' +
                       '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteAssignment(\'' + esc(asg.assignmentId) + '\')">ลบ</button>' +
@@ -9836,18 +10259,250 @@
 
     el.innerHTML =
       '<div class="page-header">' +
-        '<div><h2>การบ้าน & ตารางเรียนประจำสัปดาห์</h2><p>' +
-          (isTeacher ? 'มอบหมายการบ้าน เช็คการส่งงานรายบุคคล และกำหนดตารางเรียน/ชุดแต่งกายประจำวันให้ผู้ปกครองดูได้ทันที' : 'เช็คการบ้านของบุตรหลาน และดูชุดแต่งกาย/วิชาเรียนในแต่ละวัน') +
+        '<div><h2>การบ้าน & นัดหมาย</h2><p>' +
+          (isTeacher ? 'มอบหมายการบ้าน เช็คการส่งงาน ส่งแจ้งเข้า LINE กลุ่ม และสร้างนัดหมายให้นักเรียน/ผู้ปกครองกดยืนยันรับทราบ' : 'ติดตามการบ้านของบุตรหลาน และตรวจสอบรายการนัดหมายจากครูประจำชั้นเพื่อกดยืนยันรับทราบ') +
         '</p></div>' +
         (isTeacher
           ? '<div class="page-actions">' +
-              (tab === 'schedule'
-                ? '<button type="button" class="btn btn-primary" onclick="openScheduleModal()">✎ แก้ไขตารางเรียน & ชุดแต่งกาย</button>'
+              (tab === 'appointments'
+                ? '<button type="button" class="btn btn-primary" onclick="openAppointmentModal()">+ สร้างนัดหมายใหม่</button>'
                 : '<button type="button" class="btn btn-primary" onclick="openAssignmentModal()">+ สั่งการบ้านใหม่</button>') +
             '</div>'
           : '') +
       '</div>' + tabsHtml + bodyHtml;
   }
+
+  window.openAssignmentLineModal = function (assignmentId) {
+    const asg = state.assignments.find(function (a) { return a.assignmentId === assignmentId; });
+    if (!asg) return;
+    document.getElementById('lineMode').value = 'assignment';
+    document.getElementById('lineAnnId').value = asg.assignmentId;
+    document.getElementById('lineAttDate').value = '';
+    document.getElementById('lineModalTitleText').textContent = 'ส่งแจ้งการบ้านเข้า LINE กลุ่ม';
+
+    const lines = [
+      '📚 แจ้งการบ้าน / ภาระงาน ห้อง ' + (asg.targetClassroom || state.config.classroomName || 'ป.1/1'),
+      '━━━━━━━━━━━━━━',
+      '📖 วิชา: ' + (asg.subject || 'ทั่วไป'),
+      '📝 หัวข้อ: ' + asg.title
+    ];
+    if (asg.dueDate) lines.push('📅 กำหนดส่ง: ' + formatThaiDate(asg.dueDate));
+    if (asg.description) {
+      lines.push('');
+      lines.push('รายละเอียด:');
+      lines.push(asg.description);
+    }
+    lines.push('');
+    lines.push('— ' + (state.config.schoolName || 'ระบบครูประจำชั้น'));
+    openLinePreviewDialog(lines.join('\n'));
+  };
+
+  /* ---- Appointments (นัดหมาย) Modals & Handlers ---- */
+
+  function renderAptStudentPickerList(selectedIds, query) {
+    const picker = document.getElementById('aptStudentPicker');
+    if (!picker) return;
+    const selSet = {};
+    (selectedIds || []).forEach(function (id) { selSet[id] = true; });
+    const q = String(query || '').trim().toLowerCase();
+    const list = (state.students || []).slice().sort(function (a, b) {
+      return (parseInt(a.number, 10) || 9999) - (parseInt(b.number, 10) || 9999);
+    });
+    if (!list.length) {
+      picker.innerHTML = '<div style="font-size:13px; color:var(--text-muted); padding:6px;">ยังไม่มีรายชื่อนักเรียนในระบบ</div>';
+      return;
+    }
+    picker.innerHTML = list.map(function (st) {
+      const label = (st.number ? 'เลขที่ ' + st.number + ' ' : '') + st.fullName;
+      const hidden = q && label.toLowerCase().indexOf(q) === -1 && String(st.studentCode || '').toLowerCase().indexOf(q) === -1;
+      return '<label class="apt-student-chip" style="' + (hidden ? 'display:none;' : '') + '">' +
+        '<input type="checkbox" class="apt-st-chk" value="' + esc(st.studentId) + '"' + (selSet[st.studentId] ? ' checked' : '') + ' onchange="updateAptSelectedCount()">' +
+        '<span>' + esc(label) + '</span>' +
+      '</label>';
+    }).join('');
+    updateAptSelectedCount();
+  }
+
+  window.updateAptSelectedCount = function () {
+    const chks = document.querySelectorAll('#aptStudentPicker input.apt-st-chk:checked');
+    const el = document.getElementById('aptSelectedCount');
+    if (el) el.textContent = String(chks.length);
+  };
+
+  window.filterAptStudentPicker = function (q) {
+    const query = String(q || '').trim().toLowerCase();
+    document.querySelectorAll('#aptStudentPicker .apt-student-chip').forEach(function (chip) {
+      const txt = chip.textContent.toLowerCase();
+      chip.style.display = (!query || txt.indexOf(query) !== -1) ? 'flex' : 'none';
+    });
+  };
+
+  window.toggleAllAptStudents = function (checked) {
+    document.querySelectorAll('#aptStudentPicker .apt-student-chip').forEach(function (chip) {
+      if (chip.style.display === 'none') return;
+      const inp = chip.querySelector('input.apt-st-chk');
+      if (inp) inp.checked = !!checked;
+    });
+    updateAptSelectedCount();
+  };
+
+  window.selectAppointmentTargetMode = function (mode) {
+    const isSpecific = mode === 'specific';
+    document.querySelectorAll('input[name="aptTargetMode"]').forEach(function (r) { r.checked = (r.value === (isSpecific ? 'specific' : 'all')); });
+    const allCard = document.getElementById('aptModeAllCard');
+    const specCard = document.getElementById('aptModeSpecificCard');
+    const wrap = document.getElementById('aptStudentPickerWrap');
+    if (allCard) allCard.classList.toggle('selected-teacher', !isSpecific);
+    if (specCard) specCard.classList.toggle('selected-teacher', isSpecific);
+    if (wrap) wrap.classList.toggle('hidden', !isSpecific);
+  };
+
+  window.openAppointmentModal = async function (apt) {
+    if ((!state.students || !state.students.length) && state.user && state.user.role === 'teacher') {
+      const stRes = await callApi('apiGetStudents', state.token);
+      if (stRes && stRes.ok) state.students = stRes.students || [];
+    }
+    document.getElementById('appointmentForm').reset();
+    document.getElementById('aptModalTitle').textContent = apt ? 'แก้ไขรายการนัดหมาย' : 'สร้างรายการนัดหมาย / เตรียมความพร้อม';
+    document.getElementById('aptId').value = apt ? apt.appointmentId : '';
+    document.getElementById('aptTitle').value = apt ? (apt.title || '') : '';
+    document.getElementById('aptDate').value = apt ? thaiBeDateToIso(apt.appointDate) : todayIsoDate();
+    document.getElementById('aptTime').value = apt ? (apt.appointTime || '') : '';
+    document.getElementById('aptDesc').value = apt ? (apt.description || '') : '';
+    document.getElementById('aptStudentSearch').value = '';
+    const mode = apt && apt.targetMode === 'specific' ? 'specific' : 'all';
+    selectAppointmentTargetMode(mode);
+    renderAptStudentPickerList(apt ? (apt.targetStudentIds || []) : [], '');
+    openDialog('appointmentModal');
+  };
+
+  window.editAppointmentById = function (id) {
+    const apt = (state.appointments || []).find(function (a) { return a.appointmentId === id; });
+    if (apt) window.openAppointmentModal(apt);
+  };
+
+  window.handleSaveAppointment = async function (e) {
+    e.preventDefault();
+    const modeEl = document.querySelector('input[name="aptTargetMode"]:checked');
+    const targetMode = (modeEl && modeEl.value === 'specific') ? 'specific' : 'all';
+    const selectedIds = [];
+    if (targetMode === 'specific') {
+      document.querySelectorAll('#aptStudentPicker input.apt-st-chk:checked').forEach(function (inp) {
+        selectedIds.push(inp.value);
+      });
+      if (!selectedIds.length) {
+        return showToast('กรุณาเลือกนักเรียนอย่างน้อย 1 คน หรือเลือก "แจ้งทุกคนในห้อง"', 'warning');
+      }
+    }
+    const payload = {
+      appointmentId: document.getElementById('aptId').value,
+      title: document.getElementById('aptTitle').value.trim(),
+      appointDate: document.getElementById('aptDate').value,
+      appointTime: document.getElementById('aptTime').value.trim(),
+      targetMode: targetMode,
+      targetStudentIds: selectedIds,
+      description: document.getElementById('aptDesc').value.trim()
+    };
+    setButtonLoading('aptSaveBtn', true, 'กำลังบันทึก...');
+    try {
+      const res = await callApi('apiSaveAppointment', state.token, payload);
+      if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      closeDialog('appointmentModal');
+      showToast(res.message || 'บันทึกรายการนัดหมายแล้ว', 'success');
+      state.homeworkSubTab = 'appointments';
+      loadView('homework');
+    } finally {
+      setButtonLoading('aptSaveBtn', false);
+    }
+  };
+
+  window.handleDeleteAppointment = async function (id) {
+    if (!confirm('ยืนยันลบรายการนัดหมายนี้ใช่หรือไม่?')) return;
+    const res = await callApi('apiDeleteAppointment', state.token, id);
+    if (res && res.ok) {
+      showToast('ลบรายการนัดหมายแล้ว', 'success');
+      state.homeworkSubTab = 'appointments';
+      loadView('homework');
+    } else {
+      showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    }
+  };
+
+  window.openAptAckModal = function (id) {
+    const apt = (state.appointments || []).find(function (a) { return a.appointmentId === id; });
+    if (!apt) return;
+    document.getElementById('aptAckId').value = apt.appointmentId;
+    document.getElementById('aptAckTitleText').textContent = apt.title + (apt.appointDate ? ' (' + formatThaiDate(apt.appointDate) + ')' : '');
+    document.getElementById('aptAckComment').value = apt.myComment || '';
+    openDialog('aptAckModal');
+  };
+
+  window.handleConfirmAptAck = async function (e) {
+    e.preventDefault();
+    const payload = {
+      appointmentId: document.getElementById('aptAckId').value,
+      comment: document.getElementById('aptAckComment').value.trim()
+    };
+    setButtonLoading('aptAckSubmitBtn', true, 'กำลังบันทึก...');
+    try {
+      const res = await callApi('apiAcknowledgeAppointment', state.token, payload);
+      if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      closeDialog('aptAckModal');
+      showToast(res.message || 'ยืนยันรับทราบเรียบร้อยแล้ว', 'success');
+      state.homeworkSubTab = 'appointments';
+      loadView('homework');
+    } finally {
+      setButtonLoading('aptAckSubmitBtn', false);
+    }
+  };
+
+  window.openAptAcksModal = function (id) {
+    const apt = (state.appointments || []).find(function (a) { return a.appointmentId === id; });
+    if (!apt) return;
+    document.getElementById('aptAcksListTitle').textContent = 'ผู้ปกครองที่ยืนยันรับทราบ: ' + apt.title;
+    const acks = apt.acks || [];
+    document.getElementById('aptAcksListBody').innerHTML = acks.length === 0
+      ? '<div class="empty-state" style="padding:24px;"><h3>ยังไม่มีผู้ปกครองกดยืนยันรับทราบ</h3><p>เมื่อผู้ปกครองกดยืนยันรับทราบนัดหมาย รายชื่อและเวลาจะแสดงที่นี่ทันที</p></div>'
+      : '<div class="table-wrap"><table class="data-table"><thead><tr><th>ผู้ปกครอง</th><th>นักเรียน</th><th>เวลาที่ยืนยัน</th><th>ข้อความตอบกลับ</th></tr></thead><tbody>' +
+          acks.map(function (a) {
+            return '<tr><td><strong>' + esc(a.userName) + '</strong></td><td>' + esc(a.studentName || '-') + '</td><td>' + esc(formatThaiDateTime(a.acknowledgedAt)) + '</td><td>' + esc(a.comment || '-') + '</td></tr>';
+          }).join('') +
+        '</tbody></table></div>';
+    openDialog('aptAcksListModal');
+  };
+
+  window.openAppointmentLineModal = function (id) {
+    const apt = (state.appointments || []).find(function (a) { return a.appointmentId === id; });
+    if (!apt) return;
+    document.getElementById('lineMode').value = 'appointment';
+    document.getElementById('lineAnnId').value = apt.appointmentId;
+    document.getElementById('lineAttDate').value = '';
+    document.getElementById('lineModalTitleText').textContent = 'ส่งแจ้งนัดหมายเข้า LINE กลุ่ม';
+
+    const lines = [
+      '📌 นัดหมาย / แจ้งเตรียมความพร้อม ห้อง ' + (apt.targetClassroom || state.config.classroomName || 'ป.1/1'),
+      '━━━━━━━━━━━━━━',
+      '📣 เรื่อง: ' + apt.title
+    ];
+    if (apt.appointDate) {
+      lines.push('📅 วันที่: ' + formatThaiDate(apt.appointDate) + (apt.appointTime ? ' เวลา ' + apt.appointTime : ''));
+    } else if (apt.appointTime) {
+      lines.push('⏰ เวลา: ' + apt.appointTime);
+    }
+    if (apt.targetMode === 'specific') {
+      lines.push('👤 นัดหมายนักเรียน (' + (apt.targetStudentNames || []).length + ' คน): ' + (apt.targetStudentNames || []).join(', '));
+    } else {
+      lines.push('👥 นัดหมาย: นักเรียนทุกคนในห้อง');
+    }
+    if (apt.description) {
+      lines.push('');
+      lines.push('รายละเอียด:');
+      lines.push(apt.description);
+    }
+    lines.push('');
+    lines.push('✅ กรุณาเข้าเว็บครูประจำชั้นเพื่อกดยืนยันรับทราบด้วยนะครับ/ค่ะ');
+    openLinePreviewDialog(lines.join('\n'));
+  };
 
   window.openAssignmentModal = function (asg) {
     document.getElementById('assignmentForm').reset();
@@ -9962,19 +10617,51 @@
   };
 
   window.openScheduleModal = function () {
-    const sched = (state.classSchedule && state.classSchedule.schedule) || getMockDefaultSchedule();
+    const def = getMockDefaultSchedule();
+    const rawSched = (state.classSchedule && state.classSchedule.schedule) || (state.dashboard && state.dashboard.classSchedule) || def;
     const keys = [
       ['mon', 'วันจันทร์'], ['tue', 'วันอังคาร'], ['wed', 'วันพุธ'], ['thu', 'วันพฤหัสบดี'], ['fri', 'วันศุกร์']
     ];
+    const periodLabels = [
+      'คาบที่ 1 (8.30-9.30)',
+      'คาบที่ 2 (9.30-10.30)',
+      'คาบที่ 3 (10.30-11.30)',
+      'คาบที่ 4 (12.30-13.30)',
+      'คาบที่ 5 (13.30-14.30)',
+      'คาบที่ 6 (14.30-15.30)',
+      'คาบที่ 7 (15.30-16.30)'
+    ];
     document.getElementById('scheduleFormBody').innerHTML = keys.map(function (pair) {
-      const k = pair[0], label = pair[1], d = sched[k] || {};
+      const k = pair[0], label = pair[1];
+      const src = (rawSched && rawSched[k] && Array.isArray(rawSched[k].periods) && rawSched[k].periods.length === 7) ? rawSched[k] : def[k];
+      const periods = src.periods || ['', '', '', '', '', '', ''];
+      const periodSelects = periods.map(function (val, idx) {
+        const currentVal = String(val || '').trim();
+        let opts = '<option value="">— ว่าง —</option>';
+        let matched = !currentVal;
+        SUBJECTS_17.forEach(function (subj) {
+          const isSel = subj === currentVal;
+          if (isSel) matched = true;
+          opts += '<option value="' + esc(subj) + '"' + (isSel ? ' selected' : '') + '>' + esc(subj) + '</option>';
+        });
+        if (!matched && currentVal) {
+          opts += '<option value="' + esc(currentVal) + '" selected>' + esc(currentVal) + '</option>';
+        }
+        return '<div class="form-group" style="margin-bottom:0;">' +
+          '<label style="font-size:12px;">' + periodLabels[idx] + '</label>' +
+          '<select id="sched_' + k + '_p' + idx + '" class="form-control" style="font-size:13px; padding:6px 8px;">' + opts + '</select>' +
+        '</div>';
+      }).join('');
+
       return '<div style="padding:12px; border:1px solid var(--border); border-radius:12px; margin-bottom:12px; background:var(--surface-muted);">' +
-        '<div style="font-weight:700; color:var(--primary); margin-bottom:8px;">' + esc(label) + '</div>' +
-        '<div class="form-grid-3">' +
-          '<div class="form-group" style="margin-bottom:0;"><label>ชุดแต่งกาย</label><input id="sched_uniform_' + k + '" type="text" class="form-control" value="' + esc(d.uniform || '') + '" placeholder="เช่น ชุดพละ"></div>' +
-          '<div class="form-group" style="margin-bottom:0;"><label>วิชาเรียน</label><input id="sched_subjects_' + k + '" type="text" class="form-control" value="' + esc(d.subjects || '') + '" placeholder="ภาษาไทย, คณิตฯ..."></div>' +
-          '<div class="form-group" style="margin-bottom:0;"><label>หมายเหตุ/สิ่งที่ต้องเตรียม</label><input id="sched_note_' + k + '" type="text" class="form-control" value="' + esc(d.note || '') + '" placeholder="เช่น เตรียมรองเท้าผ้าใบ"></div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
+          '<strong style="font-size:15px; color:var(--primary);">' + esc(label) + '</strong>' +
+          '<div style="display:flex; align-items:center; gap:6px;">' +
+            '<label for="sched_uniform_' + k + '" style="font-size:12.5px; font-weight:600; margin:0;">👕 ชุดแต่งกาย:</label>' +
+            '<input id="sched_uniform_' + k + '" type="text" class="form-control" style="width:170px; padding:5px 9px; font-size:13px;" value="' + esc(src.uniform || def[k].uniform) + '" placeholder="เช่น ชุดนักเรียน">' +
+          '</div>' +
         '</div>' +
+        '<div class="form-grid-3" style="gap:8px;">' + periodSelects + '</div>' +
       '</div>';
     }).join('');
     openDialog('scheduleModal');
@@ -9983,14 +10670,18 @@
   window.handleSaveClassSchedule = async function (e) {
     e.preventDefault();
     const keys = ['mon', 'tue', 'wed', 'thu', 'fri'];
-    const labels = { mon: 'วันจันทร์', tue: 'วันอังคาร', wed: 'วันพุธ', thu: 'วันพฤหัสบดี', fri: 'วันศุกร์' };
+    const labels = { mon: 'จันทร์', tue: 'อังคาร', wed: 'พุธ', thu: 'พฤหัสบดี', fri: 'ศุกร์' };
     const payload = {};
     keys.forEach(function (k) {
+      const periods = [];
+      for (var i = 0; i < 7; i++) {
+        periods.push(((document.getElementById('sched_' + k + '_p' + i) || {}).value || '').trim());
+      }
       payload[k] = {
         label: labels[k],
-        uniform: (document.getElementById('sched_uniform_' + k) || {}).value || '',
-        subjects: (document.getElementById('sched_subjects_' + k) || {}).value || '',
-        note: (document.getElementById('sched_note_' + k) || {}).value || ''
+        uniform: ((document.getElementById('sched_uniform_' + k) || {}).value || '').trim(),
+        periods: periods,
+        note: ''
       };
     });
     setButtonLoading('schedSaveBtn', true, 'กำลังบันทึก...');
@@ -9998,9 +10689,17 @@
       const res = await callApi('apiSaveClassSchedule', state.token, payload);
       if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
       state.classSchedule = res;
+      if (state.dashboard) {
+        state.dashboard.classSchedule = res.schedule;
+        state.dashboard.todaySchedule = res.today;
+      }
       closeDialog('scheduleModal');
       showToast(res.message || 'บันทึกตารางเรียนแล้ว', 'success');
-      renderHomeworkAndScheduleView();
+      if (state.currentView === 'dashboard') {
+        renderDashboardView();
+      } else {
+        loadView(state.currentView);
+      }
     } finally {
       setButtonLoading('schedSaveBtn', false);
     }
@@ -10227,19 +10926,27 @@
         '<td>' + esc(st.fullName) + '</td>' +
         '<td>' + esc(st.guardianName || '') + '</td>' +
         '<td class="tc">' + esc(formatThaiPhone(st.emergencyContact || st.guardianPhone) || '') + '</td>' +
-        '<td style="width:150px;"></td>' +
+        '<td></td>' +
       '</tr>';
     }).join('');
     triggerPrintA4(
+      '<style>@page { size: A4 portrait; margin: 7mm 8mm; }</style>' +
       '<div class="print-header">' +
         '<h2>ใบลงชื่อผู้ปกครองประชุมชั้นเรียน / รับทราบข้อมูล</h2>' +
         '<p>' + esc(state.config.schoolName || '') + ' • ห้องเรียน ' + esc(state.config.classroomName || '') + ' • ปีการศึกษา ' + esc(state.config.academicYear || '') + '</p>' +
       '</div>' +
-      '<table class="print-table">' +
-        '<thead><tr><th class="tc" style="width:42px;">เลขที่</th><th class="tc" style="width:65px;">รหัส</th><th>ชื่อ-นามสกุลนักเรียน</th><th>ชื่อผู้ปกครอง</th><th class="tc" style="width:105px;">เบอร์โทรติดต่อ</th><th class="tc" style="width:150px;">ลายมือชื่อผู้ปกครอง</th></tr></thead>' +
+      '<table class="print-signin-table">' +
+        '<colgroup>' +
+          '<col style="width:6%;">' +
+          '<col style="width:10%;">' +
+          '<col style="width:28%;">' +
+          '<col style="width:25%;">' +
+          '<col style="width:16%;">' +
+          '<col style="width:15%;">' +
+        '</colgroup>' +
+        '<thead><tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ-นามสกุลนักเรียน</th><th>ชื่อผู้ปกครอง</th><th>เบอร์โทรติดต่อ</th><th>ลงชื่อผู้ปกครอง</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
-      '</table>' +
-      printSignatureFooterHtml()
+      '</table>'
     );
   };
 
