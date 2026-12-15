@@ -4692,7 +4692,12 @@
         if (fnName === 'apiGetAdminPanel') {
           const auth = getAuth(args[0], 'teacher');
           if (auth.err) return resolve({ ok: false, error: auth.err });
-          return resolve({ ok: true, settings: Object.assign({}, db.settings), users: db.users.map(mockSafeUser) });
+          return resolve({
+            ok: true,
+            settings: Object.assign({}, db.settings),
+            users: db.users.map(mockSafeUser),
+            lineLinks: db.lineLinks || []
+          });
         }
 
         if (fnName === 'apiSaveSettings') {
@@ -5072,6 +5077,25 @@
             return resolve({ ok: false, error: 'กรุณากรอก LINE Channel Access Token และ LINE Group ID แล้วกดบันทึกก่อนทดสอบครับ' });
           }
           return resolve({ ok: true, message: '[โหมดพรีวิว] จำลองการส่งข้อความทดสอบเข้ากลุ่ม LINE สำเร็จ!' });
+        }
+
+        if (fnName === 'apiSetupLineRichMenu') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.settings.lineChannelAccessToken) {
+            return resolve({ ok: false, error: 'กรุณากรอก LINE Channel Access Token และกดบันทึกก่อนครับ' });
+          }
+          db.settings.lineRichMenuId = 'richmenu-demo-' + Date.now();
+          saveMockDb(db);
+          return resolve({ ok: true, richMenuId: db.settings.lineRichMenuId, message: '[โหมดพรีวิว] จำลองการสร้างและเปิดใช้ Rich Menu 6 ปุ่มสำเร็จ!' });
+        }
+
+        if (fnName === 'apiDeleteLineLink') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          db.lineLinks = (db.lineLinks || []).filter(function (l) { return l.linkId !== args[1]; });
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'ยกเลิกการผูกบัญชี LINE เรียบร้อยแล้ว' });
         }
 
         if (fnName === 'apiGetClassSchedule') {
@@ -7877,35 +7901,93 @@
             '</div>' +
           '</div>' +
 
-          '<div class="form-section-title" style="margin-top:18px; color:#047835; border-bottom-color:#bbf7d0;">ช่องทางเชื่อมต่อ LINE กลุ่ม (สำหรับส่งประชาสัมพันธ์และสรุปเช็คชื่อรายวัน)</div>' +
+          '<div class="form-section-title" style="margin-top:18px; color:#047835; border-bottom-color:#bbf7d0;">💚 ช่องทางเชื่อมต่อ LINE OA แบบไฮบริด (แชทส่วนตัว 1-ต่อ-1 + ลำโพงประกาศเข้ากลุ่มทางเดียว)</div>' +
           '<div class="alert-box alert-info" style="background:#f0fdf4; color:#14532d; border-color:#bbf7d0; margin-bottom:14px;">' +
-            'ช่องนี้เตรียมไว้สำหรับเชื่อมต่อ LINE Messaging API เมื่อกรอก Channel Access Token และ Group ID แล้ว ปุ่ม "ส่งเข้า LINE กลุ่ม" ในหน้าประชาสัมพันธ์และหน้าเช็คชื่อรายวันจะยิงข้อความเข้ากลุ่มได้อัตโนมัติทันที' +
+            '<div><strong>หลักการทำงานแบบไฮบริด:</strong><br>' +
+            '• <strong>แชทส่วนตัว (1-ต่อ-1 กับ OA):</strong> ผู้ปกครองแอดเพื่อนแล้วพิมพ์รหัสนักเรียนหรือเบอร์โทรเพื่อผูกบัญชี ใช้ Rich Menu 6 ปุ่ม เช็คมาเรียน แจ้งลาอัตโนมัติลงเว็บ ดูการบ้าน/ตารางเรียน และกดรับทราบนัดหมาย (<strong>ฟรี 100% ไม่เสียโควต้า!</strong>)<br>' +
+            '• <strong>กลุ่มผู้ปกครอง (โหมดเงียบทางเดียว):</strong> ดึง OA ตัวเดียวกันเข้ากลุ่ม บอทจะ <strong>ไม่ตอบโต้แชทในกลุ่มให้รำคาญ</strong> แต่รับประกาศจากครูกดส่งจากเว็บได้ทันที (เสียแค่ 1 โควต้า/ครั้ง) พร้อมตรวจจับ Group ID อัตโนมัติ!</div>' +
           '</div>' +
-          '<div class="form-grid">' +
-            '<div class="form-group">' +
-              '<label for="setLineGroupName">ชื่อกลุ่ม LINE ห้องเรียน (แสดงอ้างอิง)</label>' +
-              '<input id="setLineGroupName" type="text" class="form-control" value="' + esc(s.lineGroupName || '') + '" placeholder="เช่น ผู้ปกครอง ม.1/1 ปี 2569">' +
+
+          (function () {
+            const webhookUrl = getExternalApiUrl() || '';
+            const detectedGid = s.detectedLineGroupId || '';
+            const detectedGname = s.detectedLineGroupName || '';
+            const defaultWebUrl = s.webAppPublicUrl || (!isGasEnv() && /^https?:\/\//i.test(window.location.href) ? (window.location.origin + window.location.pathname) : '');
+            return '<div style="padding:12px 14px; border:1px solid #bbf7d0; border-radius:12px; background:#f8fafc; margin-bottom:14px;">' +
+              '<div style="font-size:13px; font-weight:700; color:#047835; margin-bottom:6px;">🔗 Webhook URL (นำไปวางใน LINE Developers → Messaging API → Webhook URL)</div>' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
+                '<input id="lineWebhookUrlReadonly" type="text" class="form-control" readonly style="flex:1; min-width:220px; font-size:12.5px; background:#fff;" value="' + esc(webhookUrl || 'ใช้ URL เว็บแอป Apps Script (/exec) ของคุณครู') + '">' +
+                '<button type="button" class="btn btn-line-soft btn-sm" onclick="copyLineWebhookUrl()">คัดลอก Webhook URL</button>' +
+              '</div>' +
+              (detectedGid
+                ? '<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:#dcfce7; color:#14532d; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+                    '<span>✓ บอทตรวจพบกลุ่ม LINE อัตโนมัติ: <strong>' + esc(detectedGname || 'กลุ่มห้องเรียน') + '</strong> (' + esc(detectedGid) + ')</span>' +
+                    '<button type="button" class="btn btn-line btn-sm" onclick="useDetectedLineGroupId(\'' + esc(detectedGid) + '\', \'' + esc(detectedGname) + '\')">นำ Group ID นี้ไปใช้</button>' +
+                  '</div>'
+                : '<div class="form-hint" style="margin-top:6px;">💡 เคล็ดลับหา Group ID ง่ายๆ: เมื่อเปิด Webhook แล้ว แค่ดึง LINE OA เข้ากลุ่มผู้ปกครอง (หรือพิมพ์อะไรก็ได้ 1 ข้อความในกลุ่ม) ระบบจะตรวจจับ Group ID มาแสดงตรงนี้ให้อัตโนมัติ!</div>') +
             '</div>' +
-            '<div class="form-group">' +
-              '<label for="setLineGroupId">LINE Group ID</label>' +
-              '<input id="setLineGroupId" type="text" class="form-control" value="' + esc(s.lineGroupId || '') + '" placeholder="เช่น Cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">' +
-            '</div>' +
-            '<div class="form-group span-2">' +
-              '<label for="setLineToken">LINE Channel Access Token</label>' +
-              '<input id="setLineToken" type="password" class="form-control" value="' + esc(s.lineChannelAccessToken || '') + '" placeholder="วาง Token จาก LINE Developers (เก็บไว้ในชีต Settings)">' +
-            '</div>' +
-          '</div>' +
+            '<div class="form-grid">' +
+              '<div class="form-group span-2">' +
+                '<label for="setLineToken">LINE Channel Access Token (Long-lived) *</label>' +
+                '<input id="setLineToken" type="password" class="form-control" value="' + esc(s.lineChannelAccessToken || '') + '" placeholder="วาง Channel Access Token จาก LINE Developers">' +
+              '</div>' +
+              '<div class="form-group">' +
+                '<label for="setLineGroupName">ชื่อกลุ่ม LINE ห้องเรียน (แสดงอ้างอิง)</label>' +
+                '<input id="setLineGroupName" type="text" class="form-control" value="' + esc(s.lineGroupName || '') + '" placeholder="เช่น ผู้ปกครอง ป.1/1 ปี 2569">' +
+              '</div>' +
+              '<div class="form-group">' +
+                '<label for="setLineGroupId">LINE Group ID (สำหรับส่งประกาศเข้ากลุ่ม)</label>' +
+                '<input id="setLineGroupId" type="text" class="form-control" value="' + esc(s.lineGroupId || '') + '" placeholder="เช่น Cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">' +
+              '</div>' +
+              '<div class="form-group">' +
+                '<label for="setLineOaAddUrl">ลิงก์เพิ่มเพื่อน LINE OA (แนบท้ายประกาศในกลุ่ม)</label>' +
+                '<input id="setLineOaAddUrl" type="url" class="form-control" value="' + esc(s.lineOaAddUrl || '') + '" placeholder="เช่น https://lin.ee/xxxxxxx หรือ https://line.me/R/ti/p/@xxx">' +
+              '</div>' +
+              '<div class="form-group">' +
+                '<label for="setWebAppPublicUrl">ลิงก์หน้าเว็บครูประจำชั้น (สำหรับปุ่มเปิดเว็บใน Rich Menu)</label>' +
+                '<input id="setWebAppPublicUrl" type="url" class="form-control" value="' + esc(defaultWebUrl) + '" placeholder="เช่น https://username.github.io/repo/">' +
+              '</div>' +
+            '</div>';
+          })() +
           '<label class="checkbox-row" style="margin-bottom:16px;">' +
             '<input type="checkbox" id="setLineEnabled"' + (s.lineEnabled ? ' checked' : '') + '>' +
-            '<span>เปิดใช้งานการส่งประกาศเข้า LINE กลุ่มผ่าน API</span>' +
+            '<span>เปิดใช้งานการส่งประกาศ / การบ้าน / นัดหมาย / เช็คชื่อ เข้า LINE กลุ่มผ่าน API</span>' +
           '</label>' +
 
-          '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+          '<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">' +
             '<button type="submit" id="saveSettingsBtn" class="btn btn-primary">บันทึกการตั้งค่าทั้งหมด</button>' +
-            '<button type="button" id="testLineBtn" class="btn btn-line" onclick="handleTestLineConnection()">ทดสอบส่งข้อความเข้า LINE กลุ่ม</button>' +
+            '<button type="button" id="testLineBtn" class="btn btn-line" onclick="handleTestLineConnection()">📨 ทดสอบส่งเข้ากลุ่ม LINE</button>' +
+            '<button type="button" id="setupRichMenuBtn" class="btn btn-line-soft" onclick="handleSetupLineRichMenu()">🎨 สร้าง & เปิดใช้ Rich Menu (6 ปุ่ม) อัตโนมัติ</button>' +
           '</div>' +
+          (s.lineRichMenuId
+            ? '<div style="margin-top:10px; font-size:12.5px; color:#047835;">✓ ติดตั้ง Rich Menu 6 ปุ่มแล้ว (ID: <code>' + esc(s.lineRichMenuId) + '</code>)</div>'
+            : '') +
         '</form>' +
       '</div>' +
+
+      (function () {
+        const links = (state.adminData && state.adminData.lineLinks) || [];
+        const linkRows = links.length === 0
+          ? '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:22px;">ยังไม่มีผู้ปกครองผูกบัญชี LINE OA (เมื่อผู้ปกครองแอดเพื่อนและพิมพ์รหัสนักเรียนหรือเบอร์โทร รายชื่อจะขึ้นที่นี่อัตโนมัติ)</td></tr>'
+          : links.map(function (l) {
+              return '<tr>' +
+                '<td><strong>' + esc(l.lineDisplayName || 'ผู้ปกครอง') + '</strong>' + (l.phone ? '<div style="font-size:12px; color:var(--text-muted);">' + esc(formatThaiPhone(l.phone)) + '</div>' : '') + '</td>' +
+                '<td>' + esc((l.studentNames || []).join(', ') || '-') + '</td>' +
+                '<td style="font-size:12.5px; color:var(--text-muted);">' + esc(formatThaiDateTime(l.updatedAt || l.linkedAt)) + '</td>' +
+                '<td><button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteLineLink(\'' + esc(l.linkId) + '\')">ยกเลิกผูก</button></td>' +
+              '</tr>';
+            }).join('');
+        return '<div class="card" style="margin-bottom:20px;">' +
+          '<div class="card-header">' +
+            '<h3 class="card-title">💚 ผู้ปกครองที่ผูกบัญชี LINE OA ส่วนตัวแล้ว (' + links.length + ' คน)</h3>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="navigateTo(\'admin\')">↻ รีเฟรชรายชื่อ</button>' +
+          '</div>' +
+          '<div class="table-wrap"><table class="data-table">' +
+            '<thead><tr><th>ชื่อ LINE ผู้ปกครอง</th><th>นักเรียนที่เชื่อมต่อ</th><th>เวลาเชื่อมต่อ</th><th>จัดการ</th></tr></thead>' +
+            '<tbody>' + linkRows + '</tbody>' +
+          '</table></div>' +
+        '</div>';
+      })() +
 
       '<div class="card">' +
         '<div class="card-header"><h3 class="card-title">รายชื่อสมาชิกในระบบ (' + users.length + ' บัญชี)</h3></div>' +
@@ -7952,6 +8034,8 @@
       lineGroupName: document.getElementById('setLineGroupName').value.trim(),
       lineGroupId: document.getElementById('setLineGroupId').value.trim(),
       lineChannelAccessToken: document.getElementById('setLineToken').value.trim(),
+      lineOaAddUrl: (document.getElementById('setLineOaAddUrl') || {}).value ? document.getElementById('setLineOaAddUrl').value.trim() : '',
+      webAppPublicUrl: (document.getElementById('setWebAppPublicUrl') || {}).value ? document.getElementById('setWebAppPublicUrl').value.trim() : '',
       lineEnabled: document.getElementById('setLineEnabled').checked
     };
     setButtonLoading('saveSettingsBtn', true, 'กำลังบันทึก...');
@@ -7963,6 +8047,65 @@
       showToast(res.message || 'บันทึกการตั้งค่าแล้ว', 'success');
     } finally {
       setButtonLoading('saveSettingsBtn', false);
+    }
+  };
+
+  window.copyLineWebhookUrl = function () {
+    const inp = document.getElementById('lineWebhookUrlReadonly');
+    const txt = inp ? inp.value.trim() : '';
+    if (!txt || txt.indexOf('http') !== 0) {
+      return showToast('กรุณาใช้ URL เว็บแอป Apps Script (/exec) ของคุณครูจากหน้า Deploy', 'info');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt)
+        .then(function () { showToast('คัดลอก Webhook URL แล้ว! นำไปวางใน LINE Developers ได้เลย', 'success'); })
+        .catch(function () { fallbackCopyText(txt); });
+    } else {
+      fallbackCopyText(txt);
+    }
+  };
+
+  window.useDetectedLineGroupId = function (gid, gname) {
+    const gidEl = document.getElementById('setLineGroupId');
+    const gnameEl = document.getElementById('setLineGroupName');
+    const enEl = document.getElementById('setLineEnabled');
+    if (gidEl) gidEl.value = gid;
+    if (gnameEl && gname && !gnameEl.value.trim()) gnameEl.value = gname;
+    if (enEl) enEl.checked = true;
+    showToast('กรอก Group ID ให้เรียบร้อยแล้ว กด "บันทึกการตั้งค่าทั้งหมด" เพื่อยืนยันครับ', 'success');
+  };
+
+  window.handleSetupLineRichMenu = async function () {
+    const webUrl = ((document.getElementById('setWebAppPublicUrl') || {}).value || '').trim();
+    if (!webUrl || !/^https?:\/\//i.test(webUrl)) {
+      return showToast('กรุณากรอก "ลิงก์หน้าเว็บครูประจำชั้น (GitHub Pages)" ให้เรียบร้อยก่อนสร้าง Rich Menu ครับ', 'warning');
+    }
+    const baseDir = webUrl.replace(/\/index\.html(\?.*)?$/i, '').replace(/\/+$/, '');
+    const richMenuImageUrl = baseDir + '/rich-menu.png';
+    setButtonLoading('setupRichMenuBtn', true, 'กำลังสร้าง Rich Menu...');
+    try {
+      const res = await callApi('apiSetupLineRichMenu', state.token, {
+        webAppPublicUrl: webUrl,
+        richMenuImageUrl: richMenuImageUrl
+      });
+      if (!res || !res.ok) {
+        return showToast((res && res.error) || 'สร้าง Rich Menu ไม่สำเร็จ', 'error');
+      }
+      showToast(res.message || 'สร้างและเปิดใช้ Rich Menu 6 ปุ่มแล้ว!', 'success');
+      loadView('admin');
+    } finally {
+      setButtonLoading('setupRichMenuBtn', false);
+    }
+  };
+
+  window.handleDeleteLineLink = async function (linkId) {
+    if (!confirm('ยืนยันยกเลิกการผูกบัญชี LINE ของผู้ปกครองท่านนี้ใช่หรือไม่?')) return;
+    const res = await callApi('apiDeleteLineLink', state.token, linkId);
+    if (res && res.ok) {
+      showToast(res.message || 'ยกเลิกการผูกบัญชีแล้ว', 'success');
+      loadView('admin');
+    } else {
+      showToast((res && res.error) || 'ดำเนินการไม่สำเร็จ', 'error');
     }
   };
 
