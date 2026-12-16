@@ -2206,6 +2206,152 @@
       font-size: 10.5pt;
     }
   }
+
+  /* ===== Scheduled Announcement, Vertical Summary & Portfolio Gallery ===== */
+  .schedule-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 4px;
+  }
+  .ann-card-img-wrap {
+    margin: 10px 0 12px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    max-height: 360px;
+    display: flex;
+    justify-content: center;
+  }
+  .ann-card-img-wrap img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    display: block;
+  }
+  .summary-stack-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .summary-stack-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    border-left: 4px solid var(--primary);
+  }
+  .summary-stack-item.is-apt {
+    border-left-color: #7c3aed;
+  }
+  .portfolio-podium {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .podium-card {
+    background: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%);
+    border: 2px solid #fbbf24;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.14);
+    display: flex;
+    flex-direction: column;
+  }
+  .podium-card.rank-2 {
+    background: linear-gradient(145deg, #f8fafc 0%, #ffffff 100%);
+    border-color: #94a3b8;
+    box-shadow: 0 6px 18px rgba(100, 116, 139, 0.12);
+  }
+  .podium-card.rank-3 {
+    background: linear-gradient(145deg, #fff7ed 0%, #ffffff 100%);
+    border-color: #fb923c;
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.12);
+  }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .portfolio-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .portfolio-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .portfolio-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #f1f5f9;
+    overflow: hidden;
+  }
+  .portfolio-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rank-pill {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+  .rank-pill.rank-1 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .rank-pill.rank-2 { background: linear-gradient(135deg, #64748b, #475569); }
+  .rank-pill.rank-3 { background: linear-gradient(135deg, #ea580c, #c2410c); }
+  .like-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #be123c;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .like-btn.liked {
+    background: #e11d48;
+    border-color: #e11d48;
+    color: #ffffff;
+  }
+  .missing-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .missing-chip {
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
 </style>
 
 </head>
@@ -2508,11 +2654,46 @@
         </div>
 
         <div class="form-group">
-          <label for="annAttachment">ลิงก์เอกสาร / รูปภาพ / Google Drive (ถ้ามี)</label>
+          <label for="annAttachment">ลิงก์เอกสาร / Google Drive (ถ้ามี)</label>
           <input id="annAttachment" type="url" class="form-control" placeholder="https://drive.google.com/...">
         </div>
 
-        <label class="checkbox-row">
+        <div class="form-group">
+          <label for="annImageUrl">🖼️ แนบรูปภาพประกาศ / ภาพเอกสาร (แสดงบนเว็บและส่งเป็นการ์ดภาพใน LINE)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="annImageUrl" type="text" class="form-control" style="flex:1; min-width:200px;" placeholder="วางลิงก์รูปภาพ https://... หรือกดเลือกรูปจากเครื่อง" oninput="previewAnnImage()">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">
+              📷 เลือกรูปจากเครื่อง
+              <input type="file" id="annImageFile" accept="image/*" style="display:none;" onchange="handleAnnImageUpload(event)">
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="clearAnnImage()">ล้างรูป</button>
+          </div>
+          <div id="annImagePreviewBox" style="display:none; margin-top:8px;">
+            <img id="annImagePreviewImg" src="" alt="ตัวอย่างรูปประกาศ" style="max-height:180px; max-width:100%; border-radius:10px; border:1px solid var(--border); object-fit:contain;">
+          </div>
+        </div>
+
+        <div class="schedule-box">
+          <div class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="annPublishMode">⏰ รูปแบบการเผยแพร่</label>
+              <select id="annPublishMode" class="form-control" onchange="toggleAnnScheduleMode()">
+                <option value="published">📢 ประกาศทันที</option>
+                <option value="scheduled">⏰ ตั้งเวลาประกาศล่วงหน้า</option>
+              </select>
+            </div>
+            <div class="form-group" id="annScheduleTimeGroup" style="margin-bottom:0; display:none;">
+              <label for="annScheduledAt">วันและเวลาที่จะประกาศ *</label>
+              <input id="annScheduledAt" type="datetime-local" class="form-control">
+            </div>
+          </div>
+          <label class="checkbox-row" id="annAutoLineRow" style="display:none; margin-top:10px; margin-bottom:0;">
+            <input type="checkbox" id="annSendToLineOnPublish" checked>
+            <span>ส่งการ์ดประกาศเข้า LINE กลุ่มอัตโนมัติเมื่อถึงเวลา</span>
+          </label>
+        </div>
+
+        <label class="checkbox-row" style="margin-top:10px;">
           <input type="checkbox" id="annPinned">
           <span>ปักหมุดประกาศนี้ไว้ด้านบนสุด</span>
         </label>
@@ -3427,10 +3608,14 @@
           <label for="asgTitle">หัวข้อการบ้าน / ชิ้นงาน *</label>
           <input id="asgTitle" type="text" class="form-control" placeholder="เช่น แบบฝึกหัดหน้า 24-25" required>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group">
           <label for="asgDesc">คำชี้แจงเพิ่มเติม (ผู้ปกครองอ่านได้)</label>
           <textarea id="asgDesc" class="form-control" rows="3" placeholder="ระบุรายละเอียด สิ่งที่ต้องเตรียม หรือคำแนะนำให้ผู้ปกครองช่วยดูแลที่บ้าน..."></textarea>
         </div>
+        <label class="checkbox-row" style="margin-bottom:0;">
+          <input type="checkbox" id="asgShowToParent" checked>
+          <span>👁️ แสดงรายการการบ้านนี้ให้ผู้ปกครองเห็น (สามารถสลับซ่อน/แสดงภายหลังได้)</span>
+        </label>
       </div>
       <div class="dialog-footer">
         <button type="button" class="btn btn-secondary" onclick="closeDialog('assignmentModal')">ยกเลิก</button>
@@ -3550,6 +3735,107 @@
     <div class="dialog-footer">
       <button type="button" class="btn btn-primary" onclick="closeDialog('aptAcksListModal')">ปิดหน้าต่าง</button>
     </div>
+  </dialog>
+
+  <!-- Multi-Task LINE Carousel Modal (Teacher) -->
+  <dialog id="multiLineModal" class="app-dialog">
+    <div class="dialog-header">
+      <h3>📲 ส่งแจ้งเตือนหลายรายการเข้า LINE กลุ่ม (การ์ดเมสเซจ)</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('multiLineModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="multiLineForm" onsubmit="handleSendMultiTasksToLine(event)" style="display:flex; flex-direction:column; min-height:0; flex:1;">
+      <div class="dialog-body">
+        <p style="margin:0 0 10px; font-size:0.88rem; color:var(--text-muted);">เลือกรายการการบ้านและนัดหมายที่ต้องการประกาศพร้อมกัน (สูงสุด 10 รายการ) ระบบจะส่งเป็นการ์ดแบบเลื่อนดูได้ใน LINE กลุ่ม พร้อมรายชื่อสถานะ ✅ / ⏳</p>
+        <label class="checkbox-row" style="margin-bottom:12px;">
+          <input type="checkbox" id="multiLineIncludeStatus" checked>
+          <span>แสดงรายชื่อนักเรียนที่ส่งแล้ว (✅) / ยังไม่ส่ง (⏳) ในการ์ดด้วย</span>
+        </label>
+        <div id="multiLineCheckList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('multiLineModal')">ยกเลิก</button>
+        <button type="submit" id="multiLineSendBtn" class="btn btn-primary">📲 ส่งการ์ดเข้า LINE กลุ่ม</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Create/Edit Portfolio Topic Modal (Teacher) -->
+  <dialog id="portfolioModal" class="app-dialog dialog-sm">
+    <div class="dialog-header">
+      <h3 id="ptfModalTitle">สร้างหัวข้อแฟ้มผลงาน / แสดงผลงาน</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('portfolioModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="portfolioForm" onsubmit="handleSavePortfolio(event)">
+      <div class="dialog-body">
+        <input type="hidden" id="ptfId">
+        <div class="form-group">
+          <label for="ptfTitle">ชื่อหัวข้อผลงาน / กิจกรรม *</label>
+          <input id="ptfTitle" type="text" class="form-control" placeholder="เช่น ภาพวาดวันแม่, ประดิษฐ์กระทง, คัดลายมือ" required>
+        </div>
+        <div class="form-group">
+          <label for="ptfSubject">วิชา / หมวดหมู่</label>
+          <input id="ptfSubject" type="text" list="subject17List" class="form-control" placeholder="เช่น ศิลปะ, ภาษาไทย, กิจกรรมพัฒนาผู้เรียน">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="ptfDesc">คำอธิบายเพิ่มเติม</label>
+          <textarea id="ptfDesc" class="form-control" rows="3" placeholder="รายละเอียดเกณฑ์ผลงาน หรือคำชมเชยนักเรียน..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('portfolioModal')">ยกเลิก</button>
+        <button type="submit" id="ptfSaveBtn" class="btn btn-primary">บันทึกหัวข้อ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add/Edit Student Portfolio Work Modal (Teacher) -->
+  <dialog id="portfolioItemModal" class="app-dialog">
+    <div class="dialog-header">
+      <h3 id="ptfItemModalTitle">เพิ่มผลงานนักเรียน (หลักฐานภาพ)</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('portfolioItemModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="portfolioItemForm" onsubmit="handleSavePortfolioItem(event)" style="display:flex; flex-direction:column; min-height:0; flex:1;">
+      <div class="dialog-body">
+        <input type="hidden" id="ptfItemId">
+        <input type="hidden" id="ptfItemPortfolioId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ptfItemStudent">เลือกนักเรียน *</label>
+            <select id="ptfItemStudent" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="ptfItemRank">อันดับผลงานดีเด่น</label>
+            <select id="ptfItemRank" class="form-control">
+              <option value="0">ผลงานทั่วไป</option>
+              <option value="1">🥇 อันดับ 1 (ดีเด่นยอดเยี่ยม)</option>
+              <option value="2">🥈 อันดับ 2 (ดีเด่นรองชนะเลิศ)</option>
+              <option value="3">🥉 อันดับ 3 (ดีเด่นชมเชย)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ptfItemImageUrl">รูปภาพผลงาน / หลักฐานการส่งงาน *</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="ptfItemImageUrl" type="text" class="form-control" style="flex:1; min-width:200px;" placeholder="วางลิงก์รูปภาพหรืออัปโหลดจากเครื่อง" oninput="previewPortfolioItemImage()">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">
+              📷 เลือกรูปผลงาน
+              <input type="file" id="ptfItemImageFile" accept="image/*" style="display:none;" onchange="handlePortfolioItemImageUpload(event)">
+            </label>
+          </div>
+          <div id="ptfItemPreviewBox" style="display:none; margin-top:10px; text-align:center;">
+            <img id="ptfItemPreviewImg" src="" alt="ตัวอย่างผลงาน" style="max-height:220px; max-width:100%; border-radius:12px; border:1px solid var(--border); object-fit:contain;">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="ptfItemCaption">คำบรรยาย / ความคิดเห็นจากครู</label>
+          <textarea id="ptfItemCaption" class="form-control" rows="2" placeholder="เช่น ตั้งใจระบายสีสวยงาม ลายมือเรียบร้อยมาก"></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('portfolioItemModal')">ยกเลิก</button>
+        <button type="submit" id="ptfItemSaveBtn" class="btn btn-primary">บันทึกผลงาน</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- Dedicated A4 Print Container (Visible ONLY during window.print()) -->
@@ -4554,6 +4840,7 @@
           const auth = getAuth(args[0], 'teacher');
           if (auth.err) return resolve({ ok: false, error: auth.err });
           const p = args[1] || {};
+          const st = (p.status === 'scheduled' && p.scheduledAt) ? 'scheduled' : 'published';
           if (p.announcementId) {
             const ex = db.announcements.find(function (a) { return a.announcementId === p.announcementId; });
             if (!ex) return resolve({ ok: false, error: 'ไม่พบประกาศ' });
@@ -4561,7 +4848,12 @@
               title: p.title, content: p.content, category: p.category,
               targetClassroom: p.targetClassroom || db.settings.classroomName,
               isPinned: !!p.isPinned, dueDate: p.dueDate || '',
-              attachmentUrl: p.attachmentUrl || '', updatedAt: now
+              attachmentUrl: p.attachmentUrl || '',
+              imageUrl: p.imageUrl || '',
+              status: st,
+              scheduledAt: st === 'scheduled' ? p.scheduledAt : '',
+              sendToLineOnPublish: !!p.sendToLineOnPublish,
+              updatedAt: now
             });
           } else {
             db.announcements.unshift({
@@ -4570,12 +4862,22 @@
               targetClassroom: p.targetClassroom || db.settings.classroomName,
               isPinned: !!p.isPinned, dueDate: p.dueDate || '',
               attachmentUrl: p.attachmentUrl || '',
+              imageUrl: p.imageUrl || '',
+              status: st,
+              scheduledAt: st === 'scheduled' ? p.scheduledAt : '',
+              sendToLineOnPublish: !!p.sendToLineOnPublish,
               authorId: auth.user.userId, authorName: auth.user.fullName,
               createdAt: now, updatedAt: now
             });
           }
           saveMockDb(db);
-          return resolve({ ok: true, message: 'บันทึกประกาศเรียบร้อยแล้ว' });
+          return resolve({ ok: true, message: st === 'scheduled' ? 'ตั้งเวลาประกาศล่วงหน้าเรียบร้อยแล้ว (โหมดจำลอง)' : 'บันทึกประกาศเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiSetupAnnouncementScheduler') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          return resolve({ ok: true, message: 'เปิดใช้งานระบบตั้งเวลาประกาศอัตโนมัติ (โหมดจำลอง) เรียบร้อยแล้ว' });
         }
 
         if (fnName === 'apiDeleteAnnouncement') {
@@ -5329,14 +5631,153 @@
           if (auth.err) return resolve({ ok: false, error: auth.err });
           if (!db.assignments) db.assignments = [];
           const p = args[1] || {};
+          const showP = p.showToParent !== false && p.showToParent !== 'false';
           if (p.assignmentId) {
             const ex = db.assignments.find(function (a) { return a.assignmentId === p.assignmentId; });
-            if (ex) Object.assign(ex, p, { updatedAt: now });
+            if (ex) Object.assign(ex, p, { showToParent: showP, updatedAt: now });
           } else {
-            db.assignments.unshift(Object.assign({ assignmentId: 'HW-' + Date.now(), targetClassroom: db.settings.classroomName, createdBy: auth.user.fullName, createdAt: now, updatedAt: now }, p));
+            db.assignments.unshift(Object.assign({ assignmentId: 'HW-' + Date.now(), targetClassroom: db.settings.classroomName, createdBy: auth.user.fullName, createdAt: now, updatedAt: now }, p, { showToParent: showP }));
           }
           saveMockDb(db);
           return resolve({ ok: true, message: 'บันทึกรายการการบ้านเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiToggleAssignmentVisibility') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const ex = (db.assignments || []).find(function (a) { return a.assignmentId === args[1]; });
+          if (!ex) return resolve({ ok: false, error: 'ไม่พบรายการการบ้าน' });
+          ex.showToParent = ex.showToParent === false ? true : false;
+          saveMockDb(db);
+          return resolve({ ok: true, showToParent: ex.showToParent, message: ex.showToParent ? 'เปิดให้ผู้ปกครองเห็นแล้ว' : 'ซ่อนจากผู้ปกครองแล้ว' });
+        }
+
+        if (fnName === 'apiSendMultiTasksToLine') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const count = ((args[1] && args[1].items) || []).length;
+          return resolve({ ok: true, message: 'ส่งการ์ดเมสเซจรวม (' + count + ' การ์ด) เข้า LINE กลุ่ม (โหมดจำลอง) แล้ว' });
+        }
+
+        if (fnName === 'apiSendDocumentToLine') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          return resolve({ ok: true, message: 'ส่งการ์ดทวงเอกสารเข้า LINE กลุ่ม (โหมดจำลอง) แล้ว' });
+        }
+
+        if (fnName === 'apiGetPortfolios') {
+          const auth = getAuth(args[0]);
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const ptfs = db.portfolios || [];
+          const items = db.portfolioItems || [];
+          const list = ptfs.map(function (p) {
+            const pItems = items.filter(function (it) { return it.portfolioId === p.portfolioId; });
+            return Object.assign({}, p, {
+              itemCount: pItems.length,
+              totalStudents: (db.students || []).length,
+              totalLikes: pItems.reduce(function (s, it) { return s + (it.likes ? it.likes.length : 0); }, 0),
+              coverUrl: (pItems[0] && pItems[0].imageUrl) || ''
+            });
+          });
+          return resolve({ ok: true, portfolios: list });
+        }
+
+        if (fnName === 'apiSavePortfolio') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.portfolios) db.portfolios = [];
+          const p = args[1] || {};
+          if (p.portfolioId) {
+            const ex = db.portfolios.find(function (x) { return x.portfolioId === p.portfolioId; });
+            if (ex) Object.assign(ex, p, { updatedAt: now });
+          } else {
+            db.portfolios.unshift(Object.assign({ portfolioId: 'PTF-' + Date.now(), createdBy: auth.user.fullName, createdAt: now, updatedAt: now }, p));
+          }
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'บันทึกหัวข้อแฟ้มผลงานเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiDeletePortfolio') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          db.portfolios = (db.portfolios || []).filter(function (x) { return x.portfolioId !== args[1]; });
+          db.portfolioItems = (db.portfolioItems || []).filter(function (x) { return x.portfolioId !== args[1]; });
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'ลบหัวข้อแฟ้มผลงานเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiGetPortfolioDetail') {
+          const auth = getAuth(args[0]);
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const portfolio = (db.portfolios || []).find(function (x) { return x.portfolioId === args[1]; });
+          if (!portfolio) return resolve({ ok: false, error: 'ไม่พบหัวข้อแฟ้มผลงาน' });
+          const students = (db.students || []).map(mockEnrichStudent);
+          const stMap = {};
+          students.forEach(function (s) { stMap[s.studentId] = s; });
+          const rawItems = (db.portfolioItems || []).filter(function (it) { return it.portfolioId === args[1]; });
+          const submitted = {};
+          const items = rawItems.map(function (it) {
+            submitted[it.studentId] = true;
+            const st = stMap[it.studentId] || {};
+            const likes = Array.isArray(it.likes) ? it.likes : [];
+            return Object.assign({}, it, {
+              studentName: st.fullName || 'นักเรียน',
+              nickname: st.nickname || '',
+              studentNo: st.studentNo || '',
+              likeCount: likes.length,
+              isLiked: likes.indexOf(auth.user.userId) !== -1
+            });
+          });
+          return resolve({
+            ok: true,
+            portfolio: portfolio,
+            items: items,
+            missingStudents: students.filter(function (s) { return !submitted[s.studentId]; }),
+            students: students
+          });
+        }
+
+        if (fnName === 'apiSavePortfolioItem') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.portfolioItems) db.portfolioItems = [];
+          const p = args[1] || {};
+          const rk = Number(p.rank) || 0;
+          if (rk >= 1 && rk <= 3) {
+            db.portfolioItems.forEach(function (it) {
+              if (it.portfolioId === p.portfolioId && Number(it.rank) === rk && it.itemId !== p.itemId) it.rank = 0;
+            });
+          }
+          if (p.itemId) {
+            const ex = db.portfolioItems.find(function (it) { return it.itemId === p.itemId; });
+            if (ex) Object.assign(ex, p, { rank: rk, updatedAt: now });
+          } else {
+            db.portfolioItems.unshift(Object.assign({ itemId: 'ART-' + Date.now(), likes: [], createdBy: auth.user.fullName, createdAt: now, updatedAt: now }, p, { rank: rk }));
+          }
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'บันทึกผลงานนักเรียนเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiDeletePortfolioItem') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          db.portfolioItems = (db.portfolioItems || []).filter(function (it) { return it.itemId !== args[1]; });
+          saveMockDb(db);
+          return resolve({ ok: true, message: 'ลบผลงานนักเรียนเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiTogglePortfolioLike') {
+          const auth = getAuth(args[0]);
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const it = (db.portfolioItems || []).find(function (x) { return x.itemId === args[1]; });
+          if (!it) return resolve({ ok: false, error: 'ไม่พบผลงาน' });
+          if (!Array.isArray(it.likes)) it.likes = [];
+          const idx = it.likes.indexOf(auth.user.userId);
+          let isLiked = false;
+          if (idx === -1) { it.likes.push(auth.user.userId); isLiked = true; }
+          else { it.likes.splice(idx, 1); }
+          saveMockDb(db);
+          return resolve({ ok: true, isLiked: isLiked, likeCount: it.likes.length });
         }
 
         if (fnName === 'apiDeleteAssignment') {
@@ -5852,6 +6293,11 @@
         icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>'
       },
       {
+        id: 'portfolio',
+        label: 'แฟ้มผลงาน',
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>'
+      },
+      {
         id: 'leaves',
         label: 'แจ้งลา / ข้อความ',
         badge: isTeacher ? pendingLeaves : 0,
@@ -6057,6 +6503,29 @@
         state.parentReceipts = res.parentReceipts || [];
         state.viewLoaded.documents = true;
         if (stillOnView()) renderDocumentsView();
+      } else if (viewId === 'portfolio') {
+        if (state.selectedPortfolioId) {
+          const res = await callApi('apiGetPortfolioDetail', state.token, state.selectedPortfolioId);
+          if (res && res.ok) {
+            state.selectedPortfolioDetail = res;
+            state.viewLoaded.portfolio = true;
+            if (stillOnView()) renderPortfolioDetailView();
+            return;
+          }
+          state.selectedPortfolioId = '';
+        }
+        state.selectedPortfolioDetail = null;
+        const calls = [callApi('apiGetPortfolios', state.token)];
+        if (state.user && state.user.role === 'teacher' && (!state.students || !state.students.length)) {
+          calls.push(callApi('apiGetStudents', state.token));
+        }
+        const results = await Promise.all(calls);
+        const res = results[0];
+        if (!res || !res.ok) return showToast((res && res.error) || 'โหลดแฟ้มผลงานไม่สำเร็จ', 'error');
+        state.portfolios = res.portfolios || [];
+        if (results[1] && results[1].ok) state.students = results[1].students || [];
+        state.viewLoaded.portfolio = true;
+        if (stillOnView()) renderPortfoliosView();
       } else if (viewId === 'attendance') {
         const clk = thaiNowClockParts();
         if (!state.attendance.date) state.attendance.date = clk.date;
@@ -6615,6 +7084,8 @@
       ? '<div class="empty-state"><h3>ไม่พบประกาศประชาสัมพันธ์</h3><p>ลองเปลี่ยนคำค้นหาหรือหมวดหมู่ที่เลือก</p></div>'
       : filtered.map(function (a) {
           const link = safeHref(a.attachmentUrl);
+          const annImg = safeImgSrc(a.imageUrl);
+          const isScheduled = a.status === 'scheduled';
           const cardClass = 'announcement-card' + (a.isPinned ? ' is-pinned' : '') + (a.category === 'ด่วน' ? ' is-urgent' : '');
 
           let footerLeft = '';
@@ -6643,6 +7114,7 @@
           return '<article class="' + cardClass + '">' +
             '<div class="ann-top">' +
               '<div class="ann-badges">' +
+                (isScheduled ? '<span class="badge badge-warning">⏰ ตั้งเวลาประกาศ: ' + esc(formatThaiDateTime(a.scheduledAt)) + '</span>' : '') +
                 (a.isPinned ? '<span class="badge badge-primary">ปักหมุด</span>' : '') +
                 '<span class="badge ' + categoryBadgeClass(a.category) + '">' + esc(a.category) + '</span>' +
                 '<span class="badge badge-neutral">ห้อง ' + esc(a.targetClassroom) + '</span>' +
@@ -6651,6 +7123,7 @@
             '</div>' +
             '<h3 class="ann-title">' + esc(a.title) + '</h3>' +
             '<div class="ann-content">' + esc(a.content) + '</div>' +
+            (annImg ? '<div class="ann-card-img-wrap"><img src="' + esc(annImg) + '" alt="' + esc(a.title) + '"></div>' : '') +
             (link ? '<div style="margin-bottom:12px;"><a class="btn btn-soft btn-sm" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">เปิดเอกสาร / ลิงก์แนบ ↗</a></div>' : '') +
             '<div class="ann-meta">' +
               '<span>โดย: ' + esc(a.authorName) + '</span>' +
@@ -6674,6 +7147,46 @@
     updateAnnouncementsList();
   };
 
+  window.previewAnnImage = function () {
+    const val = (document.getElementById('annImageUrl').value || '').trim();
+    const box = document.getElementById('annImagePreviewBox');
+    const img = document.getElementById('annImagePreviewImg');
+    const src = safeImgSrc(val);
+    if (src) {
+      img.src = src;
+      box.style.display = 'block';
+    } else {
+      img.src = '';
+      box.style.display = 'none';
+    }
+  };
+
+  window.clearAnnImage = function () {
+    document.getElementById('annImageUrl').value = '';
+    const f = document.getElementById('annImageFile');
+    if (f) f.value = '';
+    previewAnnImage();
+  };
+
+  window.handleAnnImageUpload = async function (e) {
+    const file = e.target && e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, 1000, 0.8);
+      document.getElementById('annImageUrl').value = dataUrl;
+      previewAnnImage();
+    } catch (err) {
+      showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+    }
+  };
+
+  window.toggleAnnScheduleMode = function () {
+    const mode = document.getElementById('annPublishMode').value;
+    const isSched = mode === 'scheduled';
+    document.getElementById('annScheduleTimeGroup').style.display = isSched ? 'block' : 'none';
+    document.getElementById('annAutoLineRow').style.display = isSched ? 'flex' : 'none';
+  };
+
   window.openAnnouncementModal = function (ann) {
     document.getElementById('announcementForm').reset();
     document.getElementById('annModalTitle').textContent = ann ? 'แก้ไขประกาศประชาสัมพันธ์' : 'สร้างประกาศประชาสัมพันธ์ใหม่';
@@ -6684,7 +7197,13 @@
     document.getElementById('annDueDate').value = ann ? (ann.dueDate || '') : '';
     document.getElementById('annContent').value = ann ? ann.content : '';
     document.getElementById('annAttachment').value = ann ? (ann.attachmentUrl || '') : '';
+    document.getElementById('annImageUrl').value = ann ? (ann.imageUrl || '') : '';
+    document.getElementById('annPublishMode').value = (ann && ann.status === 'scheduled') ? 'scheduled' : 'published';
+    document.getElementById('annScheduledAt').value = (ann && ann.scheduledAt) ? String(ann.scheduledAt).slice(0, 16) : '';
+    document.getElementById('annSendToLineOnPublish').checked = ann ? (ann.sendToLineOnPublish !== false) : true;
     document.getElementById('annPinned').checked = ann ? !!ann.isPinned : false;
+    previewAnnImage();
+    toggleAnnScheduleMode();
     openDialog('announcementModal');
   };
 
@@ -6695,6 +7214,11 @@
 
   window.handleSaveAnnouncement = async function (e) {
     e.preventDefault();
+    const mode = document.getElementById('annPublishMode').value;
+    const schedAt = document.getElementById('annScheduledAt').value;
+    if (mode === 'scheduled' && !schedAt) {
+      return showToast('กรุณาเลือกวันและเวลาที่ต้องการตั้งเวลาประกาศ', 'error');
+    }
     const payload = {
       announcementId: document.getElementById('annId').value,
       title: document.getElementById('annTitle').value.trim(),
@@ -6703,6 +7227,10 @@
       dueDate: document.getElementById('annDueDate').value,
       content: document.getElementById('annContent').value.trim(),
       attachmentUrl: document.getElementById('annAttachment').value.trim(),
+      imageUrl: document.getElementById('annImageUrl').value.trim(),
+      status: mode,
+      scheduledAt: mode === 'scheduled' ? schedAt : '',
+      sendToLineOnPublish: document.getElementById('annSendToLineOnPublish').checked,
       isPinned: document.getElementById('annPinned').checked
     };
     setButtonLoading('annSaveBtn', true, 'กำลังบันทึก...');
@@ -6910,6 +7438,8 @@
         res = await callApi('apiSendAssignmentToLine', state.token, document.getElementById('lineAnnId').value);
       } else if (mode === 'appointment') {
         res = await callApi('apiSendAppointmentToLine', state.token, document.getElementById('lineAnnId').value);
+      } else if (mode === 'document') {
+        res = await callApi('apiSendDocumentToLine', state.token, document.getElementById('lineAnnId').value);
       } else {
         res = await callApi('apiSendAnnouncementToLine', state.token, document.getElementById('lineAnnId').value);
       }
@@ -8201,6 +8731,7 @@
             '<button type="submit" id="saveSettingsBtn" class="btn btn-primary">บันทึกการตั้งค่าทั้งหมด</button>' +
             '<button type="button" id="testLineBtn" class="btn btn-line" onclick="handleTestLineConnection()">📨 ทดสอบส่งเข้ากลุ่ม LINE</button>' +
             '<button type="button" id="setupRichMenuBtn" class="btn btn-line-soft" onclick="handleSetupLineRichMenu()">🎨 สร้าง & เปิดใช้ Rich Menu (6 ปุ่ม) อัตโนมัติ</button>' +
+            '<button type="button" id="setupSchedulerBtn" class="btn btn-soft" onclick="handleSetupAnnouncementScheduler()">⏰ เปิดตั้งเวลาประกาศอัตโนมัติ</button>' +
             '<button type="button" id="migratePhotosBtn" class="btn btn-soft" onclick="handleMigratePhotosToDrive()" title="ย้ายรูปโปรไฟล์นักเรียน/ครู/ตราโรงเรียนที่ค้างในชีตขึ้น Google Drive เพื่อให้โหลดเร็วขึ้น">☁️ ย้ายรูปเก่าขึ้น Google Drive</button>' +
           '</div>' +
           (s.lineRichMenuId
@@ -8704,6 +9235,7 @@
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:12px; border-top:1px solid var(--border);">' +
               '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + summaryBadges + '</div>' +
               '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-line btn-sm" onclick="openDocumentLineModal(\'' + esc(d.docId) + '\')">📲 ส่งเตือนเข้า LINE กลุ่ม</button>' +
                 '<button type="button" class="btn btn-primary btn-sm" onclick="openDocumentChecklist(\'' + esc(d.docId) + '\')">เปิดเช็คชื่อ/บันทึกสถานะ →</button>' +
                 '<button type="button" class="btn btn-secondary btn-sm" onclick="editDocumentById(\'' + esc(d.docId) + '\')">แก้ไข</button>' +
                 '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteDocument(\'' + esc(d.docId) + '\')">ลบ</button>' +
@@ -10748,13 +11280,46 @@
             '</div>';
           }).join('') + '</div>';
     } else {
-      bodyHtml = state.assignments.length === 0
+      const parentSummaryHtml = (!isTeacher && (state.assignments.length + (state.appointments || []).length) > 1)
+        ? '<div class="card" style="margin-bottom:16px; background:linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%); border-color:#bae6fd;">' +
+            '<div class="card-header" style="margin-bottom:10px;"><h3 class="card-title">📋 สรุปรายการการบ้านและนัดหมายทั้งหมด (เรียงอ่านง่าย)</h3></div>' +
+            '<div class="summary-stack-list">' +
+              state.assignments.map(function (asg, idx) {
+                const stList = (asg.myChildrenStatus || []).map(function (c) {
+                  const ok = c.status === 'done' || c.status === 'late_done';
+                  return esc(c.studentName) + ': ' + (ok ? '✅ ส่งแล้ว' : '⏳ ยังไม่ส่ง');
+                }).join(' | ');
+                return '<div class="summary-stack-item">' +
+                  '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+                    '<strong>' + (idx + 1) + '. 📚 [' + esc(asg.subject) + '] ' + esc(asg.title) + '</strong>' +
+                    (asg.dueDate ? '<span class="badge badge-warning">ส่ง ' + esc(formatThaiDate(asg.dueDate)) + '</span>' : '') +
+                  '</div>' +
+                  (asg.description ? '<div style="font-size:13px; color:var(--text-secondary);">' + esc(asg.description) + '</div>' : '') +
+                  (stList ? '<div style="font-size:12.5px; font-weight:600; color:var(--primary);">' + stList + '</div>' : '') +
+                '</div>';
+              }).join('') +
+              (state.appointments || []).map(function (apt) {
+                return '<div class="summary-stack-item is-apt">' +
+                  '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+                    '<strong>📌 [นัดหมาย] ' + esc(apt.title) + '</strong>' +
+                    (apt.appointDate ? '<span class="badge badge-purple">' + esc(formatThaiDate(apt.appointDate)) + (apt.appointTime ? ' ' + esc(apt.appointTime) : '') + '</span>' : '') +
+                  '</div>' +
+                  (apt.description ? '<div style="font-size:13px; color:var(--text-secondary);">' + esc(apt.description) + '</div>' : '') +
+                  '<div style="font-size:12.5px; font-weight:600; color:' + (apt.isAcknowledged ? 'var(--success)' : '#b45309') + ';">' + (apt.isAcknowledged ? '✅ ยืนยันรับทราบแล้ว' : '⏳ รอผู้ปกครองกดยืนยันรับทราบ') + '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>'
+        : '';
+
+      bodyHtml = parentSummaryHtml + (state.assignments.length === 0
         ? '<div class="empty-state"><h3>ยังไม่มีรายการการบ้าน / ภาระงาน</h3><p>' +
             (isTeacher ? 'กดปุ่ม "+ สั่งการบ้านใหม่" เพื่อให้ผู้ปกครองช่วยติดตามการบ้านของลูกที่บ้านได้ทันที' : 'ยังไม่มีการบ้านที่ครูมอบหมายในขณะนี้') +
           '</p></div>'
         : '<div class="announcement-list">' + state.assignments.map(function (asg) {
             const st = asg.stats || {};
             const pct = st.totalStudents > 0 ? Math.round((st.doneCount / st.totalStudents) * 100) : 0;
+            const isVisibleToParent = asg.showToParent !== false;
             let footerLeft = '<span class="badge badge-success">ส่งแล้ว ' + (st.doneCount || 0) + '/' + (st.totalStudents || 0) + ' คน</span>';
             if (!isTeacher) {
               const myList = asg.myChildrenStatus || [];
@@ -10764,11 +11329,12 @@
                   esc(c.studentName) + ': ' + (isDone ? '✓ ส่งแล้ว' : 'ยังไม่ส่ง') + (c.note ? ' (' + esc(c.note) + ')' : '') + '</span>';
               }).join(' ');
             }
-            return '<div class="card">' +
+            return '<div class="card" style="' + (isTeacher && !isVisibleToParent ? 'opacity:0.82; border-style:dashed;' : '') + '">' +
               '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
                 '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
                   '<span class="badge badge-primary">' + esc(asg.subject) + '</span>' +
                   (asg.dueDate ? '<span class="badge badge-warning">กำหนดส่ง: ' + esc(formatThaiDate(asg.dueDate)) + '</span>' : '') +
+                  (isTeacher ? (isVisibleToParent ? '<span class="badge badge-success">👁️ ผู้ปกครองเห็น</span>' : '<span class="badge badge-neutral">🙈 ซ่อนจากผู้ปกครอง</span>') : '') +
                 '</div>' +
                 '<span style="font-size:12px; color:var(--text-muted);">สั่งเมื่อ ' + esc(formatThaiDateTime(asg.createdAt)) + '</span>' +
               '</div>' +
@@ -10781,6 +11347,7 @@
                 '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + footerLeft + '</div>' +
                 (isTeacher
                   ? '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                      '<button type="button" class="btn btn-soft btn-sm" onclick="handleToggleAssignmentVisibility(\'' + esc(asg.assignmentId) + '\')">' + (isVisibleToParent ? '🙈 ซ่อนจากผู้ปกครอง' : '👁️ แสดงให้ผู้ปกครอง') + '</button>' +
                       '<button type="button" class="btn btn-line btn-sm" onclick="openAssignmentLineModal(\'' + esc(asg.assignmentId) + '\')">ส่งเข้า LINE กลุ่ม</button>' +
                       '<button type="button" class="btn btn-primary btn-sm" onclick="openAssignmentChecklist(\'' + esc(asg.assignmentId) + '\')">เช็คการส่งงาน →</button>' +
                       '<button type="button" class="btn btn-secondary btn-sm" onclick="editAssignmentById(\'' + esc(asg.assignmentId) + '\')">แก้ไข</button>' +
@@ -10789,7 +11356,7 @@
                   : '') +
               '</div>' +
             '</div>';
-          }).join('') + '</div>';
+          }).join('') + '</div>');
     }
 
     el.innerHTML =
@@ -10798,7 +11365,8 @@
           (isTeacher ? 'มอบหมายการบ้าน เช็คการส่งงาน ส่งแจ้งเข้า LINE กลุ่ม และสร้างนัดหมายให้นักเรียน/ผู้ปกครองกดยืนยันรับทราบ' : 'ติดตามการบ้านของบุตรหลาน และตรวจสอบรายการนัดหมายจากครูประจำชั้นเพื่อกดยืนยันรับทราบ') +
         '</p></div>' +
         (isTeacher
-          ? '<div class="page-actions">' +
+          ? '<div class="page-actions" style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-line" onclick="openMultiLineModal()">📲 ส่งหลายรายการเข้า LINE (การ์ด)</button>' +
               (tab === 'appointments'
                 ? '<button type="button" class="btn btn-primary" onclick="openAppointmentModal()">+ สร้างนัดหมายใหม่</button>'
                 : '<button type="button" class="btn btn-primary" onclick="openAssignmentModal()">+ สั่งการบ้านใหม่</button>') +
@@ -11047,6 +11615,7 @@
     document.getElementById('asgDueDate').value = asg ? thaiBeDateToIso(asg.dueDate) : '';
     document.getElementById('asgTitle').value = asg ? (asg.title || '') : '';
     document.getElementById('asgDesc').value = asg ? (asg.description || '') : '';
+    document.getElementById('asgShowToParent').checked = asg ? (asg.showToParent !== false) : true;
     openDialog('assignmentModal');
   };
 
@@ -11062,7 +11631,8 @@
       subject: document.getElementById('asgSubject').value.trim(),
       dueDate: document.getElementById('asgDueDate').value,
       title: document.getElementById('asgTitle').value.trim(),
-      description: document.getElementById('asgDesc').value.trim()
+      description: document.getElementById('asgDesc').value.trim(),
+      showToParent: document.getElementById('asgShowToParent').checked
     };
     setButtonLoading('asgSaveBtn', true, 'กำลังบันทึก...');
     try {
@@ -11073,6 +11643,390 @@
       loadView('homework');
     } finally {
       setButtonLoading('asgSaveBtn', false);
+    }
+  };
+
+  window.handleToggleAssignmentVisibility = async function (id) {
+    const res = await callApi('apiToggleAssignmentVisibility', state.token, id);
+    if (res && res.ok) {
+      showToast(res.message || 'อัปเดตการแสดงผลแล้ว', 'success');
+      loadView('homework');
+    } else {
+      showToast((res && res.error) || 'อัปเดตไม่สำเร็จ', 'error');
+    }
+  };
+
+  window.openDocumentLineModal = function (docId) {
+    const d = (state.documents || []).find(function (x) { return x.docId === docId; });
+    if (!d) return;
+    document.getElementById('lineMode').value = 'document';
+    document.getElementById('lineAnnId').value = d.docId;
+    document.getElementById('lineAttDate').value = '';
+    document.getElementById('lineModalTitleText').textContent = 'ส่งแจ้งเตือนเอกสารเข้า LINE กลุ่ม (การ์ดพร้อมรายชื่อ)';
+    const st = d.stats || {};
+    const lines = [
+      (d.docType === 'collection' ? '💰 แจ้งเตือนเก็บเงิน / สิ่งของ: ' : '📄 แจ้งเตือนส่งเอกสาร: ') + d.title,
+      'ห้อง: ' + (d.targetClassroom || state.config.classroomName || ''),
+      'สถานะปัจจุบัน: ส่งแล้ว ' + (st.submittedCount || 0) + '/' + (st.totalStudents || 0) + ' คน',
+      '(เมื่อกดส่งเข้า LINE ระบบจะแนบรายชื่อ ✅ ส่งแล้ว / ⏳ ยังไม่ส่ง ให้โดยอัตโนมัติ)'
+    ];
+    openLinePreviewDialog(lines.join('\n'));
+  };
+
+  window.openMultiLineModal = function () {
+    const listEl = document.getElementById('multiLineCheckList');
+    if (!listEl) return;
+    const rows = [];
+    (state.assignments || []).forEach(function (a) {
+      rows.push(
+        '<label class="checkbox-row" style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin:0;">' +
+          '<input type="checkbox" class="multi-line-chk" data-type="assignment" value="' + esc(a.assignmentId) + '" checked>' +
+          '<span><strong>📚 [' + esc(a.subject) + ']</strong> ' + esc(a.title) + (a.dueDate ? ' <small style="color:var(--text-muted);">(ส่ง ' + esc(formatThaiDate(a.dueDate)) + ')</small>' : '') + '</span>' +
+        '</label>'
+      );
+    });
+    (state.appointments || []).forEach(function (apt) {
+      rows.push(
+        '<label class="checkbox-row" style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin:0;">' +
+          '<input type="checkbox" class="multi-line-chk" data-type="appointment" value="' + esc(apt.appointmentId) + '" checked>' +
+          '<span><strong>📌 [นัดหมาย]</strong> ' + esc(apt.title) + (apt.appointDate ? ' <small style="color:var(--text-muted);">(' + esc(formatThaiDate(apt.appointDate)) + ')</small>' : '') + '</span>' +
+        '</label>'
+      );
+    });
+    listEl.innerHTML = rows.length ? rows.join('') : '<div style="color:var(--text-muted); text-align:center; padding:16px;">ยังไม่มีรายการการบ้านหรือนัดหมาย</div>';
+    openDialog('multiLineModal');
+  };
+
+  window.handleSendMultiTasksToLine = async function (e) {
+    e.preventDefault();
+    const items = [];
+    document.querySelectorAll('#multiLineCheckList input.multi-line-chk:checked').forEach(function (chk) {
+      items.push({ type: chk.getAttribute('data-type'), id: chk.value });
+    });
+    if (!items.length) return showToast('กรุณาเลือกอย่างน้อย 1 รายการ', 'error');
+    const includeStatus = document.getElementById('multiLineIncludeStatus').checked;
+    setButtonLoading('multiLineSendBtn', true, 'กำลังส่งเข้า LINE...');
+    try {
+      const res = await callApi('apiSendMultiTasksToLine', state.token, { items: items, includeStatus: includeStatus });
+      if (res && res.ok) {
+        showToast(res.message || 'ส่งการ์ดรวมเข้า LINE กลุ่มเรียบร้อยแล้ว', 'success');
+        closeDialog('multiLineModal');
+      } else {
+        showToast((res && res.error) || 'ส่งไม่สำเร็จ', 'error');
+      }
+    } finally {
+      setButtonLoading('multiLineSendBtn', false);
+    }
+  };
+
+  window.handleSetupAnnouncementScheduler = async function () {
+    setButtonLoading('setupSchedulerBtn', true, 'กำลังเปิดระบบ...');
+    try {
+      const res = await callApi('apiSetupAnnouncementScheduler', state.token);
+      if (res && res.ok) {
+        showToast(res.message || 'เปิดระบบตั้งเวลาประกาศอัตโนมัติแล้ว', 'success');
+      } else {
+        showToast((res && res.error) || 'ตั้งค่าไม่สำเร็จ', 'error');
+      }
+    } finally {
+      setButtonLoading('setupSchedulerBtn', false);
+    }
+  };
+
+  /* ---- Portfolio & Art Gallery (แฟ้มผลงาน & แสดงผลงานศิลปะ) ---- */
+
+  function renderPortfoliosView() {
+    const isTeacher = state.user.role === 'teacher';
+    const list = state.portfolios || [];
+    const el = document.getElementById('pageContent');
+    el.innerHTML =
+      '<div class="page-header">' +
+        '<div>' +
+          '<h2>🎨 แฟ้มผลงาน & แสดงผลงานนักเรียน</h2>' +
+          '<p>' + (isTeacher ? 'รวบรวมภาพผลงานและหลักฐานการส่งงาน จัดอันดับผลงานดีเด่น 1-2-3 ให้ผู้ปกครองชมและกดถูกใจ' : 'ชมแกลเลอรีผลงานนักเรียน ผลงานดีเด่นอันดับ 1-2-3 และกดถูกใจเป็นกำลังใจให้น้องๆ') + '</p>' +
+        '</div>' +
+        (isTeacher ? '<div class="page-actions"><button type="button" class="btn btn-primary" onclick="openPortfolioModal()">+ สร้างหัวข้อผลงานใหม่</button></div>' : '') +
+      '</div>' +
+      (list.length === 0
+        ? '<div class="empty-state"><h3>ยังไม่มีหัวข้อแฟ้มผลงาน</h3><p>' + (isTeacher ? 'กดปุ่ม "+ สร้างหัวข้อผลงานใหม่" เพื่อเริ่มเก็บภาพผลงานของนักเรียน' : 'รอครูประจำชั้นเพิ่มแกลเลอรีผลงานนักเรียน') + '</p></div>'
+        : '<div class="portfolio-grid">' + list.map(function (p) {
+            const pct = p.totalStudents > 0 ? Math.round((p.itemCount / p.totalStudents) * 100) : 0;
+            const cover = safeImgSrc(p.coverUrl);
+            return '<article class="portfolio-card">' +
+              '<div class="portfolio-thumb" style="cursor:pointer;" onclick="openPortfolioDetail(\'' + esc(p.portfolioId) + '\')">' +
+                (cover
+                  ? '<img src="' + esc(cover) + '" alt="' + esc(p.title) + '">'
+                  : '<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:2.2rem;">🎨</div>') +
+              '</div>' +
+              '<div style="padding:14px; display:flex; flex-direction:column; gap:8px; flex:1;">' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                  '<span class="badge badge-primary">' + esc(p.subject || 'ผลงาน') + '</span>' +
+                  '<span class="badge badge-success">ส่งแล้ว ' + (p.itemCount || 0) + '/' + (p.totalStudents || 0) + ' (' + pct + '%)</span>' +
+                  '<span class="badge badge-danger">❤️ ' + (p.totalLikes || 0) + '</span>' +
+                '</div>' +
+                '<h3 style="margin:0; font-size:16.5px; cursor:pointer;" onclick="openPortfolioDetail(\'' + esc(p.portfolioId) + '\')">' + esc(p.title) + '</h3>' +
+                (p.description ? '<p style="margin:0; font-size:13px; color:var(--text-secondary);">' + esc(p.description) + '</p>' : '') +
+                '<div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border); display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between;">' +
+                  '<button type="button" class="btn btn-primary btn-sm" onclick="openPortfolioDetail(\'' + esc(p.portfolioId) + '\')">เปิดชมผลงาน →</button>' +
+                  (isTeacher
+                    ? '<div style="display:flex; gap:6px;">' +
+                        '<button type="button" class="btn btn-secondary btn-sm" onclick="editPortfolioById(\'' + esc(p.portfolioId) + '\')">แก้ไข</button>' +
+                        '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeletePortfolio(\'' + esc(p.portfolioId) + '\')">ลบ</button>' +
+                      '</div>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+            '</article>';
+          }).join('') + '</div>');
+  }
+
+  function renderPortfolioDetailView() {
+    const isTeacher = state.user.role === 'teacher';
+    const d = state.selectedPortfolioDetail;
+    if (!d || !d.portfolio) return renderPortfoliosView();
+    const p = d.portfolio;
+    const items = d.items || [];
+    const missing = d.missingStudents || [];
+    const topItems = items.filter(function (it) { return it.rank >= 1 && it.rank <= 3; }).sort(function (a, b) { return a.rank - b.rank; });
+    const rankLabel = function (r) {
+      if (r === 1) return '🥇 อันดับ 1 ยอดเยี่ยม';
+      if (r === 2) return '🥈 อันดับ 2 ดีเด่น';
+      if (r === 3) return '🥉 อันดับ 3 ชมเชย';
+      return '';
+    };
+
+    const podiumHtml = topItems.length > 0
+      ? '<div class="card" style="margin-bottom:18px; background:linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border-color:#fde68a;">' +
+          '<div class="card-header"><h3 class="card-title">🏆 ผลงานดีเด่นประจำหัวข้อ (อันดับ 1 - 3)</h3></div>' +
+          '<div class="portfolio-podium">' +
+            topItems.map(function (it) {
+              const img = safeImgSrc(it.imageUrl);
+              return '<div class="podium-card rank-' + it.rank + '">' +
+                '<div class="portfolio-thumb">' +
+                  (img ? '<img src="' + esc(img) + '" alt="' + esc(it.studentName) + '">' : '') +
+                  '<span class="rank-pill rank-' + it.rank + '">' + rankLabel(it.rank) + '</span>' +
+                '</div>' +
+                '<div style="padding:12px;">' +
+                  '<div style="font-weight:700; font-size:15px;">' + esc(it.studentName) + (it.nickname ? ' (' + esc(it.nickname) + ')' : '') + '</div>' +
+                  (it.caption ? '<div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">' + esc(it.caption) + '</div>' : '') +
+                  '<div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">' +
+                    '<button type="button" class="like-btn' + (it.isLiked ? ' liked' : '') + '" onclick="handleTogglePortfolioLike(\'' + esc(it.itemId) + '\')">' +
+                      (it.isLiked ? '❤️' : '🤍') + ' <span>ถูกใจ (' + (it.likeCount || 0) + ')</span>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      : '';
+
+    const missingHtml = (isTeacher && missing.length > 0)
+      ? '<div class="card" style="margin-bottom:18px;">' +
+          '<div style="font-weight:700; font-size:14px; color:#b45309;">⏳ นักเรียนที่ยังไม่มีภาพผลงานในหัวข้อนี้ (' + missing.length + ' คน)</div>' +
+          '<div class="missing-chips">' +
+            missing.map(function (s) {
+              return '<span class="missing-chip">' + (s.studentNo ? 'เลขที่ ' + esc(s.studentNo) + ' ' : '') + esc(s.fullName) + '</span>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      : '';
+
+    const galleryHtml = items.length === 0
+      ? '<div class="empty-state"><h3>ยังไม่มีภาพผลงานนักเรียนในหัวข้อนี้</h3><p>' + (isTeacher ? 'กดปุ่ม "+ เพิ่มผลงานนักเรียน" เพื่ออัปโหลดรูปภาพผลงานและหลักฐานการส่งงาน' : 'รอครูประจำชั้นอัปโหลดผลงานนักเรียน') + '</p></div>'
+      : '<div class="portfolio-grid">' + items.map(function (it) {
+          const img = safeImgSrc(it.imageUrl);
+          return '<article class="portfolio-card">' +
+            '<div class="portfolio-thumb">' +
+              (img ? '<img src="' + esc(img) + '" alt="' + esc(it.studentName) + '">' : '') +
+              (it.rank >= 1 && it.rank <= 3 ? '<span class="rank-pill rank-' + it.rank + '">' + rankLabel(it.rank) + '</span>' : '') +
+            '</div>' +
+            '<div style="padding:12px 14px; display:flex; flex-direction:column; gap:8px; flex:1;">' +
+              '<div style="font-weight:700; font-size:15px;">' + (it.studentNo ? 'เลขที่ ' + esc(it.studentNo) + ' • ' : '') + esc(it.studentName) + (it.nickname ? ' (' + esc(it.nickname) + ')' : '') + '</div>' +
+              (it.caption ? '<p style="margin:0; font-size:13px; color:var(--text-secondary);">' + esc(it.caption) + '</p>' : '') +
+              '<div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="like-btn' + (it.isLiked ? ' liked' : '') + '" onclick="handleTogglePortfolioLike(\'' + esc(it.itemId) + '\')">' +
+                  (it.isLiked ? '❤️' : '🤍') + ' <span>ถูกใจ (' + (it.likeCount || 0) + ')</span>' +
+                '</button>' +
+                (isTeacher
+                  ? '<div style="display:flex; gap:6px;">' +
+                      '<button type="button" class="btn btn-secondary btn-sm" onclick="editPortfolioItemById(\'' + esc(it.itemId) + '\')">แก้ไข</button>' +
+                      '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeletePortfolioItem(\'' + esc(it.itemId) + '\')">ลบ</button>' +
+                    '</div>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('') + '</div>';
+
+    document.getElementById('pageContent').innerHTML =
+      '<div class="page-header">' +
+        '<div>' +
+          '<button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:6px; padding-left:0;" onclick="backToPortfolioList()">← กลับไปหน้ารวมแฟ้มผลงาน</button>' +
+          '<h2>🎨 ' + esc(p.title) + '</h2>' +
+          '<p>' + esc(p.subject || 'ผลงานนักเรียน') + (p.description ? ' — ' + esc(p.description) : '') + '</p>' +
+        '</div>' +
+        (isTeacher ? '<div class="page-actions"><button type="button" class="btn btn-primary" onclick="openPortfolioItemModal()">+ เพิ่มผลงานนักเรียน</button></div>' : '') +
+      '</div>' +
+      podiumHtml + missingHtml + galleryHtml;
+  }
+
+  window.openPortfolioDetail = async function (portfolioId) {
+    state.selectedPortfolioId = portfolioId;
+    renderPageLoading();
+    const res = await callApi('apiGetPortfolioDetail', state.token, portfolioId);
+    if (!res || !res.ok) return showToast((res && res.error) || 'โหลดรายละเอียดไม่สำเร็จ', 'error');
+    state.selectedPortfolioDetail = res;
+    renderPortfolioDetailView();
+  };
+
+  window.backToPortfolioList = function () {
+    state.selectedPortfolioId = '';
+    state.selectedPortfolioDetail = null;
+    loadView('portfolio');
+  };
+
+  window.openPortfolioModal = function (p) {
+    document.getElementById('portfolioForm').reset();
+    document.getElementById('ptfModalTitle').textContent = p ? 'แก้ไขหัวข้อแฟ้มผลงาน' : 'สร้างหัวข้อแฟ้มผลงานใหม่';
+    document.getElementById('ptfId').value = p ? p.portfolioId : '';
+    document.getElementById('ptfTitle').value = p ? (p.title || '') : '';
+    document.getElementById('ptfSubject').value = p ? (p.subject || '') : '';
+    document.getElementById('ptfDesc').value = p ? (p.description || '') : '';
+    openDialog('portfolioModal');
+  };
+
+  window.editPortfolioById = function (id) {
+    const p = (state.portfolios || []).find(function (x) { return x.portfolioId === id; });
+    if (p) openPortfolioModal(p);
+  };
+
+  window.handleSavePortfolio = async function (e) {
+    e.preventDefault();
+    const payload = {
+      portfolioId: document.getElementById('ptfId').value,
+      title: document.getElementById('ptfTitle').value.trim(),
+      subject: document.getElementById('ptfSubject').value.trim(),
+      description: document.getElementById('ptfDesc').value.trim()
+    };
+    setButtonLoading('ptfSaveBtn', true, 'กำลังบันทึก...');
+    try {
+      const res = await callApi('apiSavePortfolio', state.token, payload);
+      if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      closeDialog('portfolioModal');
+      showToast(res.message || 'บันทึกหัวข้อเรียบร้อยแล้ว', 'success');
+      loadView('portfolio');
+    } finally {
+      setButtonLoading('ptfSaveBtn', false);
+    }
+  };
+
+  window.handleDeletePortfolio = async function (id) {
+    if (!confirm('ยืนยันลบหัวข้อแฟ้มผลงานนี้และภาพผลงานทั้งหมดภายในใช่หรือไม่?')) return;
+    const res = await callApi('apiDeletePortfolio', state.token, id);
+    if (res && res.ok) {
+      showToast('ลบหัวข้อแฟ้มผลงานแล้ว', 'success');
+      loadView('portfolio');
+    } else {
+      showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    }
+  };
+
+  window.previewPortfolioItemImage = function () {
+    const val = (document.getElementById('ptfItemImageUrl').value || '').trim();
+    const box = document.getElementById('ptfItemPreviewBox');
+    const img = document.getElementById('ptfItemPreviewImg');
+    const src = safeImgSrc(val);
+    if (src) { img.src = src; box.style.display = 'block'; }
+    else { img.src = ''; box.style.display = 'none'; }
+  };
+
+  window.handlePortfolioItemImageUpload = async function (e) {
+    const file = e.target && e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, 1000, 0.8);
+      document.getElementById('ptfItemImageUrl').value = dataUrl;
+      previewPortfolioItemImage();
+    } catch (err) {
+      showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+    }
+  };
+
+  window.openPortfolioItemModal = function (item) {
+    const d = state.selectedPortfolioDetail;
+    if (!d || !d.portfolio) return;
+    document.getElementById('portfolioItemForm').reset();
+    document.getElementById('ptfItemModalTitle').textContent = item ? 'แก้ไขผลงานนักเรียน' : 'เพิ่มผลงานนักเรียน (หลักฐานภาพ)';
+    document.getElementById('ptfItemId').value = item ? item.itemId : '';
+    document.getElementById('ptfItemPortfolioId').value = d.portfolio.portfolioId;
+
+    const sel = document.getElementById('ptfItemStudent');
+    const students = (d.students || state.students || []).slice().sort(function (a, b) {
+      return (parseInt(a.studentNo, 10) || 9999) - (parseInt(b.studentNo, 10) || 9999);
+    });
+    sel.innerHTML = students.map(function (s) {
+      return '<option value="' + esc(s.studentId) + '">' + (s.studentNo ? 'เลขที่ ' + esc(s.studentNo) + ' ' : '') + esc(s.fullName) + '</option>';
+    }).join('');
+    if (item && item.studentId) sel.value = item.studentId;
+    document.getElementById('ptfItemRank').value = item && item.rank ? String(item.rank) : '0';
+    document.getElementById('ptfItemImageUrl').value = item ? (item.imageUrl || '') : '';
+    document.getElementById('ptfItemCaption').value = item ? (item.caption || '') : '';
+    previewPortfolioItemImage();
+    openDialog('portfolioItemModal');
+  };
+
+  window.editPortfolioItemById = function (itemId) {
+    const d = state.selectedPortfolioDetail;
+    const item = d && (d.items || []).find(function (x) { return x.itemId === itemId; });
+    if (item) openPortfolioItemModal(item);
+  };
+
+  window.handleSavePortfolioItem = async function (e) {
+    e.preventDefault();
+    const payload = {
+      itemId: document.getElementById('ptfItemId').value,
+      portfolioId: document.getElementById('ptfItemPortfolioId').value,
+      studentId: document.getElementById('ptfItemStudent').value,
+      rank: Number(document.getElementById('ptfItemRank').value) || 0,
+      imageUrl: document.getElementById('ptfItemImageUrl').value.trim(),
+      caption: document.getElementById('ptfItemCaption').value.trim()
+    };
+    if (!payload.imageUrl) return showToast('กรุณาแนบรูปภาพผลงานนักเรียน', 'error');
+    setButtonLoading('ptfItemSaveBtn', true, 'กำลังบันทึก...');
+    try {
+      const res = await callApi('apiSavePortfolioItem', state.token, payload);
+      if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      closeDialog('portfolioItemModal');
+      showToast(res.message || 'บันทึกผลงานนักเรียนเรียบร้อยแล้ว', 'success');
+      openPortfolioDetail(payload.portfolioId);
+    } finally {
+      setButtonLoading('ptfItemSaveBtn', false);
+    }
+  };
+
+  window.handleDeletePortfolioItem = async function (itemId) {
+    if (!confirm('ยืนยันลบภาพผลงานนี้ใช่หรือไม่?')) return;
+    const res = await callApi('apiDeletePortfolioItem', state.token, itemId);
+    if (res && res.ok) {
+      showToast('ลบผลงานเรียบร้อยแล้ว', 'success');
+      openPortfolioDetail(state.selectedPortfolioId);
+    } else {
+      showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    }
+  };
+
+  window.handleTogglePortfolioLike = async function (itemId) {
+    const res = await callApi('apiTogglePortfolioLike', state.token, itemId);
+    if (res && res.ok && state.selectedPortfolioDetail) {
+      const item = (state.selectedPortfolioDetail.items || []).find(function (x) { return x.itemId === itemId; });
+      if (item) {
+        item.isLiked = res.isLiked;
+        item.likeCount = res.likeCount;
+        renderPortfolioDetailView();
+      }
+    } else if (!res || !res.ok) {
+      showToast((res && res.error) || 'ไม่สามารถกดถูกใจได้', 'error');
     }
   };
 
