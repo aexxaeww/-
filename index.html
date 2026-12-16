@@ -2674,20 +2674,41 @@
         </div>
 
         <div class="schedule-box">
-          <div class="form-grid" style="align-items:end;">
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="annPublishMode">⏰ รูปแบบการเผยแพร่</label>
-              <select id="annPublishMode" class="form-control" onchange="toggleAnnScheduleMode()">
-                <option value="published">📢 ประกาศทันที</option>
-                <option value="scheduled">⏰ ตั้งเวลาประกาศล่วงหน้า</option>
-              </select>
-            </div>
-            <div class="form-group" id="annScheduleTimeGroup" style="margin-bottom:0; display:none;">
-              <label for="annScheduledAt">วันและเวลาที่จะประกาศ *</label>
-              <input id="annScheduledAt" type="datetime-local" class="form-control">
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="annPublishMode">⏰ รูปแบบการเผยแพร่</label>
+            <select id="annPublishMode" class="form-control" onchange="toggleAnnScheduleMode()">
+              <option value="published">📢 ประกาศทันที</option>
+              <option value="scheduled">⏰ ตั้งเวลาประกาศล่วงหน้า</option>
+            </select>
+          </div>
+          <div id="annScheduleTimeGroup" style="display:none; margin-bottom:10px;">
+            <div class="form-grid-3">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="annScheduleDate">วันที่ที่จะประกาศ *</label>
+                <input id="annScheduleDate" type="date" class="form-control">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="annScheduleHour">เวลา (ชั่วโมง) *</label>
+                <select id="annScheduleHour" class="form-control">
+                  <option value="00">00 น.</option><option value="01">01 น.</option><option value="02">02 น.</option><option value="03">03 น.</option>
+                  <option value="04">04 น.</option><option value="05">05 น.</option><option value="06">06 น.</option><option value="07">07 น.</option>
+                  <option value="08">08 น.</option><option value="09">09 น.</option><option value="10">10 น.</option><option value="11">11 น.</option>
+                  <option value="12">12 น.</option><option value="13">13 น.</option><option value="14">14 น.</option><option value="15">15 น.</option>
+                  <option value="16">16 น.</option><option value="17">17 น.</option><option value="18">18 น.</option><option value="19">19 น.</option>
+                  <option value="20">20 น.</option><option value="21">21 น.</option><option value="22">22 น.</option><option value="23">23 น.</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="annScheduleMinute">นาที *</label>
+                <select id="annScheduleMinute" class="form-control">
+                  <option value="00">00 นาที</option><option value="05">05 นาที</option><option value="10">10 นาที</option><option value="15">15 นาที</option>
+                  <option value="20">20 นาที</option><option value="25">25 นาที</option><option value="30">30 นาที</option><option value="35">35 นาที</option>
+                  <option value="40">40 นาที</option><option value="45">45 นาที</option><option value="50">50 นาที</option><option value="55">55 นาที</option>
+                </select>
+              </div>
             </div>
           </div>
-          <label class="checkbox-row" id="annAutoLineRow" style="display:none; margin-top:10px; margin-bottom:0;">
+          <label class="checkbox-row" id="annAutoLineRow" style="display:none; margin-top:4px; margin-bottom:0;">
             <input type="checkbox" id="annSendToLineOnPublish" checked>
             <span>ส่งการ์ดประกาศเข้า LINE กลุ่มอัตโนมัติเมื่อถึงเวลา</span>
           </label>
@@ -7199,7 +7220,20 @@
     document.getElementById('annAttachment').value = ann ? (ann.attachmentUrl || '') : '';
     document.getElementById('annImageUrl').value = ann ? (ann.imageUrl || '') : '';
     document.getElementById('annPublishMode').value = (ann && ann.status === 'scheduled') ? 'scheduled' : 'published';
-    document.getElementById('annScheduledAt').value = (ann && ann.scheduledAt) ? String(ann.scheduledAt).slice(0, 16) : '';
+    const schedRaw = (ann && ann.scheduledAt) ? String(ann.scheduledAt) : '';
+    const clk = thaiNowClockParts();
+    if (schedRaw && schedRaw.indexOf('T') !== -1) {
+      const parts = schedRaw.split('T');
+      document.getElementById('annScheduleDate').value = parts[0] || clk.date;
+      const hm = (parts[1] || '08:00').slice(0, 5).split(':');
+      document.getElementById('annScheduleHour').value = hm[0] || '08';
+      const minNum = Math.floor((parseInt(hm[1] || '0', 10) || 0) / 5) * 5;
+      document.getElementById('annScheduleMinute').value = String(minNum).padStart(2, '0');
+    } else {
+      document.getElementById('annScheduleDate').value = clk.date;
+      document.getElementById('annScheduleHour').value = '08';
+      document.getElementById('annScheduleMinute').value = '00';
+    }
     document.getElementById('annSendToLineOnPublish').checked = ann ? (ann.sendToLineOnPublish !== false) : true;
     document.getElementById('annPinned').checked = ann ? !!ann.isPinned : false;
     previewAnnImage();
@@ -7215,9 +7249,15 @@
   window.handleSaveAnnouncement = async function (e) {
     e.preventDefault();
     const mode = document.getElementById('annPublishMode').value;
-    const schedAt = document.getElementById('annScheduledAt').value;
-    if (mode === 'scheduled' && !schedAt) {
-      return showToast('กรุณาเลือกวันและเวลาที่ต้องการตั้งเวลาประกาศ', 'error');
+    let schedAt = '';
+    if (mode === 'scheduled') {
+      const sDate = document.getElementById('annScheduleDate').value;
+      const sHour = document.getElementById('annScheduleHour').value || '08';
+      const sMin = document.getElementById('annScheduleMinute').value || '00';
+      if (!sDate) {
+        return showToast('กรุณาเลือกวันที่ที่ต้องการตั้งเวลาประกาศ', 'error');
+      }
+      schedAt = sDate + 'T' + sHour + ':' + sMin + ':00+07:00';
     }
     const payload = {
       announcementId: document.getElementById('annId').value,
