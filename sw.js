@@ -1,9 +1,11 @@
-const CACHE_NAME = 'homeroom-hub-shell-v2';
+const CACHE_NAME = 'homeroom-hub-shell-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon.ico',
   './icon.svg',
+  './icon-32.png',
   './icon-180.png',
   './icon-192.png',
   './icon-512.png'
