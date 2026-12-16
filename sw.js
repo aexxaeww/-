@@ -1,4 +1,4 @@
-const CACHE_NAME = 'homeroom-hub-shell-v1';
+const CACHE_NAME = 'homeroom-hub-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -33,6 +33,23 @@ self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Cache-first for face-api.js and AI neural net weights from jsdelivr CDN
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('@vladmandic/face-api') !== -1) {
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        return cached || fetch(req).then(function (res) {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(function (c) { c.put(req, copy); });
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   // Network-first for HTML/config so updates always arrive; fallback to cache when offline
