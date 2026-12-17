@@ -12321,7 +12321,7 @@
 
     for (var i = 0; i < files.length; i++) {
       try {
-        const dataUrl = await compressHighResImageFile(files[i], 1400, 0.88);
+        const dataUrl = await compressHighResImageFile(files[i], 1000, 0.82);
         const autoSt = missing[portfolioBatchPhotoItems.length];
         portfolioBatchPhotoItems.push({
           studentId: autoSt ? autoSt.studentId : '',
@@ -12338,25 +12338,72 @@
     e.preventDefault();
     const portfolioId = document.getElementById('ptfBatchPortfolioId').value;
     const mode = document.getElementById('ptfBatchMode').value;
-    let items = [];
+    const saveBtn = document.getElementById('ptfBatchSaveBtn');
+
     if (mode === 'photos') {
-      items = portfolioBatchPhotoItems.slice();
+      const items = portfolioBatchPhotoItems.slice();
       if (!items.length) return showToast('กรุณาเลือกรูปภาพอย่างน้อย 1 รูป', 'error');
-    } else {
-      const caption = (document.getElementById('ptfBatchSharedCaption').value || '').trim();
-      document.querySelectorAll('#ptfBatchStudentCheckList input.ptf-batch-st-chk:checked').forEach(function (chk) {
-        items.push({ studentId: chk.value, imageUrl: '', caption: caption, rank: 0 });
-      });
-      if (!items.length) return showToast('กรุณาติ๊กเลือกนักเรียนอย่างน้อย 1 คน', 'error');
+
+      setButtonLoading('ptfBatchSaveBtn', true, 'กำลังอัปโหลด 1/' + items.length + '...');
+      let okCount = 0;
+      let lastErr = '';
+      const failedItems = [];
+      try {
+        for (var i = 0; i < items.length; i++) {
+          if (saveBtn) saveBtn.textContent = 'กำลังอัปโหลด ' + (i + 1) + '/' + items.length + '...';
+          try {
+            const res = await callApi('apiSavePortfolioItem', state.token, {
+              portfolioId: portfolioId,
+              studentId: items[i].studentId || '',
+              imageUrl: items[i].imageUrl,
+              caption: items[i].caption || '',
+              rank: items[i].rank || 0
+            });
+            if (res && res.ok) {
+              okCount++;
+            } else {
+              lastErr = (res && res.error) || 'บันทึกไม่สำเร็จ';
+              failedItems.push(items[i]);
+            }
+          } catch (itemErr) {
+            lastErr = (itemErr && itemErr.message) ? itemErr.message : String(itemErr);
+            failedItems.push(items[i]);
+          }
+        }
+        portfolioBatchPhotoItems = failedItems;
+        if (okCount > 0 && !failedItems.length) {
+          closeDialog('portfolioBatchModal');
+          showToast('อัปโหลดผลงานทั้ง ' + okCount + ' รูปเข้า Google Drive เรียบร้อยแล้ว', 'success');
+          openPortfolioDetail(portfolioId);
+        } else if (okCount > 0) {
+          renderPortfolioBatchPhotoRows();
+          showToast('บันทึกสำเร็จ ' + okCount + ' รูป, ไม่สำเร็จ ' + failedItems.length + ' รูป: ' + lastErr, 'error');
+          openPortfolioDetail(portfolioId);
+        } else {
+          showToast('บันทึกไม่สำเร็จ: ' + (lastErr || 'กรุณาตรวจสอบการ Deploy Code.gs'), 'error');
+        }
+      } finally {
+        setButtonLoading('ptfBatchSaveBtn', false);
+      }
+      return;
     }
+
+    const caption = (document.getElementById('ptfBatchSharedCaption').value || '').trim();
+    const studentItems = [];
+    document.querySelectorAll('#ptfBatchStudentCheckList input.ptf-batch-st-chk:checked').forEach(function (chk) {
+      studentItems.push({ studentId: chk.value, imageUrl: '', caption: caption, rank: 0 });
+    });
+    if (!studentItems.length) return showToast('กรุณาติ๊กเลือกนักเรียนอย่างน้อย 1 คน', 'error');
 
     setButtonLoading('ptfBatchSaveBtn', true, 'กำลังบันทึกทั้งหมด...');
     try {
-      const res = await callApi('apiSavePortfolioItemsBatch', state.token, { portfolioId: portfolioId, items: items });
+      const res = await callApi('apiSavePortfolioItemsBatch', state.token, { portfolioId: portfolioId, items: studentItems });
       if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
       closeDialog('portfolioBatchModal');
       showToast(res.message || 'บันทึกผลงานทั้งหมดเรียบร้อยแล้ว', 'success');
       openPortfolioDetail(portfolioId);
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + (err && err.message ? err.message : err), 'error');
     } finally {
       setButtonLoading('ptfBatchSaveBtn', false);
     }
