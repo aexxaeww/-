@@ -3821,8 +3821,8 @@
         <input type="hidden" id="ptfItemPortfolioId">
         <div class="form-grid">
           <div class="form-group">
-            <label for="ptfItemStudent">เลือกนักเรียน *</label>
-            <select id="ptfItemStudent" class="form-control" required></select>
+            <label for="ptfItemStudent">เลือกนักเรียน</label>
+            <select id="ptfItemStudent" class="form-control"></select>
           </div>
           <div class="form-group">
             <label for="ptfItemRank">อันดับผลงานดีเด่น</label>
@@ -3855,6 +3855,57 @@
       <div class="dialog-footer">
         <button type="button" class="btn btn-secondary" onclick="closeDialog('portfolioItemModal')">ยกเลิก</button>
         <button type="submit" id="ptfItemSaveBtn" class="btn btn-primary">บันทึกผลงาน</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Batch Add Students / Multi-Photo Portfolio Modal (Teacher) -->
+  <dialog id="portfolioBatchModal" class="app-dialog dialog-lg">
+    <div class="dialog-header">
+      <h3>📸 เพิ่มผลงานหลายคนพร้อมกัน / เช็คส่งงานยกชุด</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('portfolioBatchModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="portfolioBatchForm" onsubmit="handleSavePortfolioBatch(event)" style="display:flex; flex-direction:column; min-height:0; flex:1;">
+      <div class="dialog-body">
+        <input type="hidden" id="ptfBatchPortfolioId">
+        <input type="hidden" id="ptfBatchMode" value="students">
+
+        <div class="filter-pills" style="margin-bottom:14px;">
+          <button type="button" id="ptfBatchTabStudents" class="filter-pill active" onclick="switchPortfolioBatchTab('students')">☑️ ติ๊กเลือกนักเรียนหลายคน (ลงชื่อส่งงาน)</button>
+          <button type="button" id="ptfBatchTabPhotos" class="filter-pill" onclick="switchPortfolioBatchTab('photos')">📷 อัปโหลดหลายรูปพร้อมกัน (เข้า Drive)</button>
+        </div>
+
+        <div id="ptfBatchStudentsPane">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span style="font-size:13px; color:var(--text-secondary);">เลือกนักเรียนที่ส่งงานนี้แล้วทั้งหมดในครั้งเดียว (สามารถกด "แก้ไข" เพิ่มรูปภาพทีหลังได้)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="toggleAllBatchStudents(true)">เลือกทั้งหมด</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAllBatchStudents(false)">ล้างการเลือก</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <input id="ptfBatchSharedCaption" type="text" class="form-control" placeholder="หมายเหตุร่วม (ถ้ามี) เช่น ส่งงานครบเรียบร้อย">
+          </div>
+          <div id="ptfBatchStudentCheckList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px; max-height:300px; overflow-y:auto; padding:2px;"></div>
+        </div>
+
+        <div id="ptfBatchPhotosPane" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding:12px; border:1px dashed var(--border); border-radius:12px; background:#f8fafc;">
+            <div>
+              <div style="font-weight:700; font-size:14px;">เลือกรูปภาพผลงานทั้งหมดพร้อมกัน (เลือกได้หลายรูป)</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">ระบบจะย่อขนาด HD อัตโนมัติ จับคู่ชื่อนักเรียนให้เบื้องต้น หรือเปลี่ยนชื่อภายหลังได้</div>
+            </div>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer; margin:0;">
+              📷 เลือกหลายรูปพร้อมกัน
+              <input type="file" id="ptfBatchFiles" multiple accept="image/*" style="display:none;" onchange="handlePortfolioBatchFiles(event)">
+            </label>
+          </div>
+          <div id="ptfBatchPhotoRows" style="display:flex; flex-direction:column; gap:10px; max-height:320px; overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('portfolioBatchModal')">ยกเลิก</button>
+        <button type="submit" id="ptfBatchSaveBtn" class="btn btn-primary">💾 บันทึกทั้งหมด</button>
       </div>
     </form>
   </dialog>
@@ -5810,6 +5861,30 @@
           }
           saveMockDb(db);
           return resolve({ ok: true, message: 'บันทึกผลงานนักเรียนเรียบร้อยแล้ว' });
+        }
+
+        if (fnName === 'apiSavePortfolioItemsBatch') {
+          const auth = getAuth(args[0], 'teacher');
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          if (!db.portfolioItems) db.portfolioItems = [];
+          const p = args[1] || {};
+          const list = Array.isArray(p.items) ? p.items : [];
+          list.forEach(function (entry, idx) {
+            db.portfolioItems.unshift({
+              itemId: 'ART-' + Date.now() + '_' + idx,
+              portfolioId: p.portfolioId,
+              studentId: entry.studentId || '',
+              imageUrl: entry.imageUrl || '',
+              caption: entry.caption || '',
+              rank: Number(entry.rank) || 0,
+              likes: [],
+              createdBy: auth.user.fullName,
+              createdAt: now,
+              updatedAt: now
+            });
+          });
+          saveMockDb(db);
+          return resolve({ ok: true, count: list.length, message: 'บันทึกผลงานทั้งหมด ' + list.length + ' รายการเรียบร้อยแล้ว (โหมดจำลอง)' });
         }
 
         if (fnName === 'apiDeletePortfolioItem') {
@@ -11923,7 +11998,9 @@
           const img = safeImgSrc(it.imageUrl);
           return '<article class="portfolio-card">' +
             '<div class="portfolio-thumb">' +
-              (img ? '<img src="' + esc(img) + '" alt="' + esc(it.studentName) + '">' : '') +
+              (img
+                ? '<img src="' + esc(img) + '" alt="' + esc(it.studentName) + '">'
+                : '<div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#15803d; background:#f0fdf4; font-size:13px; font-weight:600; padding:12px; text-align:center;"><span style="font-size:26px;">✅</span><span>ส่งงานแล้ว</span><span style="font-size:11.5px; color:#64748b; font-weight:400;">(กดแก้ไขเพื่อเพิ่มรูปภาพภายหลังได้)</span></div>') +
               (it.rank >= 1 && it.rank <= 3 ? '<span class="rank-pill rank-' + it.rank + '">' + rankLabel(it.rank) + '</span>' : '') +
             '</div>' +
             '<div style="padding:12px 14px; display:flex; flex-direction:column; gap:8px; flex:1;">' +
@@ -11951,7 +12028,12 @@
           '<h2>🎨 ' + esc(p.title) + '</h2>' +
           '<p>' + esc(p.subject || 'ผลงานนักเรียน') + (p.description ? ' — ' + esc(p.description) : '') + '</p>' +
         '</div>' +
-        (isTeacher ? '<div class="page-actions"><button type="button" class="btn btn-primary" onclick="openPortfolioItemModal()">+ เพิ่มผลงานนักเรียน</button></div>' : '') +
+        (isTeacher
+          ? '<div class="page-actions" style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-secondary" onclick="openPortfolioBatchModal()">📸 เพิ่มหลายคน / หลายรูปพร้อมกัน</button>' +
+              '<button type="button" class="btn btn-primary" onclick="openPortfolioItemModal()">+ เพิ่มผลงานรายคน</button>' +
+            '</div>'
+          : '') +
       '</div>' +
       podiumHtml + missingHtml + galleryHtml;
   }
@@ -12050,10 +12132,10 @@
     const students = (d.students || state.students || []).slice().sort(function (a, b) {
       return (parseInt(a.studentNo, 10) || 9999) - (parseInt(b.studentNo, 10) || 9999);
     });
-    sel.innerHTML = students.map(function (s) {
+    sel.innerHTML = '<option value="">⏳ ยังไม่ระบุชื่อนักเรียน (ค่อยเลือกภายหลัง)</option>' + students.map(function (s) {
       return '<option value="' + esc(s.studentId) + '">' + (s.studentNo ? 'เลขที่ ' + esc(s.studentNo) + ' ' : '') + esc(s.fullName) + '</option>';
     }).join('');
-    if (item && item.studentId) sel.value = item.studentId;
+    sel.value = (item && item.studentId) ? item.studentId : '';
     document.getElementById('ptfItemRank').value = item && item.rank ? String(item.rank) : '0';
     document.getElementById('ptfItemImageUrl').value = item ? (item.imageUrl || '') : '';
     document.getElementById('ptfItemCaption').value = item ? (item.caption || '') : '';
@@ -12077,7 +12159,7 @@
       imageUrl: document.getElementById('ptfItemImageUrl').value.trim(),
       caption: document.getElementById('ptfItemCaption').value.trim()
     };
-    if (!payload.imageUrl) return showToast('กรุณาแนบรูปภาพผลงานนักเรียน', 'error');
+    if (!payload.imageUrl && !payload.studentId) return showToast('กรุณาแนบรูปภาพผลงานหรือเลือกนักเรียน', 'error');
     setButtonLoading('ptfItemSaveBtn', true, 'กำลังบันทึก...');
     try {
       const res = await callApi('apiSavePortfolioItem', state.token, payload);
@@ -12112,6 +12194,140 @@
       }
     } else if (!res || !res.ok) {
       showToast((res && res.error) || 'ไม่สามารถกดถูกใจได้', 'error');
+    }
+  };
+
+  let portfolioBatchPhotoItems = [];
+
+  window.openPortfolioBatchModal = function () {
+    const d = state.selectedPortfolioDetail;
+    if (!d || !d.portfolio) return;
+    document.getElementById('portfolioBatchForm').reset();
+    document.getElementById('ptfBatchPortfolioId').value = d.portfolio.portfolioId;
+    portfolioBatchPhotoItems = [];
+    document.getElementById('ptfBatchPhotoRows').innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">ยังไม่ได้เลือกรูปภาพ กดปุ่ม "📷 เลือกหลายรูปพร้อมกัน" ด้านบนได้เลย</div>';
+
+    const missingIds = {};
+    (d.missingStudents || []).forEach(function (s) { missingIds[s.studentId] = true; });
+    const students = (d.students || state.students || []).slice().sort(function (a, b) {
+      return (parseInt(a.studentNo, 10) || 9999) - (parseInt(b.studentNo, 10) || 9999);
+    });
+
+    const listEl = document.getElementById('ptfBatchStudentCheckList');
+    listEl.innerHTML = students.map(function (s) {
+      const isMissing = !!missingIds[s.studentId];
+      return '<label class="checkbox-row" style="margin:0; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:' + (isMissing ? '#ffffff' : '#f8fafc') + '; opacity:' + (isMissing ? '1' : '0.65') + ';">' +
+        '<input type="checkbox" class="ptf-batch-st-chk" value="' + esc(s.studentId) + '"' + (isMissing ? '' : '') + '>' +
+        '<span style="font-size:13px;">' + (s.studentNo ? 'เลขที่ ' + esc(s.studentNo) + ' ' : '') + esc(s.fullName) + (isMissing ? '' : ' <small style="color:var(--success);">(ส่งแล้ว)</small>') + '</span>' +
+      '</label>';
+    }).join('');
+
+    switchPortfolioBatchTab('students');
+    openDialog('portfolioBatchModal');
+  };
+
+  window.switchPortfolioBatchTab = function (mode) {
+    document.getElementById('ptfBatchMode').value = mode;
+    const isStudents = mode === 'students';
+    document.getElementById('ptfBatchStudentsPane').style.display = isStudents ? 'block' : 'none';
+    document.getElementById('ptfBatchPhotosPane').style.display = isStudents ? 'none' : 'block';
+    document.getElementById('ptfBatchTabStudents').className = 'filter-pill' + (isStudents ? ' active' : '');
+    document.getElementById('ptfBatchTabPhotos').className = 'filter-pill' + (!isStudents ? ' active' : '');
+  };
+
+  window.toggleAllBatchStudents = function (checked) {
+    document.querySelectorAll('#ptfBatchStudentCheckList input.ptf-batch-st-chk').forEach(function (chk) {
+      chk.checked = !!checked;
+    });
+  };
+
+  function renderPortfolioBatchPhotoRows() {
+    const container = document.getElementById('ptfBatchPhotoRows');
+    if (!container) return;
+    if (!portfolioBatchPhotoItems.length) {
+      container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">ยังไม่ได้เลือกรูปภาพ กดปุ่ม "📷 เลือกหลายรูปพร้อมกัน" ด้านบนได้เลย</div>';
+      return;
+    }
+    const d = state.selectedPortfolioDetail || {};
+    const students = (d.students || state.students || []).slice().sort(function (a, b) {
+      return (parseInt(a.studentNo, 10) || 9999) - (parseInt(b.studentNo, 10) || 9999);
+    });
+    const optsHtml = function (selectedId) {
+      return '<option value="">⏳ ยังไม่ระบุชื่อนักเรียน (ค่อยแก้ภายหลัง)</option>' + students.map(function (s) {
+        return '<option value="' + esc(s.studentId) + '"' + (s.studentId === selectedId ? ' selected' : '') + '>' +
+          (s.studentNo ? 'เลขที่ ' + esc(s.studentNo) + ' ' : '') + esc(s.fullName) + '</option>';
+      }).join('');
+    };
+
+    container.innerHTML = portfolioBatchPhotoItems.map(function (row, idx) {
+      return '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px; border:1px solid var(--border); border-radius:12px; background:#fff;">' +
+        '<img src="' + esc(row.imageUrl) + '" alt="รูปที่ ' + (idx + 1) + '" style="width:68px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--border); flex-shrink:0;">' +
+        '<div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:6px;">' +
+          '<select class="form-control" onchange="portfolioBatchUpdateField(' + idx + ', \'studentId\', this.value)">' + optsHtml(row.studentId) + '</select>' +
+          '<input type="text" class="form-control" placeholder="หมายเหตุ (ถ้ามี)" value="' + esc(row.caption || '') + '" oninput="portfolioBatchUpdateField(' + idx + ', \'caption\', this.value)">' +
+        '</div>' +
+        '<button type="button" class="btn btn-danger-soft btn-sm" onclick="removePortfolioBatchPhotoRow(' + idx + ')">ลบ</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  window.portfolioBatchUpdateField = function (idx, field, val) {
+    if (portfolioBatchPhotoItems[idx]) portfolioBatchPhotoItems[idx][field] = val;
+  };
+
+  window.removePortfolioBatchPhotoRow = function (idx) {
+    portfolioBatchPhotoItems.splice(idx, 1);
+    renderPortfolioBatchPhotoRows();
+  };
+
+  window.handlePortfolioBatchFiles = async function (e) {
+    const files = Array.from((e.target && e.target.files) || []);
+    if (!files.length) return;
+    const d = state.selectedPortfolioDetail || {};
+    const missing = (d.missingStudents || []).slice();
+    const container = document.getElementById('ptfBatchPhotoRows');
+    if (container) container.innerHTML = '<div style="text-align:center; padding:18px; color:var(--primary);">กำลังเตรียมรูปภาพ ' + files.length + ' รูป...</div>';
+
+    for (var i = 0; i < files.length; i++) {
+      try {
+        const dataUrl = await compressHighResImageFile(files[i], 1400, 0.88);
+        const autoSt = missing[portfolioBatchPhotoItems.length];
+        portfolioBatchPhotoItems.push({
+          studentId: autoSt ? autoSt.studentId : '',
+          imageUrl: dataUrl,
+          caption: '',
+          rank: 0
+        });
+      } catch (err) {}
+    }
+    renderPortfolioBatchPhotoRows();
+  };
+
+  window.handleSavePortfolioBatch = async function (e) {
+    e.preventDefault();
+    const portfolioId = document.getElementById('ptfBatchPortfolioId').value;
+    const mode = document.getElementById('ptfBatchMode').value;
+    let items = [];
+    if (mode === 'photos') {
+      items = portfolioBatchPhotoItems.slice();
+      if (!items.length) return showToast('กรุณาเลือกรูปภาพอย่างน้อย 1 รูป', 'error');
+    } else {
+      const caption = (document.getElementById('ptfBatchSharedCaption').value || '').trim();
+      document.querySelectorAll('#ptfBatchStudentCheckList input.ptf-batch-st-chk:checked').forEach(function (chk) {
+        items.push({ studentId: chk.value, imageUrl: '', caption: caption, rank: 0 });
+      });
+      if (!items.length) return showToast('กรุณาติ๊กเลือกนักเรียนอย่างน้อย 1 คน', 'error');
+    }
+
+    setButtonLoading('ptfBatchSaveBtn', true, 'กำลังบันทึกทั้งหมด...');
+    try {
+      const res = await callApi('apiSavePortfolioItemsBatch', state.token, { portfolioId: portfolioId, items: items });
+      if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      closeDialog('portfolioBatchModal');
+      showToast(res.message || 'บันทึกผลงานทั้งหมดเรียบร้อยแล้ว', 'success');
+      openPortfolioDetail(portfolioId);
+    } finally {
+      setButtonLoading('ptfBatchSaveBtn', false);
     }
   };
 
