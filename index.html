@@ -2501,6 +2501,39 @@
     }
     .lightbox-sidebar-body { padding: 14px 16px; gap: 10px; }
   }
+
+  /* ===== Drag & Drop Upload Zones ===== */
+  .upload-dropzone {
+    border: 1.5px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .upload-dropzone.drag-over {
+    border-color: #0284c7;
+    background: #e0f2fe;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+  }
+  .portfolio-thumb.drag-over {
+    outline: 3px dashed #16a34a;
+    outline-offset: -4px;
+    background: #dcfce7 !important;
+  }
+  .portfolio-thumb-uploading {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 4;
+  }
 </style>
 
 </head>
@@ -2809,13 +2842,16 @@
 
         <div class="form-group">
           <label for="annImageUrl">🖼️ แนบรูปภาพประกาศ / ภาพเอกสาร (แสดงบนเว็บและส่งเป็นการ์ดภาพใน LINE)</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input id="annImageUrl" type="text" class="form-control" style="flex:1; min-width:200px;" placeholder="วางลิงก์รูปภาพ https://... หรือกดเลือกรูปจากเครื่อง" oninput="previewAnnImage()">
-            <label class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">
-              📷 เลือกรูปจากเครื่อง
-              <input type="file" id="annImageFile" accept="image/*" style="display:none;" onchange="handleAnnImageUpload(event)">
-            </label>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="clearAnnImage()">ล้างรูป</button>
+          <div class="upload-dropzone" ondragover="handleZoneDragOver(event, this)" ondragleave="handleZoneDragLeave(this)" ondrop="handleAnnImageDrop(event, this)">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input id="annImageUrl" type="text" class="form-control" style="flex:1; min-width:200px;" placeholder="วางลิงก์รูปภาพ หรือลากไฟล์รูปมาวางในกรอบนี้" oninput="previewAnnImage()">
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">
+                📷 เลือกรูปจากเครื่อง
+                <input type="file" id="annImageFile" accept="image/*" style="display:none;" onchange="handleAnnImageUpload(event)">
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="clearAnnImage()">ล้างรูป</button>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">💡 ลากรูปภาพจากคอมพิวเตอร์มาวางในกรอบนี้ได้เลย</div>
           </div>
           <div id="annImagePreviewBox" style="display:none; margin-top:8px;">
             <img id="annImagePreviewImg" src="" alt="ตัวอย่างรูปประกาศ" style="max-height:180px; max-width:100%; border-radius:10px; border:1px solid var(--border); object-fit:contain;">
@@ -3985,12 +4021,15 @@
         </div>
         <div class="form-group">
           <label for="ptfItemImageUrl">รูปภาพผลงาน / หลักฐานการส่งงาน *</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input id="ptfItemImageUrl" type="text" class="form-control" style="flex:1; min-width:200px;" placeholder="วางลิงก์รูปภาพหรืออัปโหลดจากเครื่อง" oninput="previewPortfolioItemImage()">
-            <label class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">
-              📷 เลือกรูปผลงาน
-              <input type="file" id="ptfItemImageFile" accept="image/*" style="display:none;" onchange="handlePortfolioItemImageUpload(event)">
-            </label>
+          <div class="upload-dropzone" ondragover="handleZoneDragOver(event, this)" ondragleave="handleZoneDragLeave(this)" ondrop="handlePortfolioItemImageDrop(event, this)">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input id="ptfItemImageUrl" type="text" class="form-control" style="flex:1; min-width:200px;" placeholder="วางลิงก์รูปภาพ หรือลากไฟล์รูปมาวางในกรอบนี้" oninput="previewPortfolioItemImage()">
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">
+                📷 เลือกรูปผลงาน
+                <input type="file" id="ptfItemImageFile" accept="image/*" style="display:none;" onchange="handlePortfolioItemImageUpload(event)">
+              </label>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">💡 ลากรูปภาพจากคอมพิวเตอร์มาวางในกรอบนี้ได้เลย</div>
           </div>
           <div id="ptfItemPreviewBox" style="display:none; margin-top:10px; text-align:center;">
             <img id="ptfItemPreviewImg" src="" alt="ตัวอย่างผลงาน" style="max-height:220px; max-width:100%; border-radius:12px; border:1px solid var(--border); object-fit:contain;">
@@ -4039,9 +4078,9 @@
         </div>
 
         <div id="ptfBatchPhotosPane" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding:12px; border:1px dashed var(--border); border-radius:12px; background:#f8fafc;">
+          <div class="upload-dropzone" ondragover="handleZoneDragOver(event, this)" ondragleave="handleZoneDragLeave(this)" ondrop="handlePortfolioBatchDrop(event, this)" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <div>
-              <div style="font-weight:700; font-size:14px;">เลือกรูปภาพผลงานทั้งหมดพร้อมกัน (เลือกได้หลายรูป)</div>
+              <div style="font-weight:700; font-size:14px;">ลากรูปภาพหลายรูปมาวางที่นี่ หรือกดเลือกไฟล์</div>
               <div style="font-size:12.5px; color:var(--text-muted);">ระบบจะย่อขนาด HD อัตโนมัติ จับคู่ชื่อนักเรียนให้เบื้องต้น หรือเปลี่ยนชื่อภายหลังได้</div>
             </div>
             <label class="btn btn-primary btn-sm" style="cursor:pointer; margin:0;">
@@ -12201,10 +12240,12 @@
       : '<div class="portfolio-grid">' + items.map(function (it) {
           const img = safeImgSrc(it.imageUrl);
           return '<article class="portfolio-card">' +
-            '<div class="portfolio-thumb" style="' + (img ? 'cursor:zoom-in;' : '') + '"' + (img ? ' onclick="openPortfolioLightbox(\'' + esc(it.itemId) + '\')"' : '') + '>' +
+            '<div class="portfolio-thumb" style="' + (img ? 'cursor:zoom-in;' : '') + '"' +
+              (img ? ' onclick="openPortfolioLightbox(\'' + esc(it.itemId) + '\')"' : '') +
+              (isTeacher ? ' ondragover="handleZoneDragOver(event, this)" ondragleave="handleZoneDragLeave(this)" ondrop="handlePortfolioCardDrop(event, this, \'' + esc(it.itemId) + '\')"' : '') + '>' +
               (img
                 ? '<img src="' + esc(img) + '" alt="' + esc(it.studentName) + '">'
-                : '<div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#15803d; background:#f0fdf4; font-size:13px; font-weight:600; padding:12px; text-align:center;"><span style="font-size:26px;">✅</span><span>ส่งงานแล้ว</span><span style="font-size:11.5px; color:#64748b; font-weight:400;">(กดแก้ไขเพื่อเพิ่มรูปภาพภายหลังได้)</span></div>') +
+                : '<div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#15803d; background:#f0fdf4; font-size:13px; font-weight:600; padding:12px; text-align:center;"><span style="font-size:26px;">✅</span><span>ส่งงานแล้ว</span><span style="font-size:11.5px; color:#64748b; font-weight:400;">(ลากรูปมาวางที่นี่ หรือกดแก้ไขเพื่อเพิ่มภาพ)</span></div>') +
               (it.rank >= 1 && it.rank <= 3 ? '<span class="rank-pill rank-' + it.rank + '">' + rankLabel(it.rank) + '</span>' : '') +
             '</div>' +
             '<div style="padding:12px 14px; display:flex; flex-direction:column; gap:8px; flex:1;">' +
@@ -12516,6 +12557,80 @@
     if (e.key === 'ArrowLeft') { e.preventDefault(); window.stepPortfolioLightbox(-1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); window.stepPortfolioLightbox(1); }
   });
+
+  /* ---- Drag & Drop Image Upload Helpers ---- */
+
+  window.handleZoneDragOver = function (e, el) {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    if (el && !el.classList.contains('drag-over')) el.classList.add('drag-over');
+  };
+
+  window.handleZoneDragLeave = function (el) {
+    if (el) el.classList.remove('drag-over');
+  };
+
+  window.handleAnnImageDrop = async function (e, el) {
+    e.preventDefault();
+    if (el) el.classList.remove('drag-over');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    await window.handleAnnImageUpload({ target: { files: [file] } });
+  };
+
+  window.handlePortfolioItemImageDrop = async function (e, el) {
+    e.preventDefault();
+    if (el) el.classList.remove('drag-over');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    await window.handlePortfolioItemImageUpload({ target: { files: [file] } });
+  };
+
+  window.handlePortfolioBatchDrop = async function (e, el) {
+    e.preventDefault();
+    if (el) el.classList.remove('drag-over');
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
+    await window.handlePortfolioBatchFiles({ target: { files: files } });
+  };
+
+  window.handlePortfolioCardDrop = async function (e, el, itemId) {
+    e.preventDefault();
+    if (el) el.classList.remove('drag-over');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+      return showToast('กรุณาลากไฟล์รูปภาพ (JPG, PNG, WebP) มาวางครับ', 'error');
+    }
+    const d = state.selectedPortfolioDetail;
+    const item = d && (d.items || []).find(function (x) { return x.itemId === itemId; });
+    if (!d || !item) return;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'portfolio-thumb-uploading';
+    overlay.innerHTML = '<div class="spinner" style="width:24px; height:24px; border-width:3px; margin:0;"></div><span>กำลังอัปโหลด...</span>';
+    if (el) el.appendChild(overlay);
+
+    try {
+      const dataUrl = await compressHighResImageFile(file, 1200, 0.85);
+      const res = await callApi('apiSavePortfolioItem', state.token, {
+        itemId: item.itemId,
+        portfolioId: d.portfolio.portfolioId,
+        studentId: item.studentId || '',
+        rank: item.rank || 0,
+        imageUrl: dataUrl,
+        caption: item.caption || ''
+      });
+      if (!res || !res.ok) {
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        return showToast((res && res.error) || 'อัปโหลดรูปภาพไม่สำเร็จ', 'error');
+      }
+      showToast('อัปโหลดรูปผลงานของ ' + item.studentName + ' เรียบร้อยแล้ว', 'success');
+      openPortfolioDetail(d.portfolio.portfolioId);
+    } catch (err) {
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      showToast('อัปโหลดไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
+    }
+  };
 
   let portfolioBatchPhotoItems = [];
 
