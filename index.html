@@ -7472,11 +7472,14 @@
     updateAnnouncementsList();
   };
 
+  let annUploadedDataUrl = '';
+
   window.previewAnnImage = function () {
     const val = (document.getElementById('annImageUrl').value || '').trim();
+    const raw = (val && val !== '[เลือกรูปภาพจากเครื่องแล้ว]') ? val : annUploadedDataUrl;
     const box = document.getElementById('annImagePreviewBox');
     const img = document.getElementById('annImagePreviewImg');
-    const src = safeImgSrc(val);
+    const src = safeImgSrc(raw);
     if (src) {
       img.src = src;
       box.style.display = 'block';
@@ -7487,6 +7490,7 @@
   };
 
   window.clearAnnImage = function () {
+    annUploadedDataUrl = '';
     document.getElementById('annImageUrl').value = '';
     const f = document.getElementById('annImageFile');
     if (f) f.value = '';
@@ -7497,8 +7501,9 @@
     const file = e.target && e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const dataUrl = await compressHighResImageFile(file, 1600, 0.9);
-      document.getElementById('annImageUrl').value = dataUrl;
+      const dataUrl = await compressHighResImageFile(file, 1200, 0.85);
+      annUploadedDataUrl = dataUrl;
+      document.getElementById('annImageUrl').value = '[เลือกรูปภาพจากเครื่องแล้ว]';
       previewAnnImage();
     } catch (err) {
       showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
@@ -7522,6 +7527,7 @@
     document.getElementById('annDueDate').value = ann ? (ann.dueDate || '') : '';
     document.getElementById('annContent').value = ann ? ann.content : '';
     document.getElementById('annAttachment').value = ann ? (ann.attachmentUrl || '') : '';
+    annUploadedDataUrl = '';
     document.getElementById('annImageUrl').value = ann ? (ann.imageUrl || '') : '';
     document.getElementById('annPublishMode').value = (ann && ann.status === 'scheduled') ? 'scheduled' : 'published';
     const schedRaw = (ann && ann.scheduledAt) ? String(ann.scheduledAt) : '';
@@ -7563,6 +7569,8 @@
       }
       schedAt = sDate + 'T' + sHour + ':' + sMin + ':00+07:00';
     }
+    const rawAnnInput = document.getElementById('annImageUrl').value.trim();
+    const finalAnnImageUrl = (rawAnnInput && rawAnnInput !== '[เลือกรูปภาพจากเครื่องแล้ว]') ? rawAnnInput : annUploadedDataUrl;
     const payload = {
       announcementId: document.getElementById('annId').value,
       title: document.getElementById('annTitle').value.trim(),
@@ -7571,7 +7579,7 @@
       dueDate: document.getElementById('annDueDate').value,
       content: document.getElementById('annContent').value.trim(),
       attachmentUrl: document.getElementById('annAttachment').value.trim(),
-      imageUrl: document.getElementById('annImageUrl').value.trim(),
+      imageUrl: finalAnnImageUrl,
       status: mode,
       scheduledAt: mode === 'scheduled' ? schedAt : '',
       sendToLineOnPublish: document.getElementById('annSendToLineOnPublish').checked,
@@ -12297,11 +12305,14 @@
     }
   };
 
+  let ptfItemUploadedDataUrl = '';
+
   window.previewPortfolioItemImage = function () {
     const val = (document.getElementById('ptfItemImageUrl').value || '').trim();
+    const raw = (val && val !== '[เลือกรูปภาพจากเครื่องแล้ว]') ? val : ptfItemUploadedDataUrl;
     const box = document.getElementById('ptfItemPreviewBox');
     const img = document.getElementById('ptfItemPreviewImg');
-    const src = safeImgSrc(val);
+    const src = safeImgSrc(raw);
     if (src) { img.src = src; box.style.display = 'block'; }
     else { img.src = ''; box.style.display = 'none'; }
   };
@@ -12310,8 +12321,9 @@
     const file = e.target && e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const dataUrl = await compressHighResImageFile(file, 1600, 0.9);
-      document.getElementById('ptfItemImageUrl').value = dataUrl;
+      const dataUrl = await compressHighResImageFile(file, 1200, 0.85);
+      ptfItemUploadedDataUrl = dataUrl;
+      document.getElementById('ptfItemImageUrl').value = '[เลือกรูปภาพจากเครื่องแล้ว]';
       previewPortfolioItemImage();
     } catch (err) {
       showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
@@ -12321,6 +12333,7 @@
   window.openPortfolioItemModal = function (item) {
     const d = state.selectedPortfolioDetail;
     if (!d || !d.portfolio) return;
+    ptfItemUploadedDataUrl = '';
     document.getElementById('portfolioItemForm').reset();
     document.getElementById('ptfItemModalTitle').textContent = item ? 'แก้ไขผลงานนักเรียน' : 'เพิ่มผลงานนักเรียน (หลักฐานภาพ)';
     document.getElementById('ptfItemId').value = item ? item.itemId : '';
@@ -12349,12 +12362,14 @@
 
   window.handleSavePortfolioItem = async function (e) {
     e.preventDefault();
+    const rawPtfInput = document.getElementById('ptfItemImageUrl').value.trim();
+    const finalPtfImg = (rawPtfInput && rawPtfInput !== '[เลือกรูปภาพจากเครื่องแล้ว]') ? rawPtfInput : ptfItemUploadedDataUrl;
     const payload = {
       itemId: document.getElementById('ptfItemId').value,
       portfolioId: document.getElementById('ptfItemPortfolioId').value,
       studentId: document.getElementById('ptfItemStudent').value,
       rank: Number(document.getElementById('ptfItemRank').value) || 0,
-      imageUrl: document.getElementById('ptfItemImageUrl').value.trim(),
+      imageUrl: finalPtfImg,
       caption: document.getElementById('ptfItemCaption').value.trim()
     };
     if (!payload.imageUrl && !payload.studentId) return showToast('กรุณาแนบรูปภาพผลงานหรือเลือกนักเรียน', 'error');
