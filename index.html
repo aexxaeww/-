@@ -3714,13 +3714,13 @@
   <!-- Teacher Behavior Note & Positive Star Rewards Modal -->
   <dialog id="behaviorNoteModal" class="app-dialog dialog-sm">
     <div class="dialog-header">
-      <h3>บันทึกพฤติกรรม & แต้มความดี (ดาวสะสม)</h3>
+      <h3>บันทึกพฤติกรรม & คะแนนดาว (เพิ่ม / ลดดาว)</h3>
       <button type="button" class="dialog-close" onclick="closeDialog('behaviorNoteModal')" aria-label="ปิด">✕</button>
     </div>
     <form id="behaviorNoteForm" onsubmit="handleSaveBehaviorNote(event)">
       <div class="dialog-body">
         <div class="alert-box alert-info" style="font-size:12.5px; margin-bottom:12px;">
-          <div>🔒 ปกติข้อมูลนี้จะเห็น <strong>เฉพาะครูเท่านั้น</strong> — แต่หากติ๊ก <strong>"แชร์ให้ผู้ปกครองดูได้"</strong> ด้านล่าง ผู้ปกครองจะเห็นดาวสะสมความดีในหน้าหลักครับ</div>
+          <div>💡 หากติ๊ก <strong>"แจ้งเตือนให้ผู้ปกครองเห็น"</strong> ด้านล่าง รายการนี้จะแสดงในเมนู <strong>บันทึกพฤติกรรม</strong> ของผู้ปกครองเพื่อให้กดรับทราบและตอบกลับได้ครับ</div>
         </div>
         <div class="form-group">
           <label for="bnStudentSelect">นักเรียน *</label>
@@ -3737,37 +3737,68 @@
               <option value="ชื่นชม/จุดเด่น">ชื่นชม / จุดเด่น</option>
               <option value="การเรียน">การเรียน / การอ่านเขียน</option>
               <option value="พฤติกรรม/อารมณ์">พฤติกรรม / อารมณ์</option>
+              <option value="ตักเตือน/ทำผิดระเบียบ">ตักเตือน / ทำผิดระเบียบ</option>
               <option value="ต้องดูแลเป็นพิเศษ">ต้องดูแลเป็นพิเศษ</option>
               <option value="ทั่วไป">ทั่วไป</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="bnPoints">⭐ ดาวความดี</label>
+            <label for="bnPoints">⭐ เพิ่ม / ลดดาว</label>
             <select id="bnPoints" class="form-control">
               <option value="0">0 (บันทึกทั่วไป)</option>
-              <option value="1">+1 ดาว</option>
-              <option value="2">+2 ดาว</option>
-              <option value="3">+3 ดาว</option>
-              <option value="5">+5 ดาว (ดีเยี่ยม)</option>
+              <optgroup label="⭐ เพิ่มดาว (ความดี / กิจกรรม)">
+                <option value="1">+1 ดาว</option>
+                <option value="2">+2 ดาว</option>
+                <option value="3">+3 ดาว</option>
+                <option value="5">+5 ดาว (ดีเยี่ยม)</option>
+              </optgroup>
+              <optgroup label="⚠️ ลดดาว (ตักเตือน / ทำผิด)">
+                <option value="-1">-1 ดาว</option>
+                <option value="-2">-2 ดาว</option>
+                <option value="-3">-3 ดาว</option>
+                <option value="-5">-5 ดาว</option>
+              </optgroup>
             </select>
           </div>
         </div>
         <div class="form-group">
           <label for="bnTitle">หัวข้อสั้น ๆ *</label>
-          <input id="bnTitle" type="text" class="form-control" placeholder="เช่น ช่วยเพื่อนเก็บอุปกรณ์, อ่านหนังสือคล่อง" required>
+          <input id="bnTitle" type="text" class="form-control" placeholder="เช่น ช่วยเพื่อนเก็บอุปกรณ์, ไม่ส่งการบ้าน, ทะเลาะกับเพื่อน" required>
         </div>
         <div class="form-group">
           <label for="bnDetail">รายละเอียดเพิ่มเติม</label>
-          <textarea id="bnDetail" class="form-control" rows="2" placeholder="บันทึกเหตุการณ์หรือสิ่งที่ต้องการติดตามต่อ..."></textarea>
+          <textarea id="bnDetail" class="form-control" rows="2" placeholder="บันทึกเหตุการณ์หรือสิ่งที่ต้องการแจ้งผู้ปกครอง..."></textarea>
         </div>
         <label class="checkbox-row" style="margin-bottom:0;">
-          <input type="checkbox" id="bnShareWithParent">
-          <span>⭐ แชร์คำชื่นชมและดาวความดีนี้ให้ผู้ปกครองเห็นในหน้าหลักด้วย</span>
+          <input type="checkbox" id="bnShareWithParent" checked>
+          <span>🔔 แจ้งเตือนให้ผู้ปกครองเห็นในหน้า "บันทึกพฤติกรรม" (เพื่อให้รับทราบและตอบกลับ)</span>
         </label>
       </div>
       <div class="dialog-footer">
         <button type="button" class="btn btn-secondary" onclick="closeDialog('behaviorNoteModal')">ยกเลิก</button>
         <button type="submit" id="bnSaveBtn" class="btn btn-primary">บันทึกข้อมูล</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Parent Acknowledge & Reply Behavior Note Modal -->
+  <dialog id="behaviorAckModal" class="app-dialog dialog-sm">
+    <div class="dialog-header">
+      <h3>รับทราบและตอบกลับบันทึกพฤติกรรม</h3>
+      <button type="button" class="dialog-close" onclick="closeDialog('behaviorAckModal')" aria-label="ปิด">✕</button>
+    </div>
+    <form id="behaviorAckForm" onsubmit="handleConfirmBehaviorAck(event)">
+      <div class="dialog-body">
+        <input type="hidden" id="bnAckNoteId">
+        <p id="bnAckTitleText" style="margin:0 0 12px; font-weight:700; color:var(--primary);"></p>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="bnAckReply">ข้อความตอบกลับถึงครู (ไม่บังคับ)</label>
+          <textarea id="bnAckReply" class="form-control" rows="3" placeholder="เช่น รับทราบครับ ขอบคุณคุณครูที่ช่วยดูแล / จะช่วยพูดคุยกับน้องที่บ้านครับ"></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('behaviorAckModal')">ยกเลิก</button>
+        <button type="submit" id="bnAckSubmitBtn" class="btn btn-success">✓ ยืนยันรับทราบและส่งตอบกลับ</button>
       </div>
     </form>
   </dialog>
@@ -5907,14 +5938,32 @@
         }
 
         if (fnName === 'apiGetBehaviorNotes') {
-          const auth = getAuth(args[0], 'teacher');
+          const auth = getAuth(args[0]);
           if (auth.err) return resolve({ ok: false, error: auth.err });
-          let list = (db.behaviorNotes || []).map(function (n) {
+          const isParent = auth.user.role === 'parent';
+          const allowed = isParent ? db.students.filter(function (s) { return (auth.user.linkedStudentIds || []).indexOf(s.studentId) !== -1 || s.parentUserId === auth.user.userId; }) : db.students;
+          const allowedIds = {};
+          allowed.forEach(function (s) { allowedIds[s.studentId] = true; });
+          const rawNotes = (db.behaviorNotes || []).filter(function (n) {
+            return !isParent || (allowedIds[n.studentId] && n.shareWithParent);
+          });
+          const summary = allowed.map(mockEnrichStudent).map(function (st) {
+            const stN = rawNotes.filter(function (n) { return n.studentId === st.studentId; });
+            let plus = 0, minus = 0, pending = 0;
+            stN.forEach(function (n) {
+              const p = parseInt(n.points, 10) || 0;
+              if (p > 0) plus += p; else if (p < 0) minus += p;
+              if (n.shareWithParent && n.parentAckStatus !== 'acknowledged') pending++;
+            });
+            return { studentId: st.studentId, studentNumber: st.number || '', studentCode: st.studentCode || '', studentName: st.fullName, nickname: st.nickname || '', plusStars: plus, minusStars: minus, netStars: plus + minus, noteCount: stN.length, pendingAckCount: pending };
+          });
+          let list = rawNotes.map(function (n) {
             const st = db.students.find(function (s) { return s.studentId === n.studentId; });
-            return Object.assign({}, n, { studentName: st ? mockEnrichStudent(st).fullName : n.studentId, studentCode: st ? st.studentCode : '' });
+            const est = st ? mockEnrichStudent(st) : {};
+            return Object.assign({}, n, { studentName: est.fullName || n.studentId, studentNumber: est.number || '', studentCode: est.studentCode || '', parentAckStatus: n.parentAckStatus || (n.shareWithParent ? 'pending' : ''), parentAckAt: n.parentAckAt || '', parentReply: n.parentReply || '' });
           });
           if (args[1]) list = list.filter(function (n) { return n.studentId === args[1]; });
-          return resolve({ ok: true, notes: list });
+          return resolve({ ok: true, notes: list, summary: summary });
         }
 
         if (fnName === 'apiSaveBehaviorNote') {
@@ -5922,9 +5971,9 @@
           if (auth.err) return resolve({ ok: false, error: auth.err });
           if (!db.behaviorNotes) db.behaviorNotes = [];
           const p = args[1] || {};
-          db.behaviorNotes.unshift(Object.assign({ noteId: 'BN-' + Date.now(), createdBy: auth.user.fullName, createdAt: now }, p));
+          db.behaviorNotes.unshift(Object.assign({ noteId: 'BN-' + Date.now(), createdBy: auth.user.fullName, createdAt: now, parentAckStatus: p.shareWithParent ? 'pending' : '', parentAckAt: '', parentReply: '' }, p));
           saveMockDb(db);
-          return resolve({ ok: true, message: 'บันทึกพฤติกรรมส่วนตัว (เฉพาะครู) เรียบร้อยแล้ว' });
+          return resolve({ ok: true, message: p.shareWithParent ? 'บันทึกพฤติกรรมและแจ้งผู้ปกครองแล้ว' : 'บันทึกพฤติกรรมส่วนตัวแล้ว' });
         }
 
         if (fnName === 'apiDeleteBehaviorNote') {
@@ -5933,6 +5982,19 @@
           db.behaviorNotes = (db.behaviorNotes || []).filter(function (n) { return n.noteId !== args[1]; });
           saveMockDb(db);
           return resolve({ ok: true, message: 'ลบบันทึกแล้ว' });
+        }
+
+        if (fnName === 'apiAcknowledgeBehaviorNote') {
+          const auth = getAuth(args[0]);
+          if (auth.err) return resolve({ ok: false, error: auth.err });
+          const p = args[1] || {};
+          const t = (db.behaviorNotes || []).find(function (n) { return n.noteId === p.noteId; });
+          if (!t) return resolve({ ok: false, error: 'ไม่พบรายการ' });
+          t.parentAckStatus = 'acknowledged';
+          t.parentAckAt = now;
+          t.parentReply = p.reply || '';
+          saveMockDb(db);
+          return resolve({ ok: true, parentAckAt: now, parentReply: t.parentReply, message: 'บันทึกรับทราบและตอบกลับครูแล้ว' });
         }
 
         if (fnName === 'apiGetAssignments') {
@@ -6615,6 +6677,7 @@
     const unreadAnn = b.announcements !== undefined ? b.announcements : (stats.unreadAnnouncements || 0);
     const pendingLeaves = b.leaves !== undefined ? b.leaves : (stats.pendingLeaves || 0);
     const pendingHw = b.homework !== undefined ? b.homework : (stats.pendingHomework || 0);
+    const pendingBehavior = b.behavior !== undefined ? b.behavior : (stats.pendingBehavior || 0);
 
     const items = [
       {
@@ -6653,6 +6716,12 @@
         id: 'portfolio',
         label: 'แฟ้มผลงาน',
         icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>'
+      },
+      {
+        id: 'behavior',
+        label: 'บันทึกพฤติกรรม',
+        badge: !isTeacher ? pendingBehavior : 0,
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
       },
       {
         id: 'leaves',
@@ -6809,6 +6878,7 @@
       if (viewId === 'documents' && !state.selectedDocDetail) { renderDocumentsView(); return true; }
       if (viewId === 'my_attendance' && state.parentAttendance) { renderParentAttendanceView(); return true; }
       if (viewId === 'homework' && !state.selectedAssignmentDetail) { renderHomeworkAndScheduleView(); return true; }
+      if (viewId === 'behavior') { renderBehaviorView(); return true; }
       if (viewId === 'leaves') { renderLeavesView(); return true; }
       if (viewId === 'admin' && state.adminData) { renderAdminView(); return true; }
     } catch (e) {}
@@ -6928,6 +6998,19 @@
         if (stRes && stRes.ok) state.students = stRes.students || [];
         state.viewLoaded.leaves = true;
         if (stillOnView()) renderLeavesView();
+      } else if (viewId === 'behavior') {
+        const calls = [callApi('apiGetBehaviorNotes', state.token)];
+        if (state.user && state.user.role === 'teacher' && (!state.students || !state.students.length)) {
+          calls.push(callApi('apiGetStudents', state.token));
+        }
+        const results = await Promise.all(calls);
+        const bnRes = results[0];
+        if (!bnRes || !bnRes.ok) return showToast((bnRes && bnRes.error) || 'โหลดข้อมูลพฤติกรรมไม่สำเร็จ', 'error');
+        state.behaviorNotes = bnRes.notes || [];
+        state.behaviorSummary = bnRes.summary || [];
+        if (results[1] && results[1].ok) state.students = results[1].students || [];
+        state.viewLoaded.behavior = true;
+        if (stillOnView()) renderBehaviorView();
       } else if (viewId === 'admin') {
         const res = await callApi('apiGetAdminPanel', state.token);
         if (!res || !res.ok) return showToast((res && res.error) || 'โหลดการตั้งค่าไม่สำเร็จ', 'error');
@@ -13245,32 +13328,198 @@
     );
   };
 
-  function buildBehaviorNotesSubTabHtml() {
-    const list = state.behaviorNotes || [];
+  function renderBehaviorNoteCardsHtml(list, isTeacher) {
     if (!list.length) {
-      return '<div class="empty-state"><h3>ยังไม่มีบันทึกพฤติกรรม / แต้มความดี</h3><p>กดปุ่ม "+ เพิ่มบันทึกส่วนตัว" เพื่อจดพฤติกรรมเฉพาะครู หรือให้ ⭐ ดาวความดีแชร์ให้ผู้ปกครองดูได้</p></div>';
+      return '<div class="empty-state"><h3>ยังไม่มีบันทึกพฤติกรรม / คะแนนดาว</h3><p>' +
+        (isTeacher ? 'กดปุ่ม "+ บันทึกพฤติกรรม / ให้-ลดดาว" เพื่อบันทึกความดี เพิ่มดาว หรือตักเตือนลดดาวนักเรียน' : 'ยังไม่มีบันทึกพฤติกรรมที่ครูแจ้งให้ผู้ปกครองทราบในขณะนี้') +
+      '</p></div>';
     }
     return '<div class="announcement-list">' + list.map(function (n) {
-      const badgeCls = n.category === 'ชื่นชม/จุดเด่น' ? 'badge-success' : (n.category === 'ต้องดูแลเป็นพิเศษ' ? 'badge-danger' : 'badge-info');
+      const badgeCls = n.category === 'ชื่นชม/จุดเด่น' ? 'badge-success' : ((n.category === 'ต้องดูแลเป็นพิเศษ' || n.category === 'ตักเตือน/ทำผิดระเบียบ') ? 'badge-danger' : 'badge-info');
       const pts = parseInt(n.points, 10) || 0;
-      return '<div class="card">' +
+      const starBadge = pts > 0
+        ? '<span class="badge badge-warning">⭐ +' + pts + ' ดาว</span>'
+        : (pts < 0 ? '<span class="badge badge-danger">⚠️ ' + pts + ' ดาว</span>' : '');
+      const isAcked = n.parentAckStatus === 'acknowledged';
+
+      let ackSection = '';
+      if (n.shareWithParent) {
+        if (isTeacher) {
+          ackSection = '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:13px;">' +
+            (isAcked
+              ? '<span class="badge badge-success">✅ ผู้ปกครองรับทราบแล้ว</span>' +
+                (n.parentAckAt ? ' <span style="color:var(--text-muted); font-size:12px;">(' + esc(formatThaiDateTime(n.parentAckAt)) + ')</span>' : '') +
+                (n.parentReply ? '<div style="margin-top:6px; padding:8px 10px; border-radius:8px; background:#f0fdf4; color:#14532d;">💬 ตอบกลับจากผู้ปกครอง: "' + esc(n.parentReply) + '"</div>' : '')
+              : '<span class="badge badge-warning">⏳ รอผู้ปกครองกดรับทราบ</span>') +
+          '</div>';
+        } else {
+          ackSection = '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            (isAcked
+              ? '<div style="font-size:13px; color:var(--success); font-weight:600;">✅ ท่านกดรับทราบแล้ว' +
+                  (n.parentAckAt ? ' (' + esc(formatThaiDateTime(n.parentAckAt)) + ')' : '') +
+                  (n.parentReply ? '<div style="font-weight:400; color:var(--text-secondary);">ข้อความตอบกลับ: "' + esc(n.parentReply) + '"</div>' : '') +
+                '</div>' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="openBehaviorAckModal(\'' + esc(n.noteId) + '\')">แก้ไขข้อความตอบกลับ</button>'
+              : '<span class="badge badge-warning">🔔 กรุณากดรับทราบรายการพฤติกรรมนี้</span>' +
+                '<button type="button" class="btn btn-success btn-sm" onclick="openBehaviorAckModal(\'' + esc(n.noteId) + '\')">✓ กดรับทราบ / ตอบกลับครู</button>') +
+          '</div>';
+        }
+      }
+
+      return '<div class="card" style="' + (pts < 0 ? 'border-left:4px solid #ef4444;' : (pts > 0 ? 'border-left:4px solid #f59e0b;' : '')) + '">' +
         '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
           '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
             '<span class="badge ' + badgeCls + '">' + esc(n.category) + '</span>' +
-            (pts > 0 ? '<span class="badge badge-warning">⭐ +' + pts + ' ดาว</span>' : '') +
-            (n.shareWithParent ? '<span class="badge badge-success">👁️ ผู้ปกครองเห็นได้</span>' : '<span class="badge badge-neutral">🔒 เฉพาะครู</span>') +
-            '<strong>' + esc(n.studentName) + '</strong>' +
+            starBadge +
+            (isTeacher ? (n.shareWithParent ? '<span class="badge badge-success">👁️ แจ้งผู้ปกครองแล้ว</span>' : '<span class="badge badge-neutral">🔒 เฉพาะครู</span>') : '') +
+            '<strong>' + (n.studentNumber ? 'เลขที่ ' + esc(n.studentNumber) + ' ' : '') + esc(n.studentName) + '</strong>' +
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px;">' +
             '<span style="font-size:12.5px; color:var(--text-muted);">' + esc(formatThaiDate(n.noteDate)) + '</span>' +
-            '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteBehaviorNote(\'' + esc(n.noteId) + '\')">ลบ</button>' +
+            (isTeacher ? '<button type="button" class="btn btn-danger-soft btn-sm" onclick="handleDeleteBehaviorNote(\'' + esc(n.noteId) + '\')">ลบ</button>' : '') +
           '</div>' +
         '</div>' +
         '<div style="font-weight:700; font-size:15px; margin-bottom:4px;">' + esc(n.title) + '</div>' +
         (n.detail ? '<div style="font-size:14px; color:var(--text-secondary); white-space:pre-line;">' + esc(n.detail) + '</div>' : '') +
+        ackSection +
       '</div>';
     }).join('') + '</div>';
   }
+
+  function buildBehaviorNotesSubTabHtml() {
+    return renderBehaviorNoteCardsHtml(state.behaviorNotes || [], true);
+  }
+
+  function renderBehaviorView() {
+    const isTeacher = state.user && state.user.role === 'teacher';
+    const tab = state.behaviorTab || 'notes';
+    const notes = state.behaviorNotes || [];
+    const summary = state.behaviorSummary || [];
+    const filterSid = state.behaviorStudentFilter || '';
+    const filteredNotes = filterSid ? notes.filter(function (n) { return n.studentId === filterSid; }) : notes;
+
+    const totalPendingAck = notes.filter(function (n) { return n.shareWithParent && n.parentAckStatus !== 'acknowledged'; }).length;
+    if (!isTeacher && state.badges) {
+      state.badges.behavior = totalPendingAck;
+      renderShellChrome();
+    }
+
+    let topHtml = '';
+    if (isTeacher) {
+      topHtml =
+        '<div class="filter-pills" style="margin-bottom:14px;">' +
+          '<button type="button" class="filter-pill' + (tab === 'notes' ? ' active' : '') + '" onclick="switchBehaviorTab(\'notes\')">📋 รายการบันทึกพฤติกรรม (' + notes.length + ')</button>' +
+          '<button type="button" class="filter-pill' + (tab === 'summary' ? ' active' : '') + '" onclick="switchBehaviorTab(\'summary\')">⭐ สรุปดาวรายคน (ทั้งห้อง)</button>' +
+        '</div>';
+    } else if (summary.length > 0) {
+      topHtml =
+        '<div class="stats-grid" style="margin-bottom:16px;">' +
+          summary.map(function (s) {
+            return '<div class="stat-card" style="background:linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border-color:#fde68a;">' +
+              '<div class="stat-icon" style="background:#fef3c7; color:#d97706;">⭐</div>' +
+              '<div>' +
+                '<div class="stat-value">' + s.netStars + ' ดาว</div>' +
+                '<div class="stat-label">' + esc(s.studentName) + ' (เพิ่ม +' + s.plusStars + ' / ลด ' + s.minusStars + ')</div>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+    }
+
+    let bodyHtml = '';
+    if (isTeacher && tab === 'summary') {
+      const rowsHtml = summary.length === 0
+        ? '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">ยังไม่มีรายชื่อนักเรียน</td></tr>'
+        : summary.map(function (s) {
+            const netCls = s.netStars > 0 ? 'badge-warning' : (s.netStars < 0 ? 'badge-danger' : 'badge-neutral');
+            return '<tr>' +
+              '<td style="text-align:center;">' + esc(s.studentNumber || '-') + '</td>' +
+              '<td><strong>' + esc(s.studentName) + '</strong>' + (s.nickname ? ' <span style="color:var(--text-muted);">(' + esc(s.nickname) + ')</span>' : '') + '</td>' +
+              '<td style="text-align:center; color:#15803d; font-weight:700;">+' + s.plusStars + '</td>' +
+              '<td style="text-align:center; color:#dc2626; font-weight:700;">' + s.minusStars + '</td>' +
+              '<td style="text-align:center;"><span class="badge ' + netCls + '">⭐ ' + s.netStars + ' ดาว</span></td>' +
+              '<td style="text-align:right;">' +
+                '<button type="button" class="btn btn-soft btn-sm" onclick="openBehaviorNoteModal(\'' + esc(s.studentId) + '\')">+ บันทึก / ให้-ลดดาว</button>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+      bodyHtml =
+        '<div class="card">' +
+          '<div class="card-header"><h3 class="card-title">⭐ สรุปคะแนนดาวพฤติกรรมรายบุคคล</h3></div>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+            '<th style="width:70px; text-align:center;">เลขที่</th>' +
+            '<th>ชื่อ - สกุล</th>' +
+            '<th style="text-align:center;">ได้เพิ่ม (+)</th>' +
+            '<th style="text-align:center;">ถูกลด (-)</th>' +
+            '<th style="text-align:center;">ดาวสุทธิ</th>' +
+            '<th style="text-align:right;">จัดการ</th>' +
+          '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+        '</div>';
+    } else {
+      const filterBar = (isTeacher && (state.students || []).length > 0)
+        ? '<div class="toolbar" style="margin-bottom:14px;">' +
+            '<select class="form-control" style="max-width:300px;" onchange="setBehaviorStudentFilter(this.value)">' +
+              '<option value="">👥 แสดงนักเรียนทุกคน</option>' +
+              (state.students || []).map(function (st) {
+                return '<option value="' + esc(st.studentId) + '"' + (filterSid === st.studentId ? ' selected' : '') + '>' +
+                  (st.number ? 'เลขที่ ' + esc(st.number) + ' ' : '') + esc(st.fullName) + '</option>';
+              }).join('') +
+            '</select>' +
+          '</div>'
+        : '';
+      bodyHtml = filterBar + renderBehaviorNoteCardsHtml(filteredNotes, isTeacher);
+    }
+
+    document.getElementById('pageContent').innerHTML =
+      '<div class="page-header">' +
+        '<div>' +
+          '<h2>⭐ บันทึกพฤติกรรม & คะแนนดาว</h2>' +
+          '<p>' + (isTeacher ? 'บันทึกความดี เพิ่มดาว ลดดาวเมื่อทำผิด แจ้งผู้ปกครองรับทราบและดูสรุปคะแนนรายคน' : 'ติดตามบันทึกพฤติกรรม ดาวสะสมของบุตรหลาน และกดรับทราบ/ตอบกลับถึงครูประจำชั้น') + '</p>' +
+        '</div>' +
+        (isTeacher ? '<div class="page-actions"><button type="button" class="btn btn-primary" onclick="openBehaviorNoteModal()">+ บันทึกพฤติกรรม / ให้-ลดดาว</button></div>' : '') +
+      '</div>' + topHtml + bodyHtml;
+  }
+
+  window.switchBehaviorTab = function (tab) {
+    state.behaviorTab = tab;
+    renderBehaviorView();
+  };
+
+  window.setBehaviorStudentFilter = function (sid) {
+    state.behaviorStudentFilter = sid || '';
+    renderBehaviorView();
+  };
+
+  window.openBehaviorAckModal = function (noteId) {
+    const n = (state.behaviorNotes || []).find(function (x) { return x.noteId === noteId; });
+    if (!n) return;
+    document.getElementById('bnAckNoteId').value = n.noteId;
+    document.getElementById('bnAckTitleText').textContent = n.studentName + ' — ' + n.title;
+    document.getElementById('bnAckReply').value = n.parentReply || '';
+    openDialog('behaviorAckModal');
+  };
+
+  window.handleConfirmBehaviorAck = async function (e) {
+    e.preventDefault();
+    const noteId = document.getElementById('bnAckNoteId').value;
+    const reply = document.getElementById('bnAckReply').value.trim();
+    setButtonLoading('bnAckSubmitBtn', true, 'กำลังบันทึก...');
+    try {
+      const res = await callApi('apiAcknowledgeBehaviorNote', state.token, { noteId: noteId, reply: reply });
+      if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+      closeDialog('behaviorAckModal');
+      showToast(res.message || 'บันทึกรับทราบเรียบร้อยแล้ว', 'success');
+      const n = (state.behaviorNotes || []).find(function (x) { return x.noteId === noteId; });
+      if (n) {
+        n.parentAckStatus = 'acknowledged';
+        n.parentAckAt = res.parentAckAt || new Date().toISOString();
+        n.parentReply = res.parentReply !== undefined ? res.parentReply : reply;
+      }
+      renderBehaviorView();
+    } finally {
+      setButtonLoading('bnAckSubmitBtn', false);
+    }
+  };
 
   window.openBehaviorNoteModal = function (presetStudentId) {
     document.getElementById('behaviorNoteForm').reset();
@@ -13281,7 +13530,7 @@
     if (presetStudentId) sel.value = presetStudentId;
     document.getElementById('bnDate').value = todayIsoDate();
     document.getElementById('bnPoints').value = '0';
-    document.getElementById('bnShareWithParent').checked = false;
+    document.getElementById('bnShareWithParent').checked = true;
     openDialog('behaviorNoteModal');
   };
 
@@ -13301,8 +13550,8 @@
       const res = await callApi('apiSaveBehaviorNote', state.token, payload);
       if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
       closeDialog('behaviorNoteModal');
-      showToast(res.message || 'บันทึกพฤติกรรมส่วนตัวแล้ว', 'success');
-      loadView('students');
+      showToast(res.message || 'บันทึกพฤติกรรมแล้ว', 'success');
+      loadView(state.currentView === 'students' ? 'students' : 'behavior');
     } finally {
       setButtonLoading('bnSaveBtn', false);
     }
@@ -13310,9 +13559,25 @@
 
   window.handleDeleteBehaviorNote = async function (id) {
     if (!confirm('ยืนยันลบบันทึกนี้ใช่หรือไม่?')) return;
-    const res = await callApi('apiDeleteBehaviorNote', state.token, id);
-    if (res && res.ok) { showToast('ลบบันทึกแล้ว', 'success'); loadView('students'); }
-    else showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    const prev = (state.behaviorNotes || []).slice();
+    state.behaviorNotes = prev.filter(function (n) { return n.noteId !== id; });
+    if (state.currentView === 'behavior') renderBehaviorView();
+    else renderStudentsView();
+    showToast('ลบบันทึกแล้ว', 'success');
+    try {
+      const res = await callApi('apiDeleteBehaviorNote', state.token, id);
+      if (!res || !res.ok) {
+        state.behaviorNotes = prev;
+        if (state.currentView === 'behavior') renderBehaviorView(); else renderStudentsView();
+        showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      } else if (state.currentView === 'behavior') {
+        loadView('behavior');
+      }
+    } catch (err) {
+      state.behaviorNotes = prev;
+      if (state.currentView === 'behavior') renderBehaviorView(); else renderStudentsView();
+      showToast('ลบไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
+    }
   };
 
   /* ---- Print-Ready A4 / PDF Report Generators ---- */
