@@ -9926,8 +9926,8 @@
         try {
           const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model';
           await Promise.all([
-            window.faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-            window.faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+            window.faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+            window.faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
             window.faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
           ]);
           resolve(window.faceapi);
@@ -10258,8 +10258,8 @@
     try {
       const faceapi = await loadFaceApiModels();
       const det = await faceapi
-        .detectSingleFace(vid, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
-        .withFaceLandmarks(true)
+        .detectSingleFace(vid, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.45 }))
+        .withFaceLandmarks()
         .withFaceDescriptor();
       if (!det) {
         return showToast('ตรวจไม่พบใบหน้าชัดเจน กรุณาให้หน้าอยู่กลางกรอบและมีแสงสว่างพอดี', 'error');
@@ -10309,8 +10309,8 @@
       });
 
       const det = await faceapi
-        .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 }))
-        .withFaceLandmarks(true)
+        .detectSingleFace(img, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.4 }))
+        .withFaceLandmarks()
         .withFaceDescriptor();
       if (!det) {
         statusBox.className = 'alert-box alert-error';
@@ -10507,8 +10507,8 @@
         try {
           const img = await loadImageElementFromSrc(safeImgSrc(stRow.photoUrl));
           const det = await faceapi
-            .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.32 }))
-            .withFaceLandmarks(true)
+            .detectSingleFace(img, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 }))
+            .withFaceLandmarks()
             .withFaceDescriptor();
           if (det && det.descriptor) {
             labeled.push(new faceapi.LabeledFaceDescriptors(stRow.studentId, [det.descriptor]));
@@ -10536,8 +10536,8 @@
       }
 
       faceEngineState.faceapi = faceapi;
-      // เกณฑ์ความเหมือน 0.46 ช่วยลดการจำสลับใบหน้านักเรียนประถมได้ดีขึ้น
-      faceEngineState.matcher = labeled.length > 0 ? new faceapi.FaceMatcher(labeled, 0.46) : null;
+      // เกณฑ์ความเหมือน 0.44 ร่วมกับ SSD MobileNetV1 + 68-Landmark แบบเต็ม ช่วยเพิ่มความแม่นยำและลดการจำสลับใบหน้า
+      faceEngineState.matcher = labeled.length > 0 ? new faceapi.FaceMatcher(labeled, 0.44) : null;
       faceEngineState.enrolled = enrolled;
       faceEngineState.readyCount = labeled.length;
       faceEngineState.failedNames = failedNames;
@@ -10624,8 +10624,8 @@
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
           const detections = await faceapi
-            .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.32 }))
-            .withFaceLandmarks(true)
+            .detectAllFaces(img, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.38 }))
+            .withFaceLandmarks()
             .withFaceDescriptors();
 
           totalFacesFound += detections.length;
@@ -10848,6 +10848,7 @@
     }
     if (hudEl) hudEl.textContent = 'กำลังตรวจจับใบหน้าผ่านกล้องสด...';
 
+    const faceStreak = {};
     scanIntervalId = setInterval(async function () {
       const v = document.getElementById('scanVideo');
       const c = document.getElementById('scanOverlay');
@@ -10860,8 +10861,8 @@
 
       try {
         const detections = await faceapi
-          .detectAllFaces(v, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
-          .withFaceLandmarks(true)
+          .detectAllFaces(v, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+          .withFaceLandmarks()
           .withFaceDescriptors();
 
         if (!detections.length) {
@@ -10876,16 +10877,27 @@
 
           if (matcher) {
             const best = matcher.findBestMatch(det.descriptor);
-            if (best.label !== 'unknown') {
+            if (best.label !== 'unknown' && best.distance <= 0.44) {
+              const confPct = Math.max(50, Math.min(99, Math.round((1 - best.distance) * 100)));
               const info = faceEngineState.enrolled.find(function (x) { return x.studentId === best.label; }) ||
                            rows.find(function (x) { return x.studentId === best.label; });
-              label = info ? (info.fullName + (info.nickname ? ' (' + info.nickname + ')' : '')) : best.label;
+              const baseName = info ? (info.fullName + (info.nickname ? ' (' + info.nickname + ')' : '')) : best.label;
+              label = baseName + ' • ' + confPct + '%';
               color = '#22c55e';
 
               const nowMs = Date.now();
-              if (!faceScanCooldown[best.label] || nowMs - faceScanCooldown[best.label] > 8000) {
-                faceScanCooldown[best.label] = nowMs;
-                triggerAutoFaceCheckIn(best.label, label);
+              const prev = faceStreak[best.label];
+              if (!prev || nowMs - prev.ts > 4000) {
+                faceStreak[best.label] = { count: 1, ts: nowMs };
+              } else {
+                prev.count += 1;
+                prev.ts = nowMs;
+                // ยืนยันอย่างน้อย 2 เฟรมต่อเนื่องเพื่อลดการจับภาพเบลอผิดพลาด
+                if (prev.count >= 2 && (!faceScanCooldown[best.label] || nowMs - faceScanCooldown[best.label] > 8000)) {
+                  faceScanCooldown[best.label] = nowMs;
+                  faceStreak[best.label] = { count: 0, ts: nowMs };
+                  triggerAutoFaceCheckIn(best.label, baseName);
+                }
               }
             }
           }
