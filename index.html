@@ -4143,6 +4143,39 @@
     });
   }
 
+  function compressHighResImageFile(file, maxSize, quality) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+        return reject(new Error('กรุณาเลือกไฟล์รูปภาพ (JPG, PNG, WebP)'));
+      }
+      const reader = new FileReader();
+      reader.onerror = function () { reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้')); };
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = function () { reject(new Error('ไฟล์รูปภาพเสียหายหรือไม่รองรับ')); };
+        img.onload = function () {
+          const limit = maxSize || 1600;
+          let w = img.width;
+          let h = img.height;
+          if (w > limit || h > limit) {
+            if (w >= h) { h = Math.max(1, Math.round((h * limit) / w)); w = limit; }
+            else { w = Math.max(1, Math.round((w * limit) / h)); h = limit; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality || 0.9));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function thaiNowClockParts() {
     const now = new Date();
     try {
@@ -7193,7 +7226,7 @@
     const file = e.target && e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const dataUrl = await compressImageFile(file, 1000, 0.8);
+      const dataUrl = await compressHighResImageFile(file, 1600, 0.9);
       document.getElementById('annImageUrl').value = dataUrl;
       previewAnnImage();
     } catch (err) {
@@ -11997,7 +12030,7 @@
     const file = e.target && e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const dataUrl = await compressImageFile(file, 1000, 0.8);
+      const dataUrl = await compressHighResImageFile(file, 1600, 0.9);
       document.getElementById('ptfItemImageUrl').value = dataUrl;
       previewPortfolioItemImage();
     } catch (err) {
