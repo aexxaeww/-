@@ -3923,6 +3923,27 @@
      ======================================================================== */
 
   const TOKEN_KEY = 'homeroom_hub_token_v1';
+  const LAST_VIEW_KEY = 'homeroom_hub_last_view_v1';
+
+  function saveLastViewState(viewId, portfolioId) {
+    try {
+      localStorage.setItem(LAST_VIEW_KEY, JSON.stringify({
+        view: viewId || 'dashboard',
+        portfolioId: portfolioId || ''
+      }));
+    } catch (e) {}
+  }
+
+  function getLastViewState() {
+    try {
+      const raw = localStorage.getItem(LAST_VIEW_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function clearLastViewState() {
+    try { localStorage.removeItem(LAST_VIEW_KEY); } catch (e) {}
+  }
   function isGasEnv() {
     return typeof google !== 'undefined' && google && google.script && google.script.run;
   }
@@ -6279,6 +6300,7 @@
 
   window.handleLogout = async function () {
     const token = state.token;
+    clearLastViewState();
     saveToken('');
     state.user = null;
     state.dashboard = null;
@@ -6538,13 +6560,18 @@
     document.getElementById('bootScreen').classList.add('hidden');
     document.getElementById('authView').classList.add('hidden');
     document.getElementById('appShell').classList.remove('hidden');
-    state.currentView = 'dashboard';
+
+    const allowedIds = getNavItems().map(function (it) { return it.id; });
+    const saved = getLastViewState();
+    const targetView = (saved && saved.view && allowedIds.indexOf(saved.view) !== -1) ? saved.view : 'dashboard';
+    state.currentView = targetView;
+    state.selectedPortfolioId = (targetView === 'portfolio' && saved && saved.portfolioId) ? saved.portfolioId : '';
     state.mobileMoreOpen = false;
     renderShellChrome();
-    if (skipInitialDashFetch && state.dashboard && state.dashboard.ok) {
+    if (targetView === 'dashboard' && skipInitialDashFetch && state.dashboard && state.dashboard.ok) {
       renderDashboardView();
     } else {
-      loadView('dashboard');
+      loadView(targetView);
     }
   }
 
@@ -6552,6 +6579,8 @@
     stopAllCameras();
     state.mobileMoreOpen = false;
     state.currentView = viewId;
+    if (viewId !== 'portfolio') state.selectedPortfolioId = '';
+    saveLastViewState(viewId, state.selectedPortfolioId || '');
     renderShellChrome();
     loadView(viewId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -12040,6 +12069,7 @@
 
   window.openPortfolioDetail = async function (portfolioId) {
     state.selectedPortfolioId = portfolioId;
+    saveLastViewState('portfolio', portfolioId);
     renderPageLoading();
     const res = await callApi('apiGetPortfolioDetail', state.token, portfolioId);
     if (!res || !res.ok) return showToast((res && res.error) || 'โหลดรายละเอียดไม่สำเร็จ', 'error');
@@ -12050,6 +12080,7 @@
   window.backToPortfolioList = function () {
     state.selectedPortfolioId = '';
     state.selectedPortfolioDetail = null;
+    saveLastViewState('portfolio', '');
     loadView('portfolio');
   };
 
