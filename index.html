@@ -3719,9 +3719,6 @@
     </div>
     <form id="behaviorNoteForm" onsubmit="handleSaveBehaviorNote(event)">
       <div class="dialog-body">
-        <div class="alert-box alert-info" style="font-size:12.5px; margin-bottom:12px;">
-          <div>💡 หากติ๊ก <strong>"แจ้งเตือนให้ผู้ปกครองเห็น"</strong> ด้านล่าง รายการนี้จะแสดงในเมนู <strong>บันทึกพฤติกรรม</strong> ของผู้ปกครองเพื่อให้กดรับทราบและตอบกลับได้ครับ</div>
-        </div>
         <div class="form-group">
           <label for="bnStudentSelect">นักเรียน *</label>
           <select id="bnStudentSelect" class="form-control" required></select>
@@ -3765,14 +3762,10 @@
           <label for="bnTitle">หัวข้อสั้น ๆ *</label>
           <input id="bnTitle" type="text" class="form-control" placeholder="เช่น ช่วยเพื่อนเก็บอุปกรณ์, ไม่ส่งการบ้าน, ทะเลาะกับเพื่อน" required>
         </div>
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom:0;">
           <label for="bnDetail">รายละเอียดเพิ่มเติม</label>
           <textarea id="bnDetail" class="form-control" rows="2" placeholder="บันทึกเหตุการณ์หรือสิ่งที่ต้องการแจ้งผู้ปกครอง..."></textarea>
         </div>
-        <label class="checkbox-row" style="margin-bottom:0;">
-          <input type="checkbox" id="bnShareWithParent" checked>
-          <span>🔔 แจ้งเตือนให้ผู้ปกครองเห็นในหน้า "บันทึกพฤติกรรม" (เพื่อให้รับทราบและตอบกลับ)</span>
-        </label>
       </div>
       <div class="dialog-footer">
         <button type="button" class="btn btn-secondary" onclick="closeDialog('behaviorNoteModal')">ยกเลิก</button>
@@ -5945,7 +5938,7 @@
           const allowedIds = {};
           allowed.forEach(function (s) { allowedIds[s.studentId] = true; });
           const rawNotes = (db.behaviorNotes || []).filter(function (n) {
-            return !isParent || (allowedIds[n.studentId] && n.shareWithParent);
+            return !isParent || allowedIds[n.studentId];
           });
           const summary = allowed.map(mockEnrichStudent).map(function (st) {
             const stN = rawNotes.filter(function (n) { return n.studentId === st.studentId; });
@@ -5953,14 +5946,14 @@
             stN.forEach(function (n) {
               const p = parseInt(n.points, 10) || 0;
               if (p > 0) plus += p; else if (p < 0) minus += p;
-              if (n.shareWithParent && n.parentAckStatus !== 'acknowledged') pending++;
+              if (n.parentAckStatus !== 'acknowledged') pending++;
             });
             return { studentId: st.studentId, studentNumber: st.number || '', studentCode: st.studentCode || '', studentName: st.fullName, nickname: st.nickname || '', plusStars: plus, minusStars: minus, netStars: plus + minus, noteCount: stN.length, pendingAckCount: pending };
           });
           let list = rawNotes.map(function (n) {
             const st = db.students.find(function (s) { return s.studentId === n.studentId; });
             const est = st ? mockEnrichStudent(st) : {};
-            return Object.assign({}, n, { studentName: est.fullName || n.studentId, studentNumber: est.number || '', studentCode: est.studentCode || '', parentAckStatus: n.parentAckStatus || (n.shareWithParent ? 'pending' : ''), parentAckAt: n.parentAckAt || '', parentReply: n.parentReply || '' });
+            return Object.assign({}, n, { shareWithParent: true, studentName: est.fullName || n.studentId, studentNumber: est.number || '', studentCode: est.studentCode || '', parentAckStatus: n.parentAckStatus || 'pending', parentAckAt: n.parentAckAt || '', parentReply: n.parentReply || '' });
           });
           if (args[1]) list = list.filter(function (n) { return n.studentId === args[1]; });
           return resolve({ ok: true, notes: list, summary: summary });
@@ -5971,9 +5964,9 @@
           if (auth.err) return resolve({ ok: false, error: auth.err });
           if (!db.behaviorNotes) db.behaviorNotes = [];
           const p = args[1] || {};
-          db.behaviorNotes.unshift(Object.assign({ noteId: 'BN-' + Date.now(), createdBy: auth.user.fullName, createdAt: now, parentAckStatus: p.shareWithParent ? 'pending' : '', parentAckAt: '', parentReply: '' }, p));
+          db.behaviorNotes.unshift(Object.assign({ noteId: 'BN-' + Date.now(), createdBy: auth.user.fullName, createdAt: now, shareWithParent: true, parentAckStatus: 'pending', parentAckAt: '', parentReply: '' }, p));
           saveMockDb(db);
-          return resolve({ ok: true, message: p.shareWithParent ? 'บันทึกพฤติกรรมและแจ้งผู้ปกครองแล้ว' : 'บันทึกพฤติกรรมส่วนตัวแล้ว' });
+          return resolve({ ok: true, message: 'บันทึกพฤติกรรมและแจ้งผู้ปกครองแล้ว' });
         }
 
         if (fnName === 'apiDeleteBehaviorNote') {
@@ -13343,27 +13336,25 @@
       const isAcked = n.parentAckStatus === 'acknowledged';
 
       let ackSection = '';
-      if (n.shareWithParent) {
-        if (isTeacher) {
-          ackSection = '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:13px;">' +
-            (isAcked
-              ? '<span class="badge badge-success">✅ ผู้ปกครองรับทราบแล้ว</span>' +
-                (n.parentAckAt ? ' <span style="color:var(--text-muted); font-size:12px;">(' + esc(formatThaiDateTime(n.parentAckAt)) + ')</span>' : '') +
-                (n.parentReply ? '<div style="margin-top:6px; padding:8px 10px; border-radius:8px; background:#f0fdf4; color:#14532d;">💬 ตอบกลับจากผู้ปกครอง: "' + esc(n.parentReply) + '"</div>' : '')
-              : '<span class="badge badge-warning">⏳ รอผู้ปกครองกดรับทราบ</span>') +
-          '</div>';
-        } else {
-          ackSection = '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
-            (isAcked
-              ? '<div style="font-size:13px; color:var(--success); font-weight:600;">✅ ท่านกดรับทราบแล้ว' +
-                  (n.parentAckAt ? ' (' + esc(formatThaiDateTime(n.parentAckAt)) + ')' : '') +
-                  (n.parentReply ? '<div style="font-weight:400; color:var(--text-secondary);">ข้อความตอบกลับ: "' + esc(n.parentReply) + '"</div>' : '') +
-                '</div>' +
-                '<button type="button" class="btn btn-secondary btn-sm" onclick="openBehaviorAckModal(\'' + esc(n.noteId) + '\')">แก้ไขข้อความตอบกลับ</button>'
-              : '<span class="badge badge-warning">🔔 กรุณากดรับทราบรายการพฤติกรรมนี้</span>' +
-                '<button type="button" class="btn btn-success btn-sm" onclick="openBehaviorAckModal(\'' + esc(n.noteId) + '\')">✓ กดรับทราบ / ตอบกลับครู</button>') +
-          '</div>';
-        }
+      if (isTeacher) {
+        ackSection = '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:13px;">' +
+          (isAcked
+            ? '<span class="badge badge-success">✅ ผู้ปกครองรับทราบแล้ว</span>' +
+              (n.parentAckAt ? ' <span style="color:var(--text-muted); font-size:12px;">(' + esc(formatThaiDateTime(n.parentAckAt)) + ')</span>' : '') +
+              (n.parentReply ? '<div style="margin-top:6px; padding:8px 10px; border-radius:8px; background:#f0fdf4; color:#14532d;">💬 ตอบกลับจากผู้ปกครอง: "' + esc(n.parentReply) + '"</div>' : '')
+            : '<span class="badge badge-warning">⏳ รอผู้ปกครองกดรับทราบ</span>') +
+        '</div>';
+      } else {
+        ackSection = '<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+          (isAcked
+            ? '<div style="font-size:13px; color:var(--success); font-weight:600;">✅ ท่านกดรับทราบแล้ว' +
+                (n.parentAckAt ? ' (' + esc(formatThaiDateTime(n.parentAckAt)) + ')' : '') +
+                (n.parentReply ? '<div style="font-weight:400; color:var(--text-secondary);">ข้อความตอบกลับ: "' + esc(n.parentReply) + '"</div>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="openBehaviorAckModal(\'' + esc(n.noteId) + '\')">แก้ไขข้อความตอบกลับ</button>'
+            : '<span class="badge badge-warning">🔔 กรุณากดรับทราบรายการพฤติกรรมนี้</span>' +
+              '<button type="button" class="btn btn-success btn-sm" onclick="openBehaviorAckModal(\'' + esc(n.noteId) + '\')">✓ กดรับทราบ / ตอบกลับครู</button>') +
+        '</div>';
       }
 
       return '<div class="card" style="' + (pts < 0 ? 'border-left:4px solid #ef4444;' : (pts > 0 ? 'border-left:4px solid #f59e0b;' : '')) + '">' +
@@ -13371,7 +13362,6 @@
           '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
             '<span class="badge ' + badgeCls + '">' + esc(n.category) + '</span>' +
             starBadge +
-            (isTeacher ? (n.shareWithParent ? '<span class="badge badge-success">👁️ แจ้งผู้ปกครองแล้ว</span>' : '<span class="badge badge-neutral">🔒 เฉพาะครู</span>') : '') +
             '<strong>' + (n.studentNumber ? 'เลขที่ ' + esc(n.studentNumber) + ' ' : '') + esc(n.studentName) + '</strong>' +
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px;">' +
@@ -13398,7 +13388,7 @@
     const filterSid = state.behaviorStudentFilter || '';
     const filteredNotes = filterSid ? notes.filter(function (n) { return n.studentId === filterSid; }) : notes;
 
-    const totalPendingAck = notes.filter(function (n) { return n.shareWithParent && n.parentAckStatus !== 'acknowledged'; }).length;
+    const totalPendingAck = notes.filter(function (n) { return n.parentAckStatus !== 'acknowledged'; }).length;
     if (!isTeacher && state.badges) {
       state.badges.behavior = totalPendingAck;
       renderShellChrome();
@@ -13530,7 +13520,6 @@
     if (presetStudentId) sel.value = presetStudentId;
     document.getElementById('bnDate').value = todayIsoDate();
     document.getElementById('bnPoints').value = '0';
-    document.getElementById('bnShareWithParent').checked = true;
     openDialog('behaviorNoteModal');
   };
 
@@ -13541,7 +13530,7 @@
       noteDate: document.getElementById('bnDate').value,
       category: document.getElementById('bnCategory').value,
       points: parseInt((document.getElementById('bnPoints') || {}).value || '0', 10) || 0,
-      shareWithParent: !!(document.getElementById('bnShareWithParent') && document.getElementById('bnShareWithParent').checked),
+      shareWithParent: true,
       title: document.getElementById('bnTitle').value.trim(),
       detail: document.getElementById('bnDetail').value.trim()
     };
