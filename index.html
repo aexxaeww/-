@@ -4642,7 +4642,7 @@
     const externalUrl = getExternalApiUrl();
     if (externalUrl) {
       const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      const timerId = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+      const timerId = controller ? setTimeout(function () { controller.abort(); }, 45000) : null;
       const fetchOpts = {
         method: 'POST',
         redirect: 'follow',
@@ -4673,7 +4673,7 @@
         .catch(function (err) {
           if (timerId) clearTimeout(timerId);
           if (err && err.name === 'AbortError') {
-            throw new Error('การเชื่อมต่อใช้เวลานานเกินไป (20 วินาที) กรุณาลองกดใหม่อีกครั้ง');
+            throw new Error('การเชื่อมต่อใช้เวลานานเกินไป (45 วินาที) กรุณาลองกดใหม่อีกครั้ง');
           }
           throw err;
         });
@@ -7637,21 +7637,41 @@
   };
 
   window.handleTogglePin = async function (id) {
+    const ann = (state.announcements || []).find(function (a) { return a.announcementId === id; });
+    if (ann) {
+      ann.isPinned = !ann.isPinned;
+      state.announcements.sort(function (a, b) {
+        if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+      });
+      updateAnnouncementsList();
+    }
     const res = await callApi('apiTogglePinAnnouncement', state.token, id);
     if (res && res.ok) {
       showToast(res.isPinned ? 'ปักหมุดประกาศแล้ว' : 'ยกเลิกการปักหมุดแล้ว', 'info');
-      loadView('announcements');
+    } else if (ann) {
+      ann.isPinned = !ann.isPinned;
+      updateAnnouncementsList();
     }
   };
 
   window.handleDeleteAnnouncement = async function (id) {
     if (!confirm('ยืนยันการลบประกาศนี้ใช่หรือไม่? ประวัติการรับทราบของประกาศนี้จะถูกลบด้วย')) return;
-    const res = await callApi('apiDeleteAnnouncement', state.token, id);
-    if (res && res.ok) {
-      showToast('ลบประกาศเรียบร้อยแล้ว', 'success');
-      loadView('announcements');
-    } else {
-      showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    const prev = (state.announcements || []).slice();
+    state.announcements = prev.filter(function (a) { return a.announcementId !== id; });
+    updateAnnouncementsList();
+    showToast('ลบประกาศเรียบร้อยแล้ว', 'success');
+    try {
+      const res = await callApi('apiDeleteAnnouncement', state.token, id);
+      if (!res || !res.ok) {
+        state.announcements = prev;
+        updateAnnouncementsList();
+        showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      state.announcements = prev;
+      updateAnnouncementsList();
+      showToast('ลบไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
     }
   };
 
@@ -12050,11 +12070,16 @@
   };
 
   window.handleToggleAssignmentVisibility = async function (id) {
+    const asg = (state.assignments || []).find(function (a) { return a.assignmentId === id; });
+    if (asg) {
+      asg.showToParent = asg.showToParent === false ? true : false;
+      renderHomeworkAndScheduleView();
+    }
     const res = await callApi('apiToggleAssignmentVisibility', state.token, id);
     if (res && res.ok) {
       showToast(res.message || 'อัปเดตการแสดงผลแล้ว', 'success');
-      loadView('homework');
     } else {
+      if (asg) { asg.showToParent = !asg.showToParent; renderHomeworkAndScheduleView(); }
       showToast((res && res.error) || 'อัปเดตไม่สำเร็จ', 'error');
     }
   };
@@ -12337,12 +12362,21 @@
 
   window.handleDeletePortfolio = async function (id) {
     if (!confirm('ยืนยันลบหัวข้อแฟ้มผลงานนี้และภาพผลงานทั้งหมดภายในใช่หรือไม่?')) return;
-    const res = await callApi('apiDeletePortfolio', state.token, id);
-    if (res && res.ok) {
-      showToast('ลบหัวข้อแฟ้มผลงานแล้ว', 'success');
-      loadView('portfolio');
-    } else {
-      showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    const prevList = (state.portfolios || []).slice();
+    state.portfolios = prevList.filter(function (p) { return p.portfolioId !== id; });
+    renderPortfoliosView();
+    showToast('ลบหัวข้อแฟ้มผลงานแล้ว', 'success');
+    try {
+      const res = await callApi('apiDeletePortfolio', state.token, id);
+      if (!res || !res.ok) {
+        state.portfolios = prevList;
+        renderPortfoliosView();
+        showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      state.portfolios = prevList;
+      renderPortfoliosView();
+      showToast('ลบไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
     }
   };
 
@@ -12401,6 +12435,14 @@
     if (item) openPortfolioItemModal(item);
   };
 
+  function syncPortfolioMissingStudents() {
+    const d = state.selectedPortfolioDetail;
+    if (!d) return;
+    const submitted = {};
+    (d.items || []).forEach(function (it) { if (it.studentId) submitted[it.studentId] = true; });
+    d.missingStudents = (d.students || []).filter(function (s) { return !submitted[s.studentId]; });
+  }
+
   window.handleSavePortfolioItem = async function (e) {
     e.preventDefault();
     const rawPtfInput = document.getElementById('ptfItemImageUrl').value.trim();
@@ -12420,7 +12462,51 @@
       if (!res || !res.ok) return showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
       closeDialog('portfolioItemModal');
       showToast(res.message || 'บันทึกผลงานนักเรียนเรียบร้อยแล้ว', 'success');
-      openPortfolioDetail(payload.portfolioId);
+
+      const d = state.selectedPortfolioDetail;
+      if (d && d.portfolio && d.portfolio.portfolioId === payload.portfolioId) {
+        if (payload.rank >= 1 && payload.rank <= 3) {
+          (d.items || []).forEach(function (it) {
+            if (it.rank === payload.rank && it.itemId !== payload.itemId) it.rank = 0;
+          });
+        }
+        const stObj = (d.students || []).find(function (s) { return s.studentId === payload.studentId; });
+        const finalUrl = res.imageUrl || payload.imageUrl;
+        if (payload.itemId) {
+          const ex = (d.items || []).find(function (it) { return it.itemId === payload.itemId; });
+          if (ex) {
+            ex.studentId = payload.studentId;
+            ex.studentNo = stObj ? stObj.studentNo : '';
+            ex.studentName = stObj ? stObj.fullName : '⏳ ยังไม่ระบุชื่อนักเรียน (กดแก้ไขเพื่อเลือก)';
+            ex.nickname = stObj ? stObj.nickname : '';
+            ex.imageUrl = finalUrl;
+            ex.caption = payload.caption;
+            ex.rank = payload.rank;
+          }
+        } else {
+          d.items = d.items || [];
+          d.items.unshift({
+            itemId: res.itemId || ('ART-' + Date.now()),
+            portfolioId: payload.portfolioId,
+            studentId: payload.studentId,
+            studentNo: stObj ? stObj.studentNo : '',
+            studentName: stObj ? stObj.fullName : '⏳ ยังไม่ระบุชื่อนักเรียน (กดแก้ไขเพื่อเลือก)',
+            nickname: stObj ? stObj.nickname : '',
+            imageUrl: finalUrl,
+            caption: payload.caption,
+            rank: payload.rank,
+            likeCount: 0,
+            isLiked: false,
+            createdAt: new Date().toISOString()
+          });
+        }
+        syncPortfolioMissingStudents();
+        renderPortfolioDetailView();
+      } else {
+        openPortfolioDetail(payload.portfolioId);
+      }
+    } catch (err) {
+      showToast('บันทึกไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
     } finally {
       setButtonLoading('ptfItemSaveBtn', false);
     }
@@ -12428,12 +12514,23 @@
 
   window.handleDeletePortfolioItem = async function (itemId) {
     if (!confirm('ยืนยันลบภาพผลงานนี้ใช่หรือไม่?')) return;
-    const res = await callApi('apiDeletePortfolioItem', state.token, itemId);
-    if (res && res.ok) {
-      showToast('ลบผลงานเรียบร้อยแล้ว', 'success');
-      openPortfolioDetail(state.selectedPortfolioId);
-    } else {
-      showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    const d = state.selectedPortfolioDetail;
+    const prevItems = d && d.items ? d.items.slice() : [];
+    if (d) {
+      d.items = prevItems.filter(function (it) { return it.itemId !== itemId; });
+      syncPortfolioMissingStudents();
+      renderPortfolioDetailView();
+    }
+    showToast('ลบผลงานเรียบร้อยแล้ว', 'success');
+    try {
+      const res = await callApi('apiDeletePortfolioItem', state.token, itemId);
+      if (!res || !res.ok) {
+        if (d) { d.items = prevItems; syncPortfolioMissingStudents(); renderPortfolioDetailView(); }
+        showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      if (d) { d.items = prevItems; syncPortfolioMissingStudents(); renderPortfolioDetailView(); }
+      showToast('ลบไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
     }
   };
 
@@ -12605,13 +12702,13 @@
     const item = d && (d.items || []).find(function (x) { return x.itemId === itemId; });
     if (!d || !item) return;
 
-    const overlay = document.createElement('div');
-    overlay.className = 'portfolio-thumb-uploading';
-    overlay.innerHTML = '<div class="spinner" style="width:24px; height:24px; border-width:3px; margin:0;"></div><span>กำลังอัปโหลด...</span>';
-    if (el) el.appendChild(overlay);
-
+    const prevImageUrl = item.imageUrl || '';
     try {
       const dataUrl = await compressHighResImageFile(file, 1200, 0.85);
+      // แสดงรูปทันทีบนการ์ดโดยไม่ต้องรอรีเฟรชหน้า
+      item.imageUrl = dataUrl;
+      renderPortfolioDetailView();
+
       const res = await callApi('apiSavePortfolioItem', state.token, {
         itemId: item.itemId,
         portfolioId: d.portfolio.portfolioId,
@@ -12621,13 +12718,15 @@
         caption: item.caption || ''
       });
       if (!res || !res.ok) {
-        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        item.imageUrl = prevImageUrl;
+        renderPortfolioDetailView();
         return showToast((res && res.error) || 'อัปโหลดรูปภาพไม่สำเร็จ', 'error');
       }
+      if (res.imageUrl) item.imageUrl = res.imageUrl;
       showToast('อัปโหลดรูปผลงานของ ' + item.studentName + ' เรียบร้อยแล้ว', 'success');
-      openPortfolioDetail(d.portfolio.portfolioId);
     } catch (err) {
-      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      item.imageUrl = prevImageUrl;
+      renderPortfolioDetailView();
       showToast('อัปโหลดไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
     }
   };
@@ -12815,12 +12914,21 @@
 
   window.handleDeleteAssignment = async function (id) {
     if (!confirm('ยืนยันลบรายการการบ้านนี้ใช่หรือไม่?')) return;
-    const res = await callApi('apiDeleteAssignment', state.token, id);
-    if (res && res.ok) {
-      showToast('ลบรายการการบ้านแล้ว', 'success');
-      loadView('homework');
-    } else {
-      showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+    const prev = (state.assignments || []).slice();
+    state.assignments = prev.filter(function (a) { return a.assignmentId !== id; });
+    renderHomeworkAndScheduleView();
+    showToast('ลบรายการการบ้านแล้ว', 'success');
+    try {
+      const res = await callApi('apiDeleteAssignment', state.token, id);
+      if (!res || !res.ok) {
+        state.assignments = prev;
+        renderHomeworkAndScheduleView();
+        showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      state.assignments = prev;
+      renderHomeworkAndScheduleView();
+      showToast('ลบไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
     }
   };
 
