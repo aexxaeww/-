@@ -5323,7 +5323,18 @@
               return (auth.user.linkedStudentIds || []).indexOf(s.studentId) !== -1 || s.parentUserId === auth.user.userId;
             });
           }
-          return resolve({ ok: true, students: list.map(mockEnrichStudent) });
+          const students = list.map(mockEnrichStudent).map(function (st) {
+            if (auth.user.role === 'teacher') {
+              st.linkedLineAccounts = (db.lineLinks || []).filter(function (l) {
+                return String(l.studentIds || '').split(',').indexOf(st.studentId) !== -1;
+              }).map(function (l) { return { lineDisplayName: l.lineDisplayName || 'ผู้ปกครอง', phone: l.phone || '' }; });
+              st.linkedWebAccounts = (db.users || []).filter(function (u) {
+                return u.role === 'parent' && (u.userId === st.parentUserId || (u.linkedStudentIds || []).indexOf(st.studentId) !== -1);
+              }).map(function (u) { return { fullName: u.fullName || u.username, username: u.username || '', phone: u.phone || '' }; });
+            }
+            return st;
+          });
+          return resolve({ ok: true, students: students });
         }
 
         if (fnName === 'apiLinkStudentByCode') {
@@ -8126,7 +8137,7 @@
 
       '<div class="table-wrap">' +
         '<table class="data-table">' +
-          '<thead><tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>วันเดือนปีเกิด / อายุปัจจุบัน</th><th>ผู้ปกครอง</th><th>เบอร์ฉุกเฉิน</th><th>ความครบถ้วน</th><th>จัดการ</th></tr></thead>' +
+          '<thead><tr><th>เลขที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>วันเดือนปีเกิด / อายุปัจจุบัน</th><th>ผู้ปกครอง</th><th>เบอร์ฉุกเฉิน</th><th>บัญชี LINE ที่ผูก</th><th>บัญชีเว็บ</th><th>ความครบ</th><th>จัดการ</th></tr></thead>' +
           '<tbody id="studentsTableBody"></tbody>' +
         '</table>' +
       '</div>';
@@ -8157,7 +8168,9 @@
         const hay = [
           st.studentCode, st.firstName, st.lastName, st.nickname,
           st.guardianName, st.guardianPhone, formatThaiPhone(st.guardianPhone),
-          st.emergencyContact, formatThaiPhone(st.emergencyContact)
+          st.emergencyContact, formatThaiPhone(st.emergencyContact),
+          (st.linkedLineAccounts || []).map(function (l) { return l.lineDisplayName; }).join(' '),
+          (st.linkedWebAccounts || []).map(function (w) { return w.fullName + ' ' + w.username; }).join(' ')
         ].join(' ').toLowerCase();
         const phoneDigits = [st.guardianPhone, st.emergencyContact, st.fatherPhone, st.motherPhone].join(' ').replace(/\D/g, '');
         if (hay.indexOf(q) === -1 && (!qDigits || phoneDigits.indexOf(qDigits) === -1)) return false;
@@ -8168,12 +8181,27 @@
     const tbody = document.getElementById('studentsTableBody');
     if (!tbody) return;
     tbody.innerHTML = filtered.length === 0
-      ? '<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">ไม่พบข้อมูลนักเรียนตามเงื่อนไขที่เลือก</td></tr>'
+      ? '<tr><td colspan="10" style="text-align:center; padding:32px; color:var(--text-muted);">ไม่พบข้อมูลนักเรียนตามเงื่อนไขที่เลือก</td></tr>'
       : filtered.map(function (st) {
           const dobIso = thaiBeDateToIso(st.birthDate);
           const ageObj = calculateLiveAge(st.birthDate);
           const gPhoneFmt = formatThaiPhone(st.guardianPhone);
           const emFmt = formatThaiPhone(st.emergencyContact || st.guardianPhone);
+          const lineList = st.linkedLineAccounts || [];
+          const webList = st.linkedWebAccounts || [];
+          const lineHtml = lineList.length > 0
+            ? '<span class="badge badge-success" style="font-size:11.5px;">💚 ' + lineList.length + ' บัญชี</span>' +
+              '<div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">' +
+                lineList.map(function (l) { return '• ' + esc(l.lineDisplayName); }).join('<br>') +
+              '</div>'
+            : '<span style="font-size:12px; color:var(--text-muted);">ยังไม่ผูก LINE</span>';
+          const webHtml = webList.length > 0
+            ? webList.map(function (w) {
+                return '<div style="margin-bottom:2px;"><span class="badge badge-info" style="font-size:11.5px;">🌐 ' + esc(w.fullName) + '</span>' +
+                  (w.username ? '<div style="font-size:11.5px; color:var(--text-muted);">@' + esc(w.username) + '</div>' : '') + '</div>';
+              }).join('')
+            : '<span style="font-size:12px; color:var(--text-muted);">ยังไม่ผูกเว็บ</span>';
+
           return '<tr>' +
             '<td><strong>' + esc(st.number || '-') + '</strong></td>' +
             '<td><span class="badge badge-neutral">' + esc(st.studentCode) + '</span></td>' +
@@ -8201,10 +8229,12 @@
             '<td style="white-space:nowrap;">' +
               phoneLinkHtml(st.emergencyContact || st.guardianPhone) +
             '</td>' +
-            '<td>' +
-              '<div style="display:flex; align-items:center; gap:8px;">' +
-                '<div class="progress-bar" style="width:76px;"><div class="progress-fill ' + progressClass(st.completeness) + '" style="width:' + st.completeness + '%;"></div></div>' +
-                '<span style="font-size:12.5px; font-weight:700;">' + st.completeness + '%</span>' +
+            '<td>' + lineHtml + '</td>' +
+            '<td>' + webHtml + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<div style="display:inline-flex; flex-direction:column; align-items:center; gap:3px;">' +
+                '<span style="font-size:11.5px; font-weight:700;">' + st.completeness + '%</span>' +
+                '<div class="progress-bar" style="width:42px; height:5px;"><div class="progress-fill ' + progressClass(st.completeness) + '" style="width:' + st.completeness + '%;"></div></div>' +
               '</div>' +
             '</td>' +
             '<td style="white-space:nowrap;">' +
